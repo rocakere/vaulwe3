@@ -216,8 +216,7 @@ export async function launchToken(
     await prepareTransaction(connection, tx, payer);
     tx.instructions = [...budgetInstructions(), ...tx.instructions];
     await simulateOrThrow(connection, tx, '建池');
-    tx.partialSign(mintKp);
-    const signed = await signTransaction(tx);
+    const signed = await signWalletThenMint(signTransaction, tx, mintKp);
     const sig = await connection.sendRawTransaction(signed.serialize(), { maxRetries: 3 });
     await confirmByPolling(connection, sig);
     signature = sig;
@@ -262,8 +261,7 @@ export async function launchToken(
   await prepareTransaction(connection, tx2, payer);
   tx2.instructions = [...budgetInstructions(), ...tx2.instructions];
   await simulateOrThrow(connection, tx2, '注册');
-  tx2.partialSign(mintKp);
-  const signed2 = await signTransaction(tx2);
+  const signed2 = await signWalletThenMint(signTransaction, tx2, mintKp);
   const sig2 = await connection.sendRawTransaction(signed2.serialize(), { maxRetries: 3 });
   await confirmByPolling(connection, sig2);
   if (!signature) signature = sig2;
@@ -396,6 +394,42 @@ async function confirmByPolling(connection: Connection, signature: string) {
 async function prepareTransaction(connection: Connection, tx: Transaction, feePayer: PublicKey) {
   if (!tx.feePayer) tx.feePayer = feePayer;
   tx.recentBlockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
+}
+
+// Phantom (and other wallets) block — or fail to simulate — requests that already
+// carry a partial signature: once a second signature exists they can no longer
+// rebuild the message they are asked to sign, so they fall back to their
+// "this dApp could be malicious" screen. Confirmed by Phantom support on
+// 2026-12-27 for ticket 551333.
+//
+// The contract the wallet documents:
+//   1. simulate the fully unsigned transaction with signature verification off,
+//   2. let the wallet sign first (signTransaction),
+//   3. append the mint signature with partialSign on the returned transaction,
+//      without touching its message,
+//   4. submit with preflight enabled.
+//
+// Signatures must also be serialised in message account order, not in the order
+// they were added, otherwise the cluster rejects the transaction.
+async function signWalletThenMint(
+  signTransaction: (tx: Transaction) => Promise<Transaction>,
+  unsigned: Transaction,
+  mint: Keypair,
+): Promise<Transaction> {
+  const signed = await signTransaction(unsigned);
+  signed.partialSign(mint);
+  const message = signed.compileMessage();
+  const required = message.header.numRequiredSignatures;
+  const byKey = new Map(signed.signatures.map((s) => [s.publicKey.toBase58(), s.signature]));
+  if (signed.signatures.length !== required) {
+    throw new Error(`签名数量不对：${signed.signatures.length}/${required}（未发送）`);
+  }
+  signed.signatures = message.accountKeys.slice(0, required).map((key: PublicKey) => {
+    const sig = byKey.get(key.toBase58());
+    if (!sig) throw new Error(`缺少 ${key.toBase58()} 的签名（未发送）`);
+    return { publicKey: key, signature: sig };
+  });
+  return signed;
 }
 
 // Simulate before asking the wallet to sign, exactly as wallet vendors require:
