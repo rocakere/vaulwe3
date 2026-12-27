@@ -20,7 +20,7 @@ const DBC_PROGRAM_ID = new PublicKey('dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaq
 // instructions (Token-2022 mint + metadata + DBC pool + optional first buy), so
 // the 200k default is far too low and the simulation fails on CU alone. Declare
 // the limit up front, as their developer docs ask for.
-const LAUNCH_CU_LIMIT = 1_200_000;
+export const LAUNCH_CU_LIMIT = 1_200_000;
 const budgetInstructions = () => [
   ComputeBudgetProgram.setComputeUnitLimit({ units: LAUNCH_CU_LIMIT }),
 ];
