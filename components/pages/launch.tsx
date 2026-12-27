@@ -52,6 +52,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
   const [maybeOnChain, setMaybeOnChain] = useState(false);
   const [reconciled, setReconciled] = useState(false);
   const [routeAck, setRouteAck] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [info, setInfo] = useState<{ pool?: string; buySignature?: string }>({});
   const [form, setForm] = useState({
     name: '',
@@ -117,6 +118,17 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
       setError(t.alertImageSize);
     }
   };
+
+  // After 20s on the same step with no progress, tell the user the likely cause
+  // (wallet prompt blocked/closed) so they stop staring at a silent spinner.
+  useEffect(() => {
+    if (!busy) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 20000);
+    return () => clearTimeout(timer);
+  }, [busy, stage]);
 
   const stageText = (s: Stage | null) => {
     switch (s) {
@@ -427,10 +439,16 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           <div className="mt-1 text-purple-700/80">{t.jitoTip}</div>
         </div>
 
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-3 text-xs leading-6 text-amber-900 sm:px-4 sm:py-4">
+          <div className="text-sm font-semibold">{t.walletTitle}</div>
+          <div>{t.walletBody}</div>
+        </div>
+
         {busy && (
           <div className="rounded border border-blue-200 bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-800">
             <div className="font-semibold">{stageText(stage)}</div>
             <div className="mt-1 text-blue-700/70">{t.stepHint}</div>
+            {slow && <div className="mt-2 font-semibold text-blue-900">{t.slowHint}</div>}
           </div>
         )}
         {!busy && error && (
