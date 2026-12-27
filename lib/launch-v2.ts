@@ -90,8 +90,18 @@ export function externalExitEnabled(): boolean {
   return (process.env.NEXT_PUBLIC_EXTERNAL_EXIT || '').trim().toLowerCase() === 'on';
 }
 
+// Next only inlines literal `process.env.NEXT_PUBLIC_*` member expressions into the
+// client bundle; a computed key such as process.env[`NEXT_PUBLIC_ALT_${net}`] is
+// undefined in the browser. Kept as an explicit map so the ALT actually loads and
+// the single-transaction gate is measured against the real table.
+const ALT_BY_NETWORK: Record<string, string | undefined> = {
+  localnet: process.env.NEXT_PUBLIC_ALT_LOCALNET,
+  devnet: process.env.NEXT_PUBLIC_ALT_DEVNET,
+  mainnet: process.env.NEXT_PUBLIC_ALT_MAINNET,
+};
+
 async function loadAlt(connection: Connection, networkId: string): Promise<AddressLookupTableAccount | null> {
-  const raw = (process.env[`NEXT_PUBLIC_ALT_${networkId.toUpperCase()}`] || '').trim();
+  const raw = (ALT_BY_NETWORK[networkId] || '').trim();
   if (!raw) return null;
   try {
     const res = await connection.getAddressLookupTable(new PublicKey(raw));
@@ -359,14 +369,27 @@ export async function launchTokenV2(
   await params.onPlan?.(plan);
 
   // --- helpers for one signature round ---
-  async function signAndSend(tx: VersionedTransaction, label: string): Promise<string> {
-    const sim = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true });
+  // The wallet can sit on its confirmation sheet longer than a blockhash lives, so
+  // every send rebuilds from the freshest blockhash and re-checks validity before
+  // the signature is requested and again before broadcast. An expired blockhash
+  // never reaches the cluster: the caller gets a clear "nothing was sent" error.
+  async function signAndSend(ixs: TransactionInstruction[], label: string): Promise<string> {
+    const fresh = async () => (await connection.getLatestBlockhash('confirmed')).blockhash;
+    const build = (bh: string) => {
+      const built = measure(ixs, payer, bh, alts);
+      if (built.size > TX_HARD_LIMIT) throw new Error(`${label} ${built.size} 字节，超过链上 ${TX_HARD_LIMIT} 字节上限（未发送）`);
+      return built;
+    };
+    let built = build(await fresh());
+    const sim = await connection.simulateTransaction(built.tx, { sigVerify: false, replaceRecentBlockhash: true });
     if (sim.value.err) {
       const logs = (sim.value.logs ?? []).slice(-10).join('\n');
       throw new Error(`${label}预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
     }
-    params.onBeforeSign?.(1);
-    const signed = await signTransaction(tx);
+    if (!(await connection.isBlockhashValid(built.tx.message.recentBlockhash, { commitment: 'confirmed' })).value) {
+      built = build(await fresh());
+    }
+    const signed = await signTransaction(built.tx);
     if (!(signed instanceof VersionedTransaction)) throw new Error('钱包返回的不是 v0 交易（未发送）');
     // v0 signatures live in an array indexed by the message's account keys, so adding
     // the mint signature cannot disturb the order the wallet just produced.
@@ -376,6 +399,9 @@ export async function launchTokenV2(
     if (present !== required) throw new Error(`签名数量不对：${present}/${required}（未发送）`);
     const raw = signed.serialize();
     if (raw.length > TX_HARD_LIMIT) throw new Error(`最终交易 ${raw.length} 字节，超过链上 ${TX_HARD_LIMIT} 字节上限（未发送）`);
+    if (!(await connection.isBlockhashValid(signed.message.recentBlockhash, { commitment: 'confirmed' })).value) {
+      throw new Error(`${label}的 blockhash 在钱包确认期间过期（未发送、未扣费），请重新点“发起代币”重试`);
+    }
     const sig = await connection.sendRawTransaction(raw, { maxRetries: 3, preflightCommitment: 'confirmed' });
     await confirmByPolling(connection, sig);
     return sig;
@@ -401,13 +427,15 @@ export async function launchTokenV2(
       minOut = Number((out * 995n) / 1000n);
       if (minOut <= 0) throw new Error('首买最小到账计算为 0（未发送）');
       const leg = await poolLegIxs(minOut);
-      const rebuilt = measure([...head(), ...leg.ixs, leg.transferIx, regIx], payer, blockhash, alts);
-      if (rebuilt.size > TX_HARD_LIMIT) throw new Error(`重建后 ${rebuilt.size} 字节，超过 ${TX_HARD_LIMIT}（未发送）`);
-      const sig = await signAndSend(rebuilt.tx, '单笔发射');
+      const ixs = [...head(), ...leg.ixs, leg.transferIx, regIx];
+      params.onBeforeSign?.(1);
+      const sig = await signAndSend(ixs, '单笔发射');
       signature = sig;
       buySignature = sig;
     } else {
-      const sig = await signAndSend(single, '单笔发射');
+      const leg0 = await poolLegIxs(0);
+      params.onBeforeSign?.(1);
+      const sig = await signAndSend([...head(), ...leg0.ixs, leg0.transferIx, regIx], '单笔发射');
       signature = sig;
     }
   } else {
@@ -428,18 +456,14 @@ export async function launchTokenV2(
         minOut = Number((out * 995n) / 1000n);
       }
       const leg = await poolLegIxs(Math.max(0, minOut));
-      const built = measure([...head(), ...leg.ixs, leg.transferIx], payer, blockhash, alts);
-      if (built.size > TX_HARD_LIMIT) throw new Error(`第一笔 ${built.size} 字节，超过 ${TX_HARD_LIMIT}（未发送）`);
       params.onBeforeSign?.(1);
-      const sig1 = await signAndSend(built.tx, '第一笔（建池 + 首买 + 转交 creator）');
+      const sig1 = await signAndSend([...head(), ...leg.ixs, leg.transferIx], '第一笔（建池 + 首买 + 转交 creator）');
       signature = sig1;
       buySignature = devBuyLamports > 0 ? sig1 : undefined;
     }
     params.onStep?.('register');
-    const regBuilt = measure([...head(), regIx], payer, blockhash, alts);
-    if (regBuilt.size > TX_HARD_LIMIT) throw new Error(`第二笔 ${regBuilt.size} 字节，超过 ${TX_HARD_LIMIT}（未发送）`);
     params.onBeforeSign?.(2);
-    const sig2 = await signAndSend(regBuilt.tx, '第二笔（注册到协议）');
+    const sig2 = await signAndSend([...head(), regIx], '第二笔（注册到协议）');
     if (!signature) signature = sig2;
   }
 
