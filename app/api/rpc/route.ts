@@ -9,6 +9,9 @@ const ALLOWED_METHODS = new Set([
   'getSignatureStatuses',
   'getTransaction',
   'getLatestBlockhash',
+  // Read-only freshness probe: the launch flow checks it before asking for a
+  // signature and again before broadcast, so a stale blockhash never gets sent.
+  'isBlockhashValid',
   'getSlot',
   'getBlockTime',
   'getGenesisHash',
