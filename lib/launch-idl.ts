@@ -61,7 +61,8 @@ function encodeValue(type: IdlType, value: unknown): Buffer {
         b.writeBigUInt64LE(BigInt(String(value ?? 0)), 0);
         return b;
       }
-      case 'publicKey': {
+      case 'publicKey':
+      case 'pubkey': {
         const pk = value as { toBuffer(): Buffer };
         if (!pk || typeof pk.toBuffer !== 'function') throw new Error('期望 PublicKey');
         return pk.toBuffer();
