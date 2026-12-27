@@ -8,6 +8,10 @@ const ALLOWED_HOSTS = new Set([
   "ipfs.io",
   "gateway.pinata.cloud",
   "cf-ipfs.com",
+  // Our own immutable short links (/m/<20 hex>). Without this the launch page
+  // cannot re-read the metadata it just published.
+  "fairbackers.com",
+  "www.fairbackers.com",
 ]);
 
 const ARWEAVE_SUBDOMAIN = /^[a-z0-9_-]{1,64}\.arweave\.net$/i;

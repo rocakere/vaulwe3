@@ -4,6 +4,7 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
 import { dict, type Lang } from '@/lib/i18n';
 import { launchToken, probeLaunch, type LaunchStep } from '@/lib/launch';
+import { launchTokenV2, launchV2Enabled, externalExitEnabled, type LaunchPlan } from '@/lib/launch-v2';
 import { useNetwork } from '@/components/solana-provider';
 import {
   reserveMintLease,
@@ -55,6 +56,9 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
   const [slow, setSlow] = useState(false);
   const [resumeMint, setResumeMint] = useState('');
   const [info, setInfo] = useState<{ pool?: string; buySignature?: string }>({});
+  const [plan, setPlan] = useState<LaunchPlan | null>(null);
+  const v2 = launchV2Enabled(network.id);
+  const externalOn = externalExitEnabled();
   const [form, setForm] = useState({
     name: '',
     symbol: '',
@@ -162,7 +166,10 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     if (!network.programId) return setError(t.alertNoProgram.replace('{net}', network.label));
     if (guard !== 'ok') return setError(`链上地址未通过校验（${guard}），已停止签名 / address verification required: ${guardDetail}`);
     if (launchClosed) return setError(`${closedMessage} — ${closedDetail}`);
+    const utf8Len = (s: string) => new TextEncoder().encode(s).length;
     if (!form.name.trim() || !form.symbol.trim()) return setError(t.alertName);
+    if (utf8Len(form.name.trim()) > 32) return setError(t.alertNameBytes);
+    if (utf8Len(form.symbol.trim()) > 10) return setError(t.alertSymbolBytes);
     if (!form.image) return setError(t.alertImage);
     const links: Array<[string, string]> = [
       [t.fWeb, form.website],
@@ -195,6 +202,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     setInfo({});
     setReconciled(false);
     setStage('upload');
+    setPlan(null);
     let lease: MintLease | null = null;
     try {
       const [hdr, b64] = form.image.split(',');
@@ -228,18 +236,35 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
       leaseOwnerRef.current = publicKey.toBase58();
       saveLease(publicKey.toBase58(), lease, lease.mint);
       setMaybeOnChain(true);
-      const out = await launchToken(connection, publicKey, signTransaction, {
+      const common = {
         name: form.name.trim(),
         symbol: form.symbol.trim(),
         uri,
         mintLease: lease,
-        exitMode: form.exitChoice === 'program' ? 2 : form.exitChoice === 'fair_vault' ? 1 : 0,
+        exitMode: (form.exitChoice === 'program' ? 2 : form.exitChoice === 'fair_vault' ? 1 : 0) as 0 | 1 | 2,
         exitProgram,
         devBuySol: devBuy,
         programId: network.programId,
         dbcConfig: network.dbcConfig,
-        onStep: (s) => setStage(s),
-      });
+      };
+      const out = v2
+        ? await launchTokenV2(connection, publicKey, signTransaction, {
+            ...common,
+            networkId: network.id,
+            onStep: (s) => setStage(s),
+            onPlan: async (p) => {
+              // Shown before the first signature is requested: for a two-transaction
+              // plan the user must know it is two confirmations, and that the 0.01 SOL
+              // issuance fee is still charged once.
+              setPlan(p);
+              await new Promise((r) => requestAnimationFrame(() => r(null)));
+              await new Promise((r) => setTimeout(r, 50));
+            },
+          })
+        : await launchToken(connection, publicKey, signTransaction, {
+            ...common,
+            onStep: (s) => setStage(s),
+          });
       setMint(out.mint);
       setInfo({ pool: out.pool, buySignature: out.buySignature });
       await finishMintLease(lease.leaseId, 'commit');
@@ -418,9 +443,9 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           <select name="exitChoice" value={form.exitChoice} onChange={handleChange} className={field}>
             <option value="creator">{t.dirCreator}</option>
             <option value="fair_vault">{t.dirVault}</option>
-            <option value="program">{t.dirProgram}</option>
+            {externalOn && <option value="program">{t.dirProgram}</option>}
           </select>
-          {form.exitChoice === 'program' ? (
+          {form.exitChoice === 'program' && externalOn ? (
             <>
               <input
                 name="exitProgramAddr"
@@ -462,6 +487,15 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           <div className="text-sm font-semibold">{t.walletTitle}</div>
           <div>{t.walletBody}</div>
         </div>
+
+        {plan && plan.mode === 'two' && (
+          <div className="rounded-xl border border-blue-300 bg-blue-50 px-3 py-3 text-xs leading-6 text-blue-900 sm:px-4 sm:py-4">
+            <div className="text-sm font-semibold">{t.twoTxTitle}</div>
+            <div>{plan.reason === 'external' ? t.twoTxExternal : t.twoTxBody}</div>
+            {plan.reason === 'size' || plan.reason === 'no-alt' ? <div className="mt-1">{t.twoTxSizeNote}</div> : null}
+            {plan.reason === 'tx2-only' && <div className="mt-1 font-semibold">{t.twoTxResume}</div>}
+          </div>
+        )}
 
         {busy && (
           <div className="rounded border border-blue-200 bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-800">

@@ -9,6 +9,11 @@
 export const HIDDEN_POOLS: readonly string[] = [
   'AA1wn6FiDA1QxVP4rzMACupXGLPU4fTxJDvfxerNtM35',
   '8wnYzV76zfVxUsCgbGQmFqYejSuCd4yhtUeodqGQfair',
+  // FBG (mint A5avPNbm…Pgtfair / pool sJgcV4zc…NnNHA1) was created with the pool leg
+  // only: no token_config, no 0.01 SOL issuance fee, so the 85% would route to the
+  // original creator wallet instead of the protocol. Display-only, exactly as above.
+  'sJgcV4zcNAZshXacA2aC5ESjzyuLhjY3LuKQrNnNHA1',
+  'A5avPNbmynqM1yk5k5bpwPqnwm9BoPCs7R55NPgtfair',
 ];
 
 const HIDDEN = new Set(HIDDEN_POOLS);

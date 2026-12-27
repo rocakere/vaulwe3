@@ -6,7 +6,6 @@ import { put } from '@vercel/blob';
 import { Redis } from '@upstash/redis';
 import { publicIssuanceBlocked } from '@/lib/issuance-gate';
 
-
 const EXT: Record<string, string> = {
   'image/png': 'png',
   'image/jpeg': 'jpg',
@@ -16,6 +15,10 @@ const EXT: Record<string, string> = {
 const MAX_FILE_BYTES = 100 * 1024;
 const MAX_BODY_BYTES = 300 * 1024;
 const MAX_EDGE_PX = 1024;
+
+// Metadata limits are byte counts, matching the program's CHILD_*_MAX constants.
+const NAME_MAX_BYTES = 32;
+const SYMBOL_MAX_BYTES = 10;
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 8;
@@ -65,9 +68,22 @@ function pixelSize(buf: Buffer): { width: number; height: number } | null {
   return null;
 }
 
-const clip = (v: FormDataEntryValue | null, max: number) => String(v ?? '').trim().slice(0, max);
+const clipChars = (v: FormDataEntryValue | null, max: number) => String(v ?? '').trim().slice(0, max);
+
+/** Trim to a UTF-8 byte budget without splitting a character. */
+function clipBytes(v: FormDataEntryValue | null, max: number): string {
+  const s = String(v ?? '').trim();
+  if (Buffer.byteLength(s, 'utf8') <= max) return s;
+  let out = '';
+  for (const ch of s) {
+    if (Buffer.byteLength(out + ch, 'utf8') > max) break;
+    out += ch;
+  }
+  return out;
+}
 
 class LinkError extends Error {}
+class ConflictError extends Error {}
 
 // The launch form is free text, so bare domains, bare handles and scheme-only
 // stubs ("https://") are normal input. `new URL()` throws a bare "Invalid URL"
@@ -85,7 +101,7 @@ const LINK_LABEL: Record<string, string> = {
 };
 
 const safeLink = (v: FormDataEntryValue | null, field: keyof typeof LINK_LABEL) => {
-  const value = clip(v, 200);
+  const value = clipChars(v, 200);
   if (!value) return '';
   const label = LINK_LABEL[field];
   let url: URL;
@@ -109,24 +125,49 @@ const MIME: Record<string, string> = {
   webp: 'image/webp',
 };
 
-async function store(bytes: Buffer, key: string, contentType: string, origin: string): Promise<string> {
+// Uploads are content addressed: the same bytes always land on the same key and
+// are never overwritten. A key that already exists is re-read and compared; if
+// the bytes differ we refuse instead of destroying what is already published.
+async function store(bytes: Buffer, key: string, contentType: string, origin: string): Promise<{ url: string; created: boolean }> {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(key, bytes, {
-      access: 'public',
-      contentType,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
-    return blob.url;
+    try {
+      const blob = await put(key, bytes, {
+        access: 'public',
+        contentType,
+        addRandomSuffix: false,
+        allowOverwrite: false,
+      });
+      return { url: blob.url, created: true };
+    } catch (e) {
+      const msg = (e as Error).message || '';
+      if (!/already exists|blob_already_exists|conflict/i.test(msg)) throw e;
+      const { list } = await import('@vercel/blob');
+      const found = await list({ prefix: key, limit: 1 });
+      const hit = found.blobs.find((b) => b.pathname === key);
+      if (!hit) throw e;
+      const res = await fetch(hit.url, { cache: 'no-store' });
+      const existing = Buffer.from(await res.arrayBuffer());
+      if (!existing.equals(bytes)) {
+        throw new ConflictError(`存储冲突：键 ${key} 已存在且内容不同，拒绝覆盖`);
+      }
+      return { url: hit.url, created: false };
+    }
   }
   if (process.env.VERCEL) {
     throw new Error('BLOB_READ_WRITE_TOKEN missing');
   }
   const localPath = path.join(process.cwd(), 'public', key);
   await fs.mkdir(path.dirname(localPath), { recursive: true });
+  const exists = await fs.readFile(localPath).catch(() => null);
+  if (exists) {
+    if (!exists.equals(bytes)) throw new ConflictError(`存储冲突：键 ${key} 已存在且内容不同，拒绝覆盖`);
+    return { url: `${origin}/${key}`, created: false };
+  }
   await fs.writeFile(localPath, bytes);
-  return `${origin}/${key}`;
+  return { url: `${origin}/${key}`, created: true };
 }
+
+const canonicalOrigin = () => (process.env.NEXT_PUBLIC_CANONICAL_ORIGIN || 'https://fairbackers.com').replace(/\/+$/, '');
 
 export async function POST(req: Request) {
   const gate = publicIssuanceBlocked();
@@ -183,29 +224,38 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `image must be at most ${MAX_EDGE_PX}px on the long edge` }, { status: 413 });
   }
 
-  const origin = req.headers.get('origin') || new URL(req.url).origin;
-  const id = crypto.randomBytes(8).toString('hex');
+  const name = clipBytes(form.get('name'), NAME_MAX_BYTES);
+  const symbol = clipBytes(form.get('symbol'), SYMBOL_MAX_BYTES);
+  if (!name) return NextResponse.json({ error: 'name is required (max 32 bytes)' }, { status: 400 });
+  if (!symbol) return NextResponse.json({ error: 'symbol is required (max 10 bytes)' }, { status: 400 });
+
+  const origin = canonicalOrigin();
+  const id = crypto
+    .createHash('sha256')
+    .update(buf)
+    .update(JSON.stringify({ name, symbol, description: clipChars(form.get('description'), 600), website: String(form.get('website') ?? ''), x: String(form.get('x') ?? ''), telegram: String(form.get('telegram') ?? '') }))
+    .digest('hex')
+    .slice(0, 20);
 
   let image: string;
   let uri: string;
   try {
-    image = await store(buf, `uploads/${id}.${ext}`, MIME[ext], origin);
+    const img = await store(buf, `uploads/${id}.${ext}`, MIME[ext], origin);
+    image = img.url;
 
     const meta = {
-      name: clip(form.get('name'), 64),
-      symbol: clip(form.get('symbol'), 16),
-      description: clip(form.get('description'), 600),
+      name,
+      symbol,
+      description: clipChars(form.get('description'), 600),
       image,
       website: safeLink(form.get('website'), 'website'),
       twitter: safeLink(form.get('x'), 'x'),
       telegram: safeLink(form.get('telegram'), 'telegram'),
     };
-    uri = await store(
-      Buffer.from(JSON.stringify(meta, null, 2), 'utf8'),
-      `meta/${id}.json`,
-      'application/json',
-      origin,
-    );
+    await store(Buffer.from(JSON.stringify(meta, null, 2), 'utf8'), `meta/${id}.json`, 'application/json', origin);
+    // Short, immutable metadata URL. 46 bytes including the scheme, inside the
+    // program's 48-byte CHILD_URI_MAX, and independent of the request origin.
+    uri = `${origin}/m/${id}`;
   } catch (e) {
     const msg = (e as Error).message;
     if (msg === 'BLOB_READ_WRITE_TOKEN missing') {
@@ -217,9 +267,12 @@ export async function POST(req: Request) {
     if (e instanceof LinkError) {
       return NextResponse.json({ error: msg }, { status: 400 });
     }
+    if (e instanceof ConflictError) {
+      return NextResponse.json({ error: msg }, { status: 409 });
+    }
     console.error('upload failed', e);
     return NextResponse.json({ error: `upload failed: ${msg}` }, { status: 500 });
   }
 
-  return NextResponse.json({ image, uri });
+  return NextResponse.json({ image, uri, id });
 }

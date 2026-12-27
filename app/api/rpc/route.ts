@@ -9,6 +9,13 @@ const ALLOWED_METHODS = new Set([
   'getSignatureStatuses',
   'getTransaction',
   'getLatestBlockhash',
+  // Read-only freshness probe: the launch flow checks it before asking for a
+  // signature and again before broadcast, so a stale blockhash never gets sent.
+  'isBlockhashValid',
+  // Loading the address lookup table is a read-only getAccountInfo under the
+  // hood, but web3.js sends it as its own method; without it in the allowlist
+  // the browser never sees the ALT and every launch downgrades to two txs.
+  'getAddressLookupTable',
   'getSlot',
   'getBlockTime',
   'getGenesisHash',

@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "crypto";
+import { readFileSync } from "fs";
 import { Keypair } from "@solana/web3.js";
 import { Redis } from "@upstash/redis";
 
@@ -14,6 +15,31 @@ function redis(): Redis {
     throw new Error("Upstash Redis 尚未配置");
   }
   return Redis.fromEnv();
+}
+
+// Local end-to-end runs have no Upstash instance. `MINT_POOL_DEV_INMEMORY=1`
+// swaps the pool for a process-local map and plainly stored secrets. The flag is
+// never set in production; without it every path below still requires Upstash.
+const devMode = () => (process.env.MINT_POOL_DEV_INMEMORY || '') === '1';
+type DevStore = { challenges: Map<string, string>; leases: Map<string, number[]>; seeds: number[][]; seeded: boolean };
+const devHolder = globalThis as unknown as { __fairMintDev?: DevStore };
+const dev = (): DevStore =>
+  (devHolder.__fairMintDev ??= { challenges: new Map(), leases: new Map(), seeds: [], seeded: false });
+
+// Pre-ground vanity keypairs for local end-to-end runs: a production lease always
+// ends in "fair", so the dev lease has to as well or the launch guards are untested.
+function devSeeds(): number[][] {
+  const store = dev();
+  if (store.seeded) return store.seeds;
+  store.seeded = true;
+  const path = process.env.MINT_POOL_DEV_SEED_FILE || ".probe/vanity/mints.json";
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as { secret: number[] }[];
+    store.seeds = parsed.filter((e) => e.secret?.length === 64).map((e) => e.secret);
+  } catch {
+    store.seeds = [];
+  }
+  return store.seeds;
 }
 
 function encryptionKeys(): { primary: Buffer; legacy: Buffer | null } {
@@ -61,11 +87,21 @@ export function decryptMintSecret(payload: string): Uint8Array {
 export async function issueMintChallenge(wallet: string): Promise<{ nonce: string; message: string }> {
   const nonce = randomUUID();
   const message = `FAIR mint key lease\nWallet: ${wallet}\nNonce: ${nonce}\nExpires in 5 minutes`;
+  if (devMode()) {
+    dev().challenges.set(wallet, nonce);
+    return { nonce, message };
+  }
   await redis().set(`${PREFIX}:challenge:${wallet}`, nonce, { ex: 300 });
   return { nonce, message };
 }
 
 export async function consumeMintChallenge(wallet: string, nonce: string): Promise<boolean> {
+  if (devMode()) {
+    const held = dev().challenges.get(wallet);
+    if (held !== nonce) return false;
+    dev().challenges.delete(wallet);
+    return true;
+  }
   const key = `${PREFIX}:challenge:${wallet}`;
   const result = await redis().eval(
     `if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('DEL', KEYS[1]); return 1 else return 0 end`,
@@ -83,6 +119,15 @@ async function rateLimit(key: string, limit: number, seconds: number): Promise<b
 }
 
 export async function reserveMint(wallet: string, ip: string): Promise<{ leaseId: string; secret: number[] }> {
+  if (devMode()) {
+    const leaseId = randomUUID();
+    const seed = devSeeds().shift();
+    const secret = seed ?? Array.from(Keypair.generate().secretKey);
+    dev().leases.set(leaseId, secret);
+    void wallet;
+    void ip;
+    return { leaseId, secret };
+  }
   if (!(await rateLimit(`ip:${ip}`, 8, 3600)) || !(await rateLimit(`wallet:${wallet}`, 3, 86400))) {
     throw new Error("领取过于频繁，请稍后重试");
   }
@@ -116,6 +161,10 @@ export async function reserveMint(wallet: string, ip: string): Promise<{ leaseId
 
 export async function finishMintLease(leaseId: string, action: "commit" | "release"): Promise<void> {
   void action;
+  if (devMode()) {
+    dev().leases.delete(leaseId);
+    return;
+  }
   await redis().eval(
     `
     local value = redis.call('HGET', KEYS[1], ARGV[1])
@@ -134,6 +183,7 @@ export async function appendMintSecrets(secrets: Uint8Array[]): Promise<number> 
 }
 
 export async function mintPoolSize(): Promise<number> {
+  if (devMode()) return 0;
   return Number(await redis().llen(AVAILABLE));
 }
 

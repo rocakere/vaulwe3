@@ -1,0 +1,5303 @@
+{
+  "address": "fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f",
+  "metadata": {
+    "name": "fair_core",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "FAIR platform core program (world 6)"
+  },
+  "instructions": [
+    {
+      "name": "accept_admin",
+      "discriminator": [
+        112,
+        42,
+        45,
+        90,
+        116,
+        181,
+        13,
+        170
+      ],
+      "accounts": [
+        {
+          "name": "pending_admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "add_liquidity_vault",
+      "discriminator": [
+        196,
+        143,
+        89,
+        154,
+        66,
+        204,
+        140,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fair_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "liq_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  113,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fair_mint",
+          "writable": true
+        },
+        {
+          "name": "wsol_mint",
+          "address": "So11111111111111111111111111111111111111112"
+        },
+        {
+          "name": "wsol_ata",
+          "writable": true
+        },
+        {
+          "name": "pair_ata",
+          "writable": true
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "pool_authority"
+        },
+        {
+          "name": "token_a_vault",
+          "writable": true
+        },
+        {
+          "name": "token_b_vault",
+          "writable": true
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "position_nft_account",
+          "writable": true
+        },
+        {
+          "name": "position_nft_mint",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "operator",
+          "docs": [
+            "Add-liquidity operator: must be config.ops. The timing of add-liquidity is itself an attack surface, since a front-running swap changes the pool state the floor depends on, so the trigger cannot be left to an arbitrary payer; the slippage parameters come from this controlled operator too."
+          ],
+          "signer": true
+        },
+        {
+          "name": "token_a_program"
+        },
+        {
+          "name": "token_b_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "sol_amount",
+          "type": "u64"
+        },
+        {
+          "name": "liquidity_delta",
+          "type": "u128"
+        },
+        {
+          "name": "token_a_max",
+          "type": "u64"
+        },
+        {
+          "name": "token_b_max",
+          "type": "u64"
+        },
+        {
+          "name": "min_fair_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "allow_curve",
+      "discriminator": [
+        202,
+        244,
+        184,
+        77,
+        10,
+        246,
+        129,
+        147
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "allowed_curve",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  99,
+                  117,
+                  114,
+                  118,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "AllowCurveArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "allow_damm",
+      "discriminator": [
+        216,
+        83,
+        244,
+        14,
+        77,
+        160,
+        136,
+        193
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "damm_migration_config"
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "allowed_damm",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "damm_migration_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "AllowDammArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "allow_exit",
+      "docs": [
+        "External exit registration: one record per recipient address, with the PDA derived from the address."
+      ],
+      "discriminator": [
+        255,
+        72,
+        182,
+        153,
+        98,
+        111,
+        112,
+        9
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "destination"
+        },
+        {
+          "name": "allowed_exit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  101,
+                  120,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "destination"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "AllowExitArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "bind_pool",
+      "discriminator": [
+        42,
+        253,
+        183,
+        246,
+        58,
+        106,
+        92,
+        243
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "operator",
+          "docs": [
+            "Operator for the first bind: must be config.ops.",
+            "",
+            "Binding is effectively choosing the position: once TokenConfig.pool is written it is sealed by PoolAlreadyBound, a wrong choice is unrecoverable, and cp-amm lets anyone open their own position on the same pool. Measured locally on 2026-12-13: an attacker opened a position, locked one unit of liquidity permanently, then called bind_pool and the protocol recorded the attacker's position as its own migration position. So this step cannot be open to just anyone.",
+            "",
+            "Note that this is not an on-chain proof that the position was created by this migration; a real proof needs introspection inside the migration instruction, which is outside a single-patch scope. This round closes the gap with an ops-authorized first bind, and the residual risk is compromise of the ops key."
+          ],
+          "signer": true
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "position"
+        },
+        {
+          "name": "position_nft"
+        },
+        {
+          "name": "vault_a"
+        },
+        {
+          "name": "vault_b"
+        },
+        {
+          "name": "token_a_program"
+        },
+        {
+          "name": "token_b_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "burn_buyback",
+      "discriminator": [
+        237,
+        34,
+        1,
+        243,
+        172,
+        220,
+        249,
+        55
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "burn_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  114,
+                  110,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mother_mint",
+          "writable": true
+        },
+        {
+          "name": "wsol_mint",
+          "address": "So11111111111111111111111111111111111111112"
+        },
+        {
+          "name": "pair_ata",
+          "writable": true
+        },
+        {
+          "name": "wsol_ata",
+          "writable": true
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "pool_authority"
+        },
+        {
+          "name": "token_a_vault",
+          "writable": true
+        },
+        {
+          "name": "token_b_vault",
+          "writable": true
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "token_a_program"
+        },
+        {
+          "name": "token_b_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "min_fair_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim_curve_fees",
+      "discriminator": [
+        67,
+        48,
+        233,
+        11,
+        25,
+        119,
+        172,
+        15
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "TokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "allowed_curve",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  99,
+                  117,
+                  114,
+                  118,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "dbc_pool",
+          "writable": true
+        },
+        {
+          "name": "dbc_pool_authority"
+        },
+        {
+          "name": "dbc_event_authority"
+        },
+        {
+          "name": "base_vault",
+          "writable": true
+        },
+        {
+          "name": "quote_vault",
+          "writable": true
+        },
+        {
+          "name": "creator_base_ata",
+          "writable": true
+        },
+        {
+          "name": "creator_wsol_ata",
+          "writable": true
+        },
+        {
+          "name": "wsol_mint",
+          "address": "So11111111111111111111111111111111111111112"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "quote_token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_dividend",
+      "discriminator": [
+        15,
+        29,
+        207,
+        120,
+        153,
+        178,
+        164,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "claimant",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "docs": [
+            "The emergency stop must cover claiming: nothing can be claimed while paused."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  118,
+                  105,
+                  100,
+                  101,
+                  110,
+                  100,
+                  95,
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "round_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim_record",
+          "docs": [
+            "Claim record.",
+            "",
+            "init_if_needed is used instead of init: with init the second claim would be rejected by Anchor as account already in use (custom 0) and negative tests could only pass on that unrelated error, so the real AlreadyClaimed(6036) would never appear. With init_if_needed the first line below decides explicitly that the claim already happened and the error is 6036."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  118,
+                  105,
+                  100,
+                  101,
+                  110,
+                  100,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "round_id"
+              },
+              {
+                "kind": "account",
+                "path": "claimant"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dividend_vault",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "round_id",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "proof",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "claim_pool_fee",
+      "discriminator": [
+        201,
+        205,
+        15,
+        168,
+        196,
+        41,
+        123,
+        175
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "fair_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "fair_mint",
+          "writable": true
+        },
+        {
+          "name": "wsol_mint",
+          "address": "So11111111111111111111111111111111111111112"
+        },
+        {
+          "name": "wsol_ata",
+          "writable": true
+        },
+        {
+          "name": "pair_ata",
+          "docs": [
+            "Beneficiary ATA on the token side, owned by the position NFT holder: config for the mother and the token's own token_config for a child. This matches bind_pool hardening 2 and the creator convention in fees.rs, and all three must use the same owner, otherwise DAMM's ClaimPositionFee fails with InvalidAuthority (6053, measured locally). The instruction serves both mother and children, since any token can migrate to DAMM, so the owner must be branched rather than hardcoded to config."
+          ],
+          "writable": true
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "pool_authority"
+        },
+        {
+          "name": "token_a_vault",
+          "writable": true
+        },
+        {
+          "name": "token_b_vault",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "position_nft_account"
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "token_a_program"
+        },
+        {
+          "name": "token_b_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_round",
+      "discriminator": [
+        149,
+        14,
+        81,
+        88,
+        230,
+        226,
+        234,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "dividend_authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dividend_vault",
+          "writable": true
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  118,
+                  105,
+                  100,
+                  101,
+                  110,
+                  100,
+                  95,
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "round_id"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "round_id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "create_child_token",
+      "discriminator": [
+        109,
+        117,
+        130,
+        231,
+        230,
+        53,
+        156,
+        48
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_mint",
+          "docs": [
+            "The child mint whose pool the curve program already built and fully minted. Recognized here only. The signer is the anti-front-running guard: the registrant must hold this mint's key, see the note in the handler."
+          ],
+          "signer": true
+        },
+        {
+          "name": "allowed_curve",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  99,
+                  117,
+                  114,
+                  118,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "dbc_pool"
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "launch_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ops_vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "meta",
+          "type": {
+            "defined": {
+              "name": "TokenMeta"
+            }
+          }
+        },
+        {
+          "name": "exit_mode",
+          "type": {
+            "defined": {
+              "name": "ExitMode"
+            }
+          }
+        },
+        {
+          "name": "exit_program",
+          "type": "pubkey"
+        },
+        {
+          "name": "exit_data_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_child_token_v2",
+      "docs": [
+        "Compact registration. Same accounts and same economics as `create_child_token`; only the",
+        "metadata encoding differs, which is what keeps a launch inside one transaction."
+      ],
+      "discriminator": [
+        63,
+        121,
+        9,
+        129,
+        202,
+        246,
+        230,
+        175
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_mint",
+          "docs": [
+            "The child mint whose pool the curve program already built and fully minted. Recognized here only. The signer is the anti-front-running guard: the registrant must hold this mint's key, see the note in the handler."
+          ],
+          "signer": true
+        },
+        {
+          "name": "allowed_curve",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  99,
+                  117,
+                  114,
+                  118,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "dbc_pool"
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "launch_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ops_vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "meta",
+          "type": {
+            "defined": {
+              "name": "ChildMeta"
+            }
+          }
+        },
+        {
+          "name": "exit_mode",
+          "type": {
+            "defined": {
+              "name": "ExitMode"
+            }
+          }
+        },
+        {
+          "name": "exit_program",
+          "type": "pubkey"
+        },
+        {
+          "name": "exit_data_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_dividend_round",
+      "discriminator": [
+        83,
+        216,
+        213,
+        198,
+        223,
+        169,
+        38,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "dividend_authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dividend_vault",
+          "writable": true
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  118,
+                  105,
+                  100,
+                  101,
+                  110,
+                  100,
+                  95,
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "round_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "round_id",
+          "type": "u64"
+        },
+        {
+          "name": "root",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "total",
+          "type": "u64"
+        },
+        {
+          "name": "snapshot_slot",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "create_mother_mint",
+      "discriminator": [
+        115,
+        176,
+        206,
+        52,
+        253,
+        84,
+        239,
+        221
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mother_mint",
+          "docs": [
+            "The mother mint whose pool the curve program already built and fully minted. Recognized here only; nothing is created or minted."
+          ]
+        },
+        {
+          "name": "allowed_curve",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  99,
+                  117,
+                  114,
+                  118,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "dbc_pool"
+        },
+        {
+          "name": "dev_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  118,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dev_vault_ata",
+          "docs": [
+            "Where the 50,000,000 actually land: the ATA owned by dev_vault, created here in passing.",
+            "",
+            "This must be init_if_needed: the ATA address is publicly derivable from (mint, dev_vault), so anyone can pay one rent and create it in advance, and a non-idempotent init would then make the mother token impossible to launch, a permanent DoS. Idempotent re-creation still enforces mint, authority and token_program through the associated_token constraint."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "dev_vault"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mother_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "launch_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "meta",
+          "type": {
+            "defined": {
+              "name": "TokenMeta"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "harvest_dev_vesting",
+      "discriminator": [
+        46,
+        161,
+        155,
+        73,
+        250,
+        3,
+        118,
+        79
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mother_mint"
+        },
+        {
+          "name": "dev_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  118,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dev_vault_ata",
+          "docs": [
+            "The account that actually holds the 50,000,000, owned by dev_vault."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "dev_vault"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mother_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "dev_beneficiary",
+          "docs": [
+            "The beneficiary itself. init_if_needed needs it as an account when creating accounts, since the CPA needs the authority's AccountInfo, so it is listed separately with its address fixed in config; this way it cannot be used to open accounts for arbitrary addresses. CHECK: the address is locked by config.dev_beneficiary and its data is not read"
+          ]
+        },
+        {
+          "name": "beneficiary_ata",
+          "docs": [
+            "The ATA that actually receives the 5%. Changed to init_if_needed because the beneficiary may never have held the mother token, and requiring an existing account would leave the first claim blocked on manual account creation by operations. The payer for creating it comes from the caller, since a PDA cannot front it, but the authority is pinned by the account above, so it can never be used to open accounts for arbitrary addresses."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "dev_beneficiary"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mother_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "program"
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "burn_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  114,
+                  110,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dividend_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  118,
+                  105,
+                  100,
+                  101,
+                  110,
+                  100,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "liq_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  113,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "ops_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  112,
+                  115,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dev_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  118,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "InitConfigArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "propose_admin",
+      "discriminator": [
+        121,
+        214,
+        199,
+        212,
+        87,
+        39,
+        117,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_admin",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_curve_active",
+      "discriminator": [
+        122,
+        249,
+        230,
+        186,
+        251,
+        55,
+        176,
+        48
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_curve",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  99,
+                  117,
+                  114,
+                  118,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allowed_curve.dbc_program",
+                "account": "AllowedCurve"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_curve.dbc_config",
+                "account": "AllowedCurve"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_damm_active",
+      "discriminator": [
+        13,
+        132,
+        202,
+        96,
+        153,
+        120,
+        17,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.program",
+                "account": "AllowedDamm"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_dividend_authority",
+      "discriminator": [
+        243,
+        42,
+        191,
+        30,
+        141,
+        78,
+        104,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_exit_active",
+      "discriminator": [
+        122,
+        194,
+        132,
+        203,
+        102,
+        34,
+        33,
+        55
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_exit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  101,
+                  120,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allowed_exit.destination",
+                "account": "AllowedExit"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_ops",
+      "discriminator": [
+        217,
+        70,
+        24,
+        85,
+        251,
+        60,
+        185,
+        105
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_ops",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_ops_owner",
+      "discriminator": [
+        246,
+        179,
+        113,
+        31,
+        1,
+        51,
+        30,
+        36
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_owner",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_paused",
+      "discriminator": [
+        91,
+        60,
+        125,
+        192,
+        176,
+        225,
+        166,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "split_child_fees",
+      "discriminator": [
+        75,
+        171,
+        195,
+        54,
+        51,
+        215,
+        234,
+        78
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "TokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "burn_vault",
+          "writable": true
+        },
+        {
+          "name": "liq_vault",
+          "writable": true
+        },
+        {
+          "name": "creator_dest",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "split_mother_fees",
+      "discriminator": [
+        185,
+        140,
+        85,
+        174,
+        45,
+        106,
+        160,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config.mint",
+                "account": "TokenConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "burn_vault",
+          "writable": true
+        },
+        {
+          "name": "dividend_vault",
+          "writable": true
+        },
+        {
+          "name": "liq_vault",
+          "writable": true
+        },
+        {
+          "name": "ops_vault",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sweep_ops_vault",
+      "discriminator": [
+        12,
+        8,
+        21,
+        42,
+        47,
+        241,
+        89,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "ops_vault",
+          "writable": true
+        },
+        {
+          "name": "ops_owner",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "AllowedCurve",
+      "discriminator": [
+        76,
+        38,
+        220,
+        221,
+        24,
+        215,
+        218,
+        188
+      ]
+    },
+    {
+      "name": "AllowedDamm",
+      "discriminator": [
+        156,
+        66,
+        224,
+        198,
+        223,
+        186,
+        117,
+        75
+      ]
+    },
+    {
+      "name": "AllowedExit",
+      "discriminator": [
+        106,
+        115,
+        46,
+        91,
+        124,
+        206,
+        11,
+        168
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "DividendClaim",
+      "discriminator": [
+        243,
+        89,
+        31,
+        220,
+        51,
+        173,
+        132,
+        181
+      ]
+    },
+    {
+      "name": "DividendRound",
+      "discriminator": [
+        136,
+        156,
+        213,
+        145,
+        27,
+        107,
+        109,
+        86
+      ]
+    },
+    {
+      "name": "LaunchReceipt",
+      "discriminator": [
+        41,
+        82,
+        89,
+        129,
+        16,
+        65,
+        207,
+        56
+      ]
+    },
+    {
+      "name": "TokenConfig",
+      "discriminator": [
+        92,
+        73,
+        255,
+        43,
+        107,
+        51,
+        117,
+        101
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AdminAccepted",
+      "discriminator": [
+        174,
+        12,
+        76,
+        139,
+        158,
+        99,
+        110,
+        254
+      ]
+    },
+    {
+      "name": "AdminProposed",
+      "discriminator": [
+        129,
+        249,
+        226,
+        227,
+        199,
+        82,
+        110,
+        243
+      ]
+    },
+    {
+      "name": "Burned",
+      "discriminator": [
+        207,
+        37,
+        251,
+        154,
+        239,
+        229,
+        14,
+        67
+      ]
+    },
+    {
+      "name": "ChildFeesSplit",
+      "discriminator": [
+        62,
+        77,
+        115,
+        34,
+        65,
+        237,
+        28,
+        98
+      ]
+    },
+    {
+      "name": "CurveAllowed",
+      "discriminator": [
+        170,
+        121,
+        92,
+        250,
+        248,
+        161,
+        91,
+        21
+      ]
+    },
+    {
+      "name": "CurveFeesClaimed",
+      "discriminator": [
+        134,
+        227,
+        212,
+        155,
+        241,
+        169,
+        9,
+        62
+      ]
+    },
+    {
+      "name": "CurveToggled",
+      "discriminator": [
+        104,
+        184,
+        167,
+        134,
+        27,
+        84,
+        95,
+        122
+      ]
+    },
+    {
+      "name": "DammAllowed",
+      "discriminator": [
+        128,
+        8,
+        210,
+        37,
+        71,
+        189,
+        151,
+        46
+      ]
+    },
+    {
+      "name": "DammToggled",
+      "discriminator": [
+        18,
+        87,
+        207,
+        30,
+        53,
+        133,
+        212,
+        252
+      ]
+    },
+    {
+      "name": "DevVestingReleased",
+      "discriminator": [
+        152,
+        2,
+        23,
+        139,
+        146,
+        232,
+        51,
+        177
+      ]
+    },
+    {
+      "name": "DividendAuthoritySet",
+      "discriminator": [
+        234,
+        10,
+        202,
+        85,
+        6,
+        138,
+        223,
+        171
+      ]
+    },
+    {
+      "name": "DividendClaimed",
+      "discriminator": [
+        32,
+        47,
+        71,
+        8,
+        176,
+        235,
+        196,
+        216
+      ]
+    },
+    {
+      "name": "ExitAllowed",
+      "discriminator": [
+        194,
+        196,
+        145,
+        211,
+        246,
+        161,
+        28,
+        49
+      ]
+    },
+    {
+      "name": "ExitToggled",
+      "discriminator": [
+        218,
+        0,
+        33,
+        36,
+        45,
+        170,
+        213,
+        234
+      ]
+    },
+    {
+      "name": "LaunchRecorded",
+      "discriminator": [
+        168,
+        229,
+        174,
+        137,
+        21,
+        128,
+        226,
+        101
+      ]
+    },
+    {
+      "name": "LiquidityAdded",
+      "discriminator": [
+        154,
+        26,
+        221,
+        108,
+        238,
+        64,
+        217,
+        161
+      ]
+    },
+    {
+      "name": "MotherFeesSplit",
+      "discriminator": [
+        201,
+        196,
+        233,
+        149,
+        196,
+        81,
+        35,
+        22
+      ]
+    },
+    {
+      "name": "OpsOwnerSet",
+      "discriminator": [
+        159,
+        62,
+        179,
+        163,
+        76,
+        111,
+        157,
+        221
+      ]
+    },
+    {
+      "name": "OpsSet",
+      "discriminator": [
+        203,
+        135,
+        126,
+        82,
+        114,
+        250,
+        119,
+        150
+      ]
+    },
+    {
+      "name": "OpsSwept",
+      "discriminator": [
+        144,
+        3,
+        147,
+        85,
+        45,
+        30,
+        102,
+        108
+      ]
+    },
+    {
+      "name": "PausedSet",
+      "discriminator": [
+        171,
+        125,
+        127,
+        156,
+        233,
+        81,
+        68,
+        66
+      ]
+    },
+    {
+      "name": "PoolBound",
+      "discriminator": [
+        234,
+        212,
+        32,
+        69,
+        240,
+        237,
+        33,
+        28
+      ]
+    },
+    {
+      "name": "PoolFeeClaimed",
+      "discriminator": [
+        11,
+        87,
+        144,
+        76,
+        152,
+        219,
+        61,
+        110
+      ]
+    },
+    {
+      "name": "RoundClosed",
+      "discriminator": [
+        45,
+        243,
+        28,
+        22,
+        132,
+        70,
+        175,
+        226
+      ]
+    },
+    {
+      "name": "RoundCreated",
+      "discriminator": [
+        16,
+        19,
+        68,
+        117,
+        87,
+        198,
+        7,
+        124
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "caller is not admin"
+    },
+    {
+      "code": 6001,
+      "name": "NoPendingAdmin",
+      "msg": "no pending admin"
+    },
+    {
+      "code": 6002,
+      "name": "Paused",
+      "msg": "config is paused"
+    },
+    {
+      "code": 6003,
+      "name": "AlreadyInitialized",
+      "msg": "config already initialized"
+    },
+    {
+      "code": 6004,
+      "name": "MotherMintMissing",
+      "msg": "mother mint not created yet"
+    },
+    {
+      "code": 6005,
+      "name": "MotherMintExists",
+      "msg": "mother mint already created"
+    },
+    {
+      "code": 6006,
+      "name": "TokenConfigExists",
+      "msg": "token config already exists for this mint"
+    },
+    {
+      "code": 6007,
+      "name": "TokenConfigMissing",
+      "msg": "token config not found"
+    },
+    {
+      "code": 6008,
+      "name": "ExitLocked",
+      "msg": "exit route already locked"
+    },
+    {
+      "code": 6009,
+      "name": "ExitDataHashMismatch",
+      "msg": "exit data hash mismatch"
+    },
+    {
+      "code": 6010,
+      "name": "InvalidExitMode",
+      "msg": "invalid exit mode for this token"
+    },
+    {
+      "code": 6011,
+      "name": "ExitNotConfigured",
+      "msg": "exit mode not configured"
+    },
+    {
+      "code": 6012,
+      "name": "CurveNotAllowed",
+      "msg": "curve whitelist entry inactive"
+    },
+    {
+      "code": 6013,
+      "name": "DammNotAllowed",
+      "msg": "damm whitelist entry inactive"
+    },
+    {
+      "code": 6014,
+      "name": "DbcProgramMismatch",
+      "msg": "dbc program mismatch"
+    },
+    {
+      "code": 6015,
+      "name": "DbcConfigMismatch",
+      "msg": "dbc config mismatch"
+    },
+    {
+      "code": 6016,
+      "name": "CurveOwnerMismatch",
+      "msg": "curve account owner mismatch"
+    },
+    {
+      "code": 6017,
+      "name": "CurveFeeMismatch",
+      "msg": "target curve config fee does not match the protocol fee"
+    },
+    {
+      "code": 6018,
+      "name": "CurveShapeMismatch",
+      "msg": "curve shape mismatch"
+    },
+    {
+      "code": 6019,
+      "name": "PoolSortViolation",
+      "msg": "pool mint ordering violated"
+    },
+    {
+      "code": 6020,
+      "name": "SupplyMismatch",
+      "msg": "mint supply is not the platform total supply"
+    },
+    {
+      "code": 6021,
+      "name": "MintNotImmutable",
+      "msg": "mint authority or freeze authority is still live"
+    },
+    {
+      "code": 6022,
+      "name": "LeftoverReceiverMismatch",
+      "msg": "leftover receiver is not this program's dev vault"
+    },
+    {
+      "code": 6023,
+      "name": "LaunchAlreadyRecorded",
+      "msg": "launch already recorded"
+    },
+    {
+      "code": 6024,
+      "name": "LaunchNotRecorded",
+      "msg": "launch not recorded"
+    },
+    {
+      "code": 6025,
+      "name": "PoolNotBound",
+      "msg": "pool not bound yet"
+    },
+    {
+      "code": 6026,
+      "name": "PoolAlreadyBound",
+      "msg": "pool already bound"
+    },
+    {
+      "code": 6027,
+      "name": "NothingToSplit",
+      "msg": "nothing to split"
+    },
+    {
+      "code": 6028,
+      "name": "BelowThreshold",
+      "msg": "below auto-execute threshold"
+    },
+    {
+      "code": 6029,
+      "name": "VaultMismatch",
+      "msg": "vault destination mismatch"
+    },
+    {
+      "code": 6030,
+      "name": "InsufficientVaultBalance",
+      "msg": "insufficient vault balance"
+    },
+    {
+      "code": 6031,
+      "name": "TransferFailed",
+      "msg": "sol transfer failed"
+    },
+    {
+      "code": 6032,
+      "name": "VestingNotStarted",
+      "msg": "dev vesting not started"
+    },
+    {
+      "code": 6033,
+      "name": "VestingNothingClaimable",
+      "msg": "dev vesting nothing claimable"
+    },
+    {
+      "code": 6034,
+      "name": "RoundClosed",
+      "msg": "dividend round closed"
+    },
+    {
+      "code": 6035,
+      "name": "RoundNotFound",
+      "msg": "dividend round not found"
+    },
+    {
+      "code": 6036,
+      "name": "AlreadyClaimed",
+      "msg": "dividend already claimed"
+    },
+    {
+      "code": 6037,
+      "name": "InvalidProof",
+      "msg": "invalid merkle proof"
+    },
+    {
+      "code": 6038,
+      "name": "RoundOverClaimed",
+      "msg": "round over-claimed"
+    },
+    {
+      "code": 6039,
+      "name": "AmountTooLarge",
+      "msg": "amount exceeds round total"
+    },
+    {
+      "code": 6040,
+      "name": "MathOverflow",
+      "msg": "arithmetic overflow"
+    },
+    {
+      "code": 6041,
+      "name": "InvalidParameter",
+      "msg": "invalid parameter"
+    },
+    {
+      "code": 6042,
+      "name": "UnsupportedVersion",
+      "msg": "unsupported account version"
+    },
+    {
+      "code": 6043,
+      "name": "InvalidPosition",
+      "msg": "position does not belong to this pool/nft"
+    },
+    {
+      "code": 6044,
+      "name": "NotPoolCreator",
+      "msg": "only the original pool creator can register this token"
+    },
+    {
+      "code": 6045,
+      "name": "DammFeeMismatch",
+      "msg": "damm pool fee does not match the protocol post fee"
+    },
+    {
+      "code": 6046,
+      "name": "DammConfigIsPublic",
+      "msg": "damm config is public: anyone could pre-create the migration pool"
+    },
+    {
+      "code": 6047,
+      "name": "DammConfigMismatch",
+      "msg": "damm config is not the one recorded by allow_damm"
+    },
+    {
+      "code": 6048,
+      "name": "DammConfigAuthorityMismatch",
+      "msg": "damm config pool_creator_authority is not this DBC program's pool_authority"
+    },
+    {
+      "code": 6049,
+      "name": "MetadataNameTooLong",
+      "msg": "metadata name exceeds 32 bytes"
+    },
+    {
+      "code": 6050,
+      "name": "MetadataSymbolTooLong",
+      "msg": "metadata symbol exceeds 10 bytes"
+    },
+    {
+      "code": 6051,
+      "name": "MetadataUriTooLong",
+      "msg": "metadata uri exceeds 48 bytes"
+    }
+  ],
+  "types": [
+    {
+      "name": "AdminAccepted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "previous",
+            "type": "pubkey"
+          },
+          {
+            "name": "current",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AdminProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "current",
+            "type": "pubkey"
+          },
+          {
+            "name": "pending",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AllowCurveArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool_seed",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "pool_seed_len",
+            "type": "u8"
+          },
+          {
+            "name": "sort_desc",
+            "docs": [
+              "Legacy field, once used to decide the order of the two mints when deriving the pool address. Both orders are accepted now, and it is kept only so the argument layout of existing callers does not break."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "pool_config_off",
+            "docs": [
+              "Pool account offsets"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "pool_creator_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_base_mint_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_base_reserve_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_quote_reserve_off",
+            "type": "u16"
+          },
+          {
+            "name": "cfg_leftover_off",
+            "docs": [
+              "Config account offsets; 0 means that check is skipped for this table"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "cfg_threshold_off",
+            "type": "u16"
+          },
+          {
+            "name": "cfg_supply_off",
+            "type": "u16"
+          },
+          {
+            "name": "cfg_fee_off",
+            "docs": [
+              "Offset of the starting fee rate in the config table (cliff_fee_numerator, 1e9 recorded as 100%). At registration the real value is read at this offset and compared with the contract constant, instead of copying the constant into the table and comparing it with itself."
+            ],
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AllowDammArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool_cliff_fee_off",
+            "docs": [
+              "Pool account offsets, all forced non-zero since 0 means that check is skipped"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_a_mint_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_b_mint_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_a_vault_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_b_vault_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_collect_fee_mode_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_creator_off",
+            "type": "u16"
+          },
+          {
+            "name": "position_pool_off",
+            "docs": [
+              "Position account offsets"
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "position_locked_liq_off",
+            "type": "u16"
+          },
+          {
+            "name": "expected_pool_fee",
+            "docs": [
+              "Fee numerator this pool generation should carry (1e9 = 100%) together with the collect_fee_mode value"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "collect_fee_mode_only_b",
+            "type": "u8"
+          },
+          {
+            "name": "disc_swap",
+            "docs": [
+              "Discriminators for the four CPIs, all forced non-zero"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_add_liquidity",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_permanent_lock",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_claim_fee",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "AllowExitArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner_program",
+            "docs": [
+              "Owner program of the destination. The three-exit design is final: an External exit must be a PDA held by some program, its owner must be a program id and cannot be the System program, that is a plain wallet."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AllowedCurve",
+      "docs": [
+        "Curve whitelist: one row per (dbc_program, dbc_config) carrying the offsets needed to read its shape. pool_* offsets are read from the curve pool account and cfg_* from the pool config account; zero means that check is skipped. Switching pools only needs a new row, with no bytecode change and the upgrade authority renouncable."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dbc_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "dbc_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_seed",
+            "docs": [
+              "Pool PDA seed prefix, for example pool."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "pool_seed_len",
+            "type": "u8"
+          },
+          {
+            "name": "sort_desc",
+            "docs": [
+              "Whether the mints are sorted descending (true means the first mint is the larger one)."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "pool_config_off",
+            "docs": [
+              "Config address recorded in the pool; must equal this row's dbc_config."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "pool_creator_off",
+            "docs": [
+              "Pool creator."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "pool_base_mint_off",
+            "docs": [
+              "Pool base mint; must be the token being registered."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "pool_base_reserve_off",
+            "docs": [
+              "Pool base reserve; must equal supply minus leftover."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "pool_quote_reserve_off",
+            "docs": [
+              "Pool quote reserve, snapshotted at registration as the initial raise."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "cfg_leftover_off",
+            "docs": [
+              "Leftover receiver in the pool config; for the mother it must equal this program's dev_vault."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "cfg_threshold_off",
+            "docs": [
+              "Migration threshold in the pool config; must equal 400 SOL."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "cfg_supply_off",
+            "docs": [
+              "Total supply in the pool config; must equal 1,000,000,000 with 6 decimals."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "cfg_fee_off",
+            "docs": [
+              "Offset of the starting fee rate in the pool config (DBC cliff fee numerator, 1e9 recorded as 100%). allow_curve reads the real value at this offset and compares it with the contract constant, instead of writing a constant into a table and comparing it with itself."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "fee_bps_curve",
+            "type": "u16"
+          },
+          {
+            "name": "fee_bps_post",
+            "docs": [
+              "Post-migration fee rate (bps)."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AllowedDamm",
+      "docs": [
+        "DAMM program whitelist.",
+        "",
+        "One record per generation of cp-amm layout plus migration config: all offsets, expected fees and CPI discriminators live here and none are hardcoded. When the external program changes layout the action is to build a new config, add a record and let new tokens use it, while old records keep serving old tokens, with no bytecode change and a renouncable upgrade authority. The earlier design failed exactly because it hardcoded external addresses and stalled as soon as they changed after the authority was renounced."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "migration_config",
+            "docs": [
+              "The DAMM config the curve migrates into. Together with this token and WSOL it derives the migration pool, and bind_pool compares strictly so a token cannot be bound to somebody else's pool, where the automatic add-liquidity SOL would end up."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_cliff_fee_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_a_mint_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_b_mint_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_a_vault_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_token_b_vault_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_collect_fee_mode_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_creator_off",
+            "type": "u16"
+          },
+          {
+            "name": "position_pool_off",
+            "type": "u16"
+          },
+          {
+            "name": "position_locked_liq_off",
+            "type": "u16"
+          },
+          {
+            "name": "expected_pool_fee",
+            "type": "u64"
+          },
+          {
+            "name": "collect_fee_mode_only_b",
+            "docs": [
+              "Byte value of collect_fee_mode for this generation; migration pools are always OnlyB."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "disc_swap",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_add_liquidity",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_permanent_lock",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_claim_fee",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AllowedExit",
+      "docs": [
+        "Exact registration of an External exit: the 85% of one External child may only be paid to its destination account.",
+        "",
+        "2026-12-13 review P0-01: previously only the rule that the owner is some program was enforced, with no registry, and remaining_accounts[0] was simultaneously required to equal and to differ from exit_program, so the normal path always failed. It is now governance registration plus an exact address: the PDA derives from the destination, its owner must be owner_program at registration time, and it may not be an executable, one of our own accounts, a token account or an upgrade-loader account. Changing the destination requires a new registration, and no field edit can bypass it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "destination",
+            "docs": [
+              "The single 85% recipient, the account written into TokenConfig.exit_program."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "owner_program",
+            "docs": [
+              "Owner program of the destination; a plain wallet is owned by the System program."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Burned",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sol_spent",
+            "type": "u64"
+          },
+          {
+            "name": "fair_burned",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChildFeesSplit",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "creator",
+            "type": "u64"
+          },
+          {
+            "name": "burn",
+            "type": "u64"
+          },
+          {
+            "name": "liquidity",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChildMeta",
+      "docs": [
+        "Variable-length metadata accepted by `create_child_token_v2`. Encoding three strings",
+        "instead of the fixed-size `TokenMeta` arrays removes roughly 220 bytes of instruction",
+        "data, which is what makes a single-transaction launch fit inside the 1232-byte limit."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "uri",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "docs": [
+        "Global singleton. All vault addresses are registered once here; every other instruction only compares addresses."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "Admin authority (a multisig on mainnet)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "pending_admin",
+            "docs": [
+              "Candidate for the two-step transfer."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "mother_mint",
+            "docs": [
+              "Mother mint, written once by create_mother_mint."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "dev_beneficiary",
+            "docs": [
+              "Final owner of the 5% reserve; immutable after initialization."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "ops_owner",
+            "docs": [
+              "Recipient of the operations vault (multisig), changeable."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "dividend_authority",
+            "docs": [
+              "Holder of dividend signing rights (cold wallet now, multisig later), changeable."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "burn_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "dividend_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "liq_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "ops_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "dev_vault",
+            "docs": [
+              "On-chain home of the 5% reserve: it only acts as owner, and the curve program withdraws the leftover into its ATA."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "mother_created_at",
+            "docs": [
+              "Timestamp when the mother curve finished migrating; start of the developer vesting clock, written by bind_pool."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "dev_released",
+            "docs": [
+              "Amount of the 5% reserve already released, in base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "token_count",
+            "docs": [
+              "Number of launched tokens, including the mother."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "dividend_outstanding",
+            "docs": [
+              "Dividend opened but not yet claimed (lamports): increased on open, decreased on claim, and the unclaimed part returned on close. The vault holds a single balance, so without this ledger several rounds could promise the same lamports twice."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "ops",
+            "docs": [
+              "Buyback executor (keeper hot key); only it may call burn_buyback. A buyback is a market buy of the mother token followed by a burn, so no value leaves the protocol, but a predictable timing or size would let others front-run it; single-signer execution hides when the next buy happens. Appended at the end of the struct so no existing offset moves."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CurveAllowed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dbc_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "dbc_config",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CurveFeesClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "gross",
+            "type": "u64"
+          },
+          {
+            "name": "net",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CurveToggled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dbc_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "dbc_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DammAllowed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "migration_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "expected_pool_fee",
+            "type": "u64"
+          },
+          {
+            "name": "collect_fee_mode_only_b",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DammToggled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "migration_config",
+            "docs": [
+              "One program can have several records, so the event must carry which config it refers to, otherwise off-chain bookkeeping cannot match."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DevVestingReleased",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "released_total",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DividendAuthoritySet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "previous",
+            "type": "pubkey"
+          },
+          {
+            "name": "current",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DividendClaim",
+      "docs": [
+        "Per-round per-address claim record, which exists once claimed."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "claimant",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DividendClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "claimant",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DividendRound",
+      "docs": [
+        "One dividend round; the root is produced off-chain from a real wallet snapshot."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "total_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "snapshot_slot",
+            "type": "u64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "closed",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitAllowed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner_program",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitMode",
+      "docs": [
+        "The three exits for the child token's 85%, locked at launch and immutable afterwards."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Creator"
+          },
+          {
+            "name": "MotherLiquidity"
+          },
+          {
+            "name": "External"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitToggled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitConfigArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dev_beneficiary",
+            "type": "pubkey"
+          },
+          {
+            "name": "ops_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "dividend_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "ops",
+            "docs": [
+              "Buyback operator, the keeper hot key. A different role from ops_owner, the multisig that receives into the operations vault."
+            ],
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LaunchReceipt",
+      "docs": [
+        "Per-launch receipt, prevents double accounting."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "mother_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "is_mother",
+            "type": "bool"
+          },
+          {
+            "name": "raised_lamports",
+            "docs": [
+              "Cumulative lamports raised on the curve, read from the quote reserve snapshot."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "at_slot",
+            "type": "u64"
+          },
+          {
+            "name": "at_time",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LaunchRecorded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "is_mother",
+            "type": "bool"
+          },
+          {
+            "name": "raised_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LiquidityAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "sol_amount",
+            "type": "u64"
+          },
+          {
+            "name": "fair_bought",
+            "type": "u64"
+          },
+          {
+            "name": "liquidity",
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MotherFeesSplit",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "burn",
+            "type": "u64"
+          },
+          {
+            "name": "dividend",
+            "type": "u64"
+          },
+          {
+            "name": "liquidity",
+            "type": "u64"
+          },
+          {
+            "name": "ops",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpsOwnerSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "previous",
+            "type": "pubkey"
+          },
+          {
+            "name": "current",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpsSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "previous",
+            "type": "pubkey"
+          },
+          {
+            "name": "current",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpsSwept",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PausedSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "admin",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolBound",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "position_nft",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolFeeClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "refunded",
+            "docs": [
+              "Lamports actually moved from the round account back to the vault, which can only be surplus rent."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "unclaimed_released",
+            "docs": [
+              "Unclaimed amount voided: the money never moved out of the vault, only this commitment was withdrawn."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "snapshot_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenConfig",
+      "docs": [
+        "One per token, mother or child, derived from the mint."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "is_mother",
+            "type": "bool"
+          },
+          {
+            "name": "name",
+            "docs": [
+              "On-chain metadata read directly by the frontend, with no external metadata program involved."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "symbol",
+            "type": {
+              "array": [
+                "u8",
+                10
+              ]
+            }
+          },
+          {
+            "name": "uri",
+            "type": {
+              "array": [
+                "u8",
+                200
+              ]
+            }
+          },
+          {
+            "name": "exit_mode",
+            "type": {
+              "defined": {
+                "name": "ExitMode"
+              }
+            }
+          },
+          {
+            "name": "exit_program",
+            "docs": [
+              "In External mode, where the 85% goes: it must be held by a program rather than a plain wallet, checked at creation. Default for the other modes."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "exit_data_hash",
+            "docs": [
+              "Legacy field: an early design used it to pin a CPI data hash, and after switching to direct transfers it is never read. Kept only to preserve the ABI and account layout; no check requires it to be non-zero."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "curve_pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "curve_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "position_nft",
+            "type": "pubkey"
+          },
+          {
+            "name": "init_at",
+            "type": "i64"
+          },
+          {
+            "name": "migrated",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenMeta",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "symbol",
+            "type": {
+              "array": [
+                "u8",
+                10
+              ]
+            }
+          },
+          {
+            "name": "uri",
+            "type": {
+              "array": [
+                "u8",
+                200
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
