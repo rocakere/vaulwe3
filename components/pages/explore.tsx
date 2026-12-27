@@ -5,6 +5,7 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
 import { dict, pathFor, type Lang } from '@/lib/i18n';
 import { useNetwork } from '@/components/solana-provider';
+import { isHiddenPool } from '@/lib/hidden-pools';
 import TradePanel from '@/components/trade-panel';
 
 const TABS = ['最新发射', '即将毕业', '已迁移', '我的持仓'];
@@ -130,7 +131,7 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
       .catch(() => setHeld(new Set()));
   }, [publicKey, connection]);
 
-  const pools = useMemo(() => data?.pools ?? [], [data]);
+  const pools = useMemo(() => (data?.pools ?? []).filter((p) => !isHiddenPool(p)), [data]);
 
   const shown = useMemo(() => {
     if (active === 1) return pools.filter((p) => !p.isMigrated && p.progress > 0);

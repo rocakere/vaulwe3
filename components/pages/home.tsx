@@ -5,6 +5,7 @@ import { dict, pathFor, type Lang } from '@/lib/i18n';
 import { VAULTS, FAIR_MINT } from '@/lib/addresses';
 import { fmtUsd } from '@/lib/usd';
 import { useNetwork } from '@/components/solana-provider';
+import { isHiddenPool } from '@/lib/hidden-pools';
 import LaunchCountdown from '@/components/launch-countdown';
 import LaunchTicker from '@/components/launch-ticker';
 import DividendClaim from '@/components/dividend-claim';
@@ -129,7 +130,11 @@ export default function HomeContent({ lang }: { lang: Lang }) {
   const progress = Math.max(0, Math.min(100, Math.round((mother?.progress ?? 0) * 100)));
 
   const topPools = useMemo(
-    () => [...(p?.pools ?? [])].sort((a, b) => (b.progress ?? 0) - (a.progress ?? 0)).slice(0, 3),
+    () =>
+      [...(p?.pools ?? [])]
+        .filter((x) => !isHiddenPool(x))
+        .sort((a, b) => (b.progress ?? 0) - (a.progress ?? 0))
+        .slice(0, 3),
     [p],
   );
 
