@@ -8,12 +8,22 @@ import {
   Transaction,
   TransactionInstruction,
   LAMPORTS_PER_SOL,
+  ComputeBudgetProgram,
 } from '@solana/web3.js';
 import { TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
 import { createHash } from 'crypto';
 
 const WSOL_MINT = new PublicKey('So11111111111111111111111111111111111111112');
 const DBC_PROGRAM_ID = new PublicKey('dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN');
+// Wallets (Phantom in particular) refuse to sign when they cannot simulate the
+// transaction, showing "This dApp could be malicious". A launch runs ~25
+// instructions (Token-2022 mint + metadata + DBC pool + optional first buy), so
+// the 200k default is far too low and the simulation fails on CU alone. Declare
+// the limit up front, as their developer docs ask for.
+const LAUNCH_CU_LIMIT = 1_200_000;
+const budgetInstructions = () => [
+  ComputeBudgetProgram.setComputeUnitLimit({ units: LAUNCH_CU_LIMIT }),
+];
 const ALLOWED_EXIT_SEED = Buffer.from('allowed_exit');
 const CURVE_DBC_CONFIG_OFF = 40;
 const CURVE_ACTIVE_OFF = 104;
@@ -204,6 +214,8 @@ export async function launchToken(
         : undefined,
     });
     await prepareTransaction(connection, tx, payer);
+    tx.instructions = [...budgetInstructions(), ...tx.instructions];
+    await simulateOrThrow(connection, tx, '建池');
     tx.partialSign(mintKp);
     const signed = await signTransaction(tx);
     const sig = await connection.sendRawTransaction(signed.serialize(), { maxRetries: 3 });
@@ -248,6 +260,8 @@ export async function launchToken(
   }));
 
   await prepareTransaction(connection, tx2, payer);
+  tx2.instructions = [...budgetInstructions(), ...tx2.instructions];
+  await simulateOrThrow(connection, tx2, '注册');
   tx2.partialSign(mintKp);
   const signed2 = await signTransaction(tx2);
   const sig2 = await connection.sendRawTransaction(signed2.serialize(), { maxRetries: 3 });
@@ -382,4 +396,18 @@ async function confirmByPolling(connection: Connection, signature: string) {
 async function prepareTransaction(connection: Connection, tx: Transaction, feePayer: PublicKey) {
   if (!tx.feePayer) tx.feePayer = feePayer;
   tx.recentBlockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
+}
+
+// Simulate before asking the wallet to sign, exactly as wallet vendors require:
+// a transaction that fails simulation is what produces their scary warning, and
+// it also means the user would pay a fee for nothing.
+async function simulateOrThrow(connection: Connection, tx: Transaction, label: string) {
+  // Passing no signers keeps sigVerify off, so we can dry-run before the wallet
+  // has produced a signature.
+  const sim = await connection.simulateTransaction(tx);
+  if (sim.value.err) {
+    const logs = (sim.value.logs ?? []).slice(-10).join('\n');
+    throw new Error(`${label}预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
+  }
+  return sim.value;
 }
