@@ -53,6 +53,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
   const [reconciled, setReconciled] = useState(false);
   const [routeAck, setRouteAck] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [resumeMint, setResumeMint] = useState('');
   const [info, setInfo] = useState<{ pool?: string; buySignature?: string }>({});
   const [form, setForm] = useState({
     name: '',
@@ -118,6 +119,17 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
       setError(t.alertImageSize);
     }
   };
+
+  // Show which mint a retry will reuse, so nobody re-launches into a second
+  // mint without noticing.
+  useEffect(() => {
+    if (!publicKey) {
+      setResumeMint('');
+      return;
+    }
+    const stored = loadLease(publicKey.toBase58());
+    setResumeMint(stored?.mint ?? '');
+  }, [publicKey]);
 
   // After 20s on the same step with no progress, tell the user the likely cause
   // (wallet prompt blocked/closed) so they stop staring at a silent spinner.
@@ -279,6 +291,13 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
       <div className="mt-6 rounded border border-amber-300 bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-800 sm:px-4">
         {t.notice}
       </div>
+
+      {resumeMint && (
+        <div className="mt-4 rounded border border-blue-300 bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-800 sm:px-4">
+          {t.resumeHint}
+          <span className="break-all font-mono">{resumeMint}</span>
+        </div>
+      )}
 
       <div className="mt-6 space-y-4 rounded-xl border border-black/10 bg-white/60 p-4 sm:p-6">
         <div>
