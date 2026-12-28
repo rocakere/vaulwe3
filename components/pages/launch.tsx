@@ -4,7 +4,7 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
 import { dict, type Lang } from '@/lib/i18n';
 import { launchToken, probeLaunch, type LaunchStep } from '@/lib/launch';
-import { launchTokenV2, launchV2Enabled, externalExitEnabled, type LaunchPlan } from '@/lib/launch-v2';
+import { launchTokenV2, launchV2Enabled, externalExitEnabled } from '@/lib/launch-v2';
 import { useNetwork } from '@/components/solana-provider';
 import {
   reserveMintLease,
@@ -56,7 +56,6 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
   const [slow, setSlow] = useState(false);
   const [resumeMint, setResumeMint] = useState('');
   const [info, setInfo] = useState<{ pool?: string; buySignature?: string }>({});
-  const [plan, setPlan] = useState<LaunchPlan | null>(null);
   const v2 = launchV2Enabled(network.id);
   const externalOn = externalExitEnabled();
   const [form, setForm] = useState({
@@ -164,6 +163,15 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     setMaybeOnChain(false);
     if (!connected || !publicKey || !signTransaction || !signMessage) return setError(t.alertConnect);
     if (!network.programId) return setError(t.alertNoProgram.replace('{net}', network.label));
+    // The legacy two-transaction launcher is not atomic and can leave a coin
+    // created but never registered. Mainnet must run the single-transaction
+    // path; if this build was compiled without it, refuse instead of falling
+    // back to the old flow.
+    if (network.id === 'mainnet' && !v2) {
+      return setError(
+        '主网只允许单笔原子发射：当前构建未启用 v2（NEXT_PUBLIC_LAUNCH_V2_NETWORKS 未包含 mainnet），已阻止发币，未扣钱。/ Mainnet requires the single-transaction launcher; this build does not enable it.',
+      );
+    }
     if (guard !== 'ok') return setError(`链上地址未通过校验（${guard}），已停止签名 / address verification required: ${guardDetail}`);
     if (launchClosed) return setError(`${closedMessage} — ${closedDetail}`);
     const utf8Len = (s: string) => new TextEncoder().encode(s).length;
@@ -202,7 +210,6 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     setInfo({});
     setReconciled(false);
     setStage('upload');
-    setPlan(null);
     let lease: MintLease | null = null;
     try {
       const [hdr, b64] = form.image.split(',');
@@ -252,14 +259,6 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
             ...common,
             networkId: network.id,
             onStep: (s) => setStage(s),
-            onPlan: async (p) => {
-              // Shown before the first signature is requested: for a two-transaction
-              // plan the user must know it is two confirmations, and that the 0.01 SOL
-              // issuance fee is still charged once.
-              setPlan(p);
-              await new Promise((r) => requestAnimationFrame(() => r(null)));
-              await new Promise((r) => setTimeout(r, 50));
-            },
           })
         : await launchToken(connection, publicKey, signTransaction, {
             ...common,
@@ -275,6 +274,9 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     } catch (e) {
       if (lease) await finishMintLease(lease.leaseId, 'commit');
       const msg = (e as Error).message ?? String(e);
+      // A refused launch never reached the wallet: no signature was requested and
+      // nothing was broadcast, so the "might already be on chain" hint is wrong.
+      if (msg.includes('已阻止')) setMaybeOnChain(false);
       if (lease) {
         const probe = await probeLaunch(
           connection,
@@ -291,8 +293,15 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           return;
         }
         if (probe?.mintExists) {
+          // This mint already carries a pool (or a token account) without being
+          // registered. Reusing it would hit the same refusal forever, so drop the
+          // lease here and let the next attempt reserve a fresh mint.
+          clearLease();
+          leaseRef.current = null;
+          leaseOwnerRef.current = '';
+          setResumeMint('');
           setError(
-            `只完成了建池、链上没有登记成功：${msg}（mint：${probe.mint}，曲线池：${probe.pool}；这个 mint 已占用，重试会沿用同一 mint 续跑；若一直失败说明这张曲线表或出口参数有问题）`,
+            `这个 mint 已占用、链上未完成注册（mint：${probe.mint}，曲线池：${probe.pool}）。已作废旧 mint，直接重新点「发起代币」会用新 mint 重来。原因：${msg}`,
           );
           return;
         }
@@ -487,15 +496,6 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           <div className="text-sm font-semibold">{t.walletTitle}</div>
           <div>{t.walletBody}</div>
         </div>
-
-        {plan && plan.mode === 'two' && (
-          <div className="rounded-xl border border-blue-300 bg-blue-50 px-3 py-3 text-xs leading-6 text-blue-900 sm:px-4 sm:py-4">
-            <div className="text-sm font-semibold">{t.twoTxTitle}</div>
-            <div>{plan.reason === 'external' ? t.twoTxExternal : t.twoTxBody}</div>
-            {plan.reason === 'size' || plan.reason === 'no-alt' ? <div className="mt-1">{t.twoTxSizeNote}</div> : null}
-            {plan.reason === 'tx2-only' && <div className="mt-1 font-semibold">{t.twoTxResume}</div>}
-          </div>
-        )}
 
         {busy && (
           <div className="rounded border border-blue-200 bg-blue-50 px-3 py-3 text-xs leading-5 text-blue-800">

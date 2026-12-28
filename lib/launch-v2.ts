@@ -9,8 +9,14 @@
 //
 // Two thresholds are deliberate and different:
 //   1232 - the chain's absolute limit; nothing above it is ever broadcast
-//   1224 - this site's business gate; above it we fall back to two transactions
-//          even though the chain would still accept the single one.
+//   1224 - this site's business gate; above it the launch is refused
+//
+// There is no multi-transaction fallback on purpose. A split launch is not
+// atomic: the pool leg can land while the registration (which carries the
+// 0.01 SOL fee) never runs, which leaves a coin that exists on chain but was
+// never registered with the protocol. When the single transaction cannot be
+// built we refuse to launch instead, before any signature is requested, so a
+// failed attempt never touches the chain and never costs anything.
 import {
   AddressLookupTableAccount,
   ComputeBudgetProgram,
@@ -38,12 +44,12 @@ const CFG_MOTHER_MINT_OFF = 72;
 const CFG_OPS_VAULT_OFF = 296;
 const CFG_PAUSED_OFF = 392;
 
-export type PlanReason = 'fits' | 'size' | 'external' | 'no-alt' | 'tx2-only';
+export type PlanReason = 'fits';
 
 export type LaunchPlan = {
-  mode: 'single' | 'two';
+  mode: 'single';
   reason: PlanReason;
-  /** Serialised size of the single-transaction attempt (0 when it was never built). */
+  /** Serialised size of the single-transaction attempt. */
   size: number;
 };
 
@@ -68,11 +74,11 @@ export type LaunchV2Params = {
   programId: string;
   dbcConfig: string;
   networkId: string;
-  onStep?: (step: 'pool' | 'register') => void;
+  onStep?: (step: 'pool') => void;
   /** Called once the plan is known and before the first signature is requested. */
   onPlan?: (plan: LaunchPlan) => void | Promise<void>;
-  /** Called right before each signature request, so the UI can keep its step text truthful. */
-  onBeforeSign?: (which: 1 | 2) => void;
+  /** Called right before the signature request, so the UI can keep its step text truthful. */
+  onBeforeSign?: (which: 1) => void;
 };
 
 type WalletSigner = <T extends Transaction | VersionedTransaction>(tx: T) => Promise<T>;
@@ -100,15 +106,41 @@ const ALT_BY_NETWORK: Record<string, string | undefined> = {
   mainnet: process.env.NEXT_PUBLIC_ALT_MAINNET,
 };
 
-async function loadAlt(connection: Connection, networkId: string): Promise<AddressLookupTableAccount | null> {
+// The table never changes (it is frozen, authority = None), so one read per
+// page session is enough; re-reading it on every launch is what made the gate
+// depend on a single RPC call that could be rate limited.
+const ALT_CACHE = new Map<string, AddressLookupTableAccount>();
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+async function loadAlt(connection: Connection, networkId: string): Promise<AddressLookupTableAccount> {
+  const cached = ALT_CACHE.get(networkId);
+  if (cached) return cached;
   const raw = (ALT_BY_NETWORK[networkId] || '').trim();
-  if (!raw) return null;
-  try {
-    const res = await connection.getAddressLookupTable(new PublicKey(raw));
-    return res.value ?? null;
-  } catch {
-    return null;
+  if (!raw) {
+    throw new Error(
+      `单笔发射已阻止：${networkId} 未配置地址查找表（NEXT_PUBLIC_ALT_${networkId.toUpperCase()} 为空）。未请求签名、未扣钱。`,
+    );
   }
+  let lastError = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await connection.getAddressLookupTable(new PublicKey(raw));
+      if (res.value) {
+        ALT_CACHE.set(networkId, res.value);
+        return res.value;
+      }
+      lastError = '链上返回空账户（表可能已停用）';
+    } catch (e) {
+      lastError = (e as Error)?.message ?? String(e);
+    }
+    if (attempt === 1) await sleep(400);
+  }
+  // Never degrade to a multi-transaction launch when the table cannot be read:
+  // that path is not atomic and leaves half-registered coins behind.
+  throw new Error(
+    `单笔发射已阻止：读取地址查找表 ${raw} 失败（${lastError}）。未请求签名、未扣钱，请重试。`,
+  );
 }
 
 function priorityFeeIx(): TransactionInstruction[] {
@@ -261,7 +293,7 @@ export async function launchTokenV2(
   const exitDataHash = params.exitDataHash ?? new Array(32).fill(0);
 
   const alt = await loadAlt(connection, params.networkId);
-  const alts = alt ? [alt] : [];
+  const alts = [alt];
 
   // --- pool leg instructions (no compute budget: we place our own) ---
   // The SDK marks these builders protected on the class, but they are the public
@@ -342,30 +374,34 @@ export async function launchTokenV2(
 
   const head = () => [ComputeBudgetProgram.setComputeUnitLimit({ units: LAUNCH_CU_LIMIT }), ...priorityFeeIx()];
 
-  // --- plan: single transaction if it fits both gates ---
+  // --- plan: one transaction, or refuse to launch at all ---
   const poolExists = Boolean(await connection.getAccountInfo(pool, 'confirmed'));
-  const blockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
-  let plan: LaunchPlan;
-  let single: VersionedTransaction | null = null;
-
   if (poolExists) {
-    // A previous attempt already built the pool: only the registration is left.
-    plan = { mode: 'two', reason: 'tx2-only', size: 0 };
-  } else if (params.exitMode === 2) {
-    // The third exit always runs as two transactions in this release.
-    plan = { mode: 'two', reason: 'external', size: 0 };
-  } else {
-    const leg = await poolLegIxs(0);
-    const { tx, size } = measure([...head(), ...leg.ixs, leg.transferIx, regIx], payer, blockhash, alts);
-    if (size <= SINGLE_TX_SAFE_GATE) {
-      plan = { mode: 'single', reason: 'fits', size };
-      single = tx;
-    } else if (size <= TX_HARD_LIMIT) {
-      plan = { mode: 'two', reason: 'size', size };
-    } else {
-      plan = { mode: 'two', reason: alts.length ? 'size' : 'no-alt', size };
-    }
+    // A pool already exists for this mint: an earlier attempt must have stopped
+    // between creating the pool and registering it. Building anything here would
+    // either duplicate the pool or produce a second transaction, so refuse and let
+    // the caller hand out a fresh mint instead.
+    throw new Error(
+      `单笔发射已阻止：这个 mint 的曲线池已经存在（${pool.toBase58()}），说明上次只走完了建池，没有完成注册。本站不会再发第二笔补注册；请刷新后重新发起（会换用新的 mint）。未扣钱。`,
+    );
   }
+
+  const blockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
+  const leg = await poolLegIxs(0);
+  const { tx: single, size } = measure([...head(), ...leg.ixs, leg.transferIx, regIx], payer, blockhash, alts);
+
+  if (size > TX_HARD_LIMIT) {
+    throw new Error(
+      `单笔发射已阻止：本次交易序列化 ${size} 字节，超过链上 ${TX_HARD_LIMIT} 字节硬上限 ${size - TX_HARD_LIMIT} 字节。未请求签名、未扣钱。请缩短名称/符号或联系维护者排查指令拼装。`,
+    );
+  }
+  if (size > SINGLE_TX_SAFE_GATE) {
+    throw new Error(
+      `单笔发射已阻止：本次交易序列化 ${size} 字节，超过本站 ${SINGLE_TX_SAFE_GATE} 字节安全阈值 ${size - SINGLE_TX_SAFE_GATE} 字节（链上硬上限 ${TX_HARD_LIMIT}，余量不足故不发）。未请求签名、未扣钱。`,
+    );
+  }
+
+  const plan: LaunchPlan = { mode: 'single', reason: 'fits', size };
   await params.onPlan?.(plan);
 
   // --- helpers for one signature round ---
@@ -410,61 +446,34 @@ export async function launchTokenV2(
   let signature = '';
   let buySignature: string | undefined;
 
-  if (plan.mode === 'single' && single) {
-    params.onStep?.('pool');
-    // Slippage: the first buy happens inside the same transaction that creates
-    // the pool, so the expected output is deterministic. Ask the cluster what it
-    // is, then require at least 99.5% of it instead of passing 0.
-    let minOut = 0;
-    if (devBuyLamports > 0) {
-      const sim = await connection.simulateTransaction(single, { sigVerify: false, replaceRecentBlockhash: true });
-      if (sim.value.err) {
-        const logs = (sim.value.logs ?? []).slice(-10).join('\n');
-        throw new Error(`建池预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
-      }
-      const out = simulatedBuyOut(sim, mintKp.publicKey, payer);
-      if (out === null) throw new Error('预演没有返回首买到账数量，无法设定最小到账（未发送）');
-      minOut = Number((out * 995n) / 1000n);
-      if (minOut <= 0) throw new Error('首买最小到账计算为 0（未发送）');
-      const leg = await poolLegIxs(minOut);
-      const ixs = [...head(), ...leg.ixs, leg.transferIx, regIx];
-      params.onBeforeSign?.(1);
-      const sig = await signAndSend(ixs, '单笔发射');
-      signature = sig;
-      buySignature = sig;
-    } else {
-      const leg0 = await poolLegIxs(0);
-      params.onBeforeSign?.(1);
-      const sig = await signAndSend([...head(), ...leg0.ixs, leg0.transferIx, regIx], '单笔发射');
-      signature = sig;
+  // The only execution path: one signature, one atomic transaction. Everything
+  // above already refused the launch if this cannot be built.
+  params.onStep?.('pool');
+  // Slippage: the first buy happens inside the same transaction that creates
+  // the pool, so the expected output is deterministic. Ask the cluster what it
+  // is, then require at least 99.5% of it instead of passing 0.
+  let minOut = 0;
+  if (devBuyLamports > 0) {
+    const sim = await connection.simulateTransaction(single, { sigVerify: false, replaceRecentBlockhash: true });
+    if (sim.value.err) {
+      const logs = (sim.value.logs ?? []).slice(-10).join('\n');
+      throw new Error(`建池预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
     }
+    const out = simulatedBuyOut(sim, mintKp.publicKey, payer);
+    if (out === null) throw new Error('预演没有返回首买到账数量，无法设定最小到账（未发送）');
+    minOut = Number((out * 995n) / 1000n);
+    if (minOut <= 0) throw new Error('首买最小到账计算为 0（未发送）');
+    const legPaid = await poolLegIxs(minOut);
+    const ixs = [...head(), ...legPaid.ixs, legPaid.transferIx, regIx];
+    params.onBeforeSign?.(1);
+    const sig = await signAndSend(ixs, '单笔发射');
+    signature = sig;
+    buySignature = sig;
   } else {
-    // --- two transactions: tx1 pool + first buy + creator transfer, tx2 registration ---
-    if (!poolExists) {
-      params.onStep?.('pool');
-      let minOut = 0;
-      const leg0 = await poolLegIxs(0);
-      const first = measure([...head(), ...leg0.ixs, leg0.transferIx], payer, blockhash, alts);
-      if (devBuyLamports > 0) {
-        const sim = await connection.simulateTransaction(first.tx, { sigVerify: false, replaceRecentBlockhash: true });
-        if (sim.value.err) {
-          const logs = (sim.value.logs ?? []).slice(-10).join('\n');
-          throw new Error(`建池预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
-        }
-        const out = simulatedBuyOut(sim, mintKp.publicKey, payer);
-        if (out === null) throw new Error('预演没有返回首买到账数量，无法设定最小到账（未发送）');
-        minOut = Number((out * 995n) / 1000n);
-      }
-      const leg = await poolLegIxs(Math.max(0, minOut));
-      params.onBeforeSign?.(1);
-      const sig1 = await signAndSend([...head(), ...leg.ixs, leg.transferIx], '第一笔（建池 + 首买 + 转交 creator）');
-      signature = sig1;
-      buySignature = devBuyLamports > 0 ? sig1 : undefined;
-    }
-    params.onStep?.('register');
-    params.onBeforeSign?.(2);
-    const sig2 = await signAndSend([...head(), regIx], '第二笔（注册到协议）');
-    if (!signature) signature = sig2;
+    const leg0 = await poolLegIxs(0);
+    params.onBeforeSign?.(1);
+    const sig = await signAndSend([...head(), ...leg0.ixs, leg0.transferIx, regIx], '单笔发射');
+    signature = sig;
   }
 
   return {
