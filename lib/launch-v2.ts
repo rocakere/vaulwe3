@@ -494,6 +494,202 @@ export async function launchTokenV2(
   };
 }
 
+// --- dry-run measurement ------------------------------------------------------
+//
+// Temporary tooling used to answer one question with numbers: how many bytes the
+// wallet adds to the transaction after we hand it over for signature. It builds
+// the same instruction set as launchTokenV2, asks the wallet to sign, measures
+// the signed bytes and throws the transaction away. Nothing here can broadcast:
+// there is no send call in this module or in the page that uses it.
+
+export type DryRunMetrics = {
+  label: string;
+  /** Serialised size of the message we assemble ourselves. */
+  assembled: number;
+  /** Serialised size after the wallet returned the signed transaction. */
+  signed: number;
+  delta: number;
+  ixsAssembled: number;
+  ixsSigned: number;
+  added: Array<{ programId: string; accounts: number; dataLen: number }>;
+  deliveredBlockhash: string;
+  returnedBlockhash: string;
+  walletReplacedBlockhash: boolean;
+  preserved: boolean;
+  staticKeys: number;
+  altWritable: number;
+  altReadonly: number;
+  mint: string;
+};
+
+export type DryRunParams = {
+  label: string;
+  name: string;
+  symbol: string;
+  uri: string;
+  devBuySol?: number;
+  exitMode?: ExitMode;
+  mintLease: { secret: number[] };
+  programId: string;
+  dbcConfig: string;
+  networkId: string;
+};
+
+export async function dryRunMeasure(
+  connection: Connection,
+  payer: PublicKey,
+  signTransaction: WalletSigner,
+  params: DryRunParams,
+): Promise<DryRunMetrics> {
+  const programId = new PublicKey(params.programId);
+  const mintKp = Keypair.fromSecretKey(Uint8Array.from(params.mintLease.secret));
+  // Same guard as the production path: no fixture may skip the suffix rule.
+  if (!mintKp.publicKey.toBase58().endsWith('fair')) throw new Error('mint 后缀校验失败');
+  if (!params.dbcConfig) throw new Error('未配置 DBC partner config，无法测量');
+
+  const meta = sanitizeMeta({ name: params.name, symbol: params.symbol, uri: params.uri });
+  const dbcConfig = new PublicKey(params.dbcConfig);
+
+  const [config] = PublicKey.findProgramAddressSync([Buffer.from('config')], programId);
+  const [tokenConfig] = PublicKey.findProgramAddressSync([Buffer.from('token_config'), mintKp.publicKey.toBuffer()], programId);
+  const [launchReceipt] = PublicKey.findProgramAddressSync([Buffer.from('launch_receipt'), mintKp.publicKey.toBuffer()], programId);
+  const [allowedCurve] = PublicKey.findProgramAddressSync(
+    [Buffer.from('allowed_curve'), DBC_PROGRAM_ID.toBuffer(), dbcConfig.toBuffer()],
+    programId,
+  );
+  const [opsVault] = PublicKey.findProgramAddressSync([Buffer.from('ops_vault')], programId);
+
+  const [anchorMod, dbcSdk] = await Promise.all([
+    import('@coral-xyz/anchor'),
+    import('@meteora-ag/dynamic-bonding-curve-sdk'),
+  ]);
+  type BNLike = { toString(): string };
+  const BN = (anchorMod as unknown as { BN: new (n: number | string) => BNLike }).BN;
+  const dbc = new dbcSdk.DynamicBondingCurveClient(connection, 'confirmed');
+  const pool = dbcPoolAddress(dbcConfig, mintKp.publicKey);
+  const devBuyLamports = lamports(params.devBuySol ?? 0);
+
+  const creatorSdk = dbc.creator as unknown as {
+    getPoolConfigForNewPool: (cfg: PublicKey) => Promise<{ tokenType: unknown; enableFirstSwapWithMinFee?: number }>;
+    buildCreatePoolTx: (...args: unknown[]) => Promise<{ instructions: TransactionInstruction[] }>;
+    buildSwapBuyTx: (...args: unknown[]) => Promise<{ instructions?: TransactionInstruction[] } | TransactionInstruction>;
+  };
+  const poolConfig = await creatorSdk.getPoolConfigForNewPool(dbcConfig);
+  const quote = {
+    mint: { address: WSOL_MINT, tokenProgram: WSOL_TOKEN_PROGRAM, tlvData: Buffer.alloc(0) },
+    tokenProgram: WSOL_TOKEN_PROGRAM,
+    tokenBadge: null,
+  };
+  const create = await creatorSdk.buildCreatePoolTx(
+    { name: meta.name, symbol: meta.symbol, uri: meta.uri, payer, poolCreator: payer, config: dbcConfig, baseMint: mintKp.publicKey },
+    poolConfig.tokenType,
+    quote,
+  );
+  const strip = (ixs: TransactionInstruction[]) => ixs.filter((ix) => !ix.programId.equals(ComputeBudgetProgram.programId));
+  const buyIxs = devBuyLamports > 0n
+    ? strip(
+        ((
+          (await creatorSdk.buildSwapBuyTx(
+            {
+              buyer: payer,
+              receiver: payer,
+              buyAmount: new BN(devBuyLamports.toString()),
+              // Only the byte count matters here; production derives it from a simulation.
+              minimumAmountOut: new BN(1),
+              referralTokenAccount: null,
+            },
+            mintKp.publicKey,
+            dbcConfig,
+            poolConfig.tokenType,
+            quote,
+            poolConfig.enableFirstSwapWithMinFee === 1,
+          )) as { instructions?: TransactionInstruction[] }
+        ).instructions ?? []) as TransactionInstruction[],
+      )
+    : [];
+  const transfer = await dbc.program.methods
+    .transferPoolCreator()
+    .accountsPartial({ virtualPool: pool, newCreator: tokenConfig, config: dbcConfig, creator: payer })
+    .remainingAccounts([
+      {
+        pubkey: PublicKey.findProgramAddressSync([Buffer.from('meteora'), pool.toBuffer()], DBC_PROGRAM_ID)[0],
+        isSigner: false,
+        isWritable: false,
+      },
+    ])
+    .instruction();
+  const regIx = registrationIx(programId, {
+    creator: payer,
+    config,
+    childMint: mintKp.publicKey,
+    allowedCurve,
+    dbcConfig,
+    dbcPool: pool,
+    tokenConfig,
+    launchReceipt,
+    opsVault,
+    name: meta.name,
+    symbol: meta.symbol,
+    uri: meta.uri,
+    exitMode: params.exitMode ?? 0,
+    exitProgram: PublicKey.default,
+    exitDataHash: new Array(32).fill(0),
+  });
+
+  const ixs = [
+    ComputeBudgetProgram.setComputeUnitLimit({ units: LAUNCH_CU_LIMIT }),
+    ...priorityFeeIx(),
+    ...strip(create.instructions),
+    ...buyIxs,
+    transfer,
+    regIx,
+  ];
+  const blockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
+  const { tx, size: assembled } = measure(ixs, payer, blockhash, [await loadAlt(connection, params.networkId)]);
+
+  const returned = await signTransaction(tx);
+  if (!(returned instanceof VersionedTransaction)) throw new Error('钱包返回的不是 v0 交易');
+  const raw = returned.serialize();
+  const signedMsg = returned.message;
+  const ours = tx.message;
+
+  const staticKeys = signedMsg.staticAccountKeys.length;
+  const programIdOf = (m: VersionedTransaction['message'], idx: number) => m.staticAccountKeys[idx].toBase58();
+  const added = signedMsg.compiledInstructions.slice(ours.compiledInstructions.length).map((ci) => ({
+    programId: programIdOf(signedMsg, ci.programIdIndex),
+    accounts: ci.accountKeyIndexes.length,
+    dataLen: ci.data.length,
+  }));
+  const preserved =
+    signedMsg.compiledInstructions.length >= ours.compiledInstructions.length &&
+    ours.compiledInstructions.every((ci, i) => {
+      const got = signedMsg.compiledInstructions[i];
+      return (
+        !!got &&
+        programIdOf(ours, ci.programIdIndex) === programIdOf(signedMsg, got.programIdIndex) &&
+        Buffer.from(ci.data).equals(Buffer.from(got.data))
+      );
+    });
+
+  return {
+    label: params.label,
+    assembled,
+    signed: raw.length,
+    delta: raw.length - assembled,
+    ixsAssembled: ours.compiledInstructions.length,
+    ixsSigned: signedMsg.compiledInstructions.length,
+    added,
+    deliveredBlockhash: blockhash,
+    returnedBlockhash: signedMsg.recentBlockhash,
+    walletReplacedBlockhash: signedMsg.recentBlockhash !== blockhash,
+    preserved,
+    staticKeys,
+    altWritable: signedMsg.addressTableLookups.reduce((n, l) => n + l.writableIndexes.length, 0),
+    altReadonly: signedMsg.addressTableLookups.reduce((n, l) => n + l.readonlyIndexes.length, 0),
+    mint: mintKp.publicKey.toBase58(),
+  };
+}
+
 async function confirmByPolling(connection: Connection, signature: string) {
   for (let i = 0; i < 90; i++) {
     const status = (await connection.getSignatureStatus(signature, { searchTransactionHistory: true }))?.value;
