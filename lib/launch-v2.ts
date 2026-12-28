@@ -1,9 +1,9 @@
-// Single-signature launch path (program v2).
+// Single-signature launch path (program v3).
 //
-// Everything below is assembled into ONE v0 message: compute budget + priority
-// fee, DBC pool creation, the first buy, the pool-creator transfer and the
-// compact `create_child_token_v2` registration. A frozen address lookup table
-// covers the seven protocol-level addresses.
+// Everything below is assembled into ONE v0 message: DBC pool creation, the
+// first buy, the pool-creator transfer and the compact
+// `create_child_token_v3` registration. A frozen address lookup table covers
+// the seven protocol-level addresses.
 //
 // Size budget, measured rather than assumed (2026-12-28, on fairbackers.com):
 //   1232 - the chain's absolute limit; nothing above it is ever broadcast
@@ -12,6 +12,12 @@
 //   10   - margin for the instruction mix drifting between builds
 //   => pre-sign budget = 1232 - 222 - 10 = 1000 bytes.
 //
+// v3 reads name/symbol/uri from the child mint instead of the instruction data
+// and drops the two always-zero exit bytes, so the first buy now fits: worst
+// case (name 32 / symbol 10 / uri 48, 0.01 SOL buy) assembles to 983 bytes with
+// 16 static keys and 9 instructions. There is no ComputeBudget instruction in
+// the message - it costs 38 bytes and the heaviest instruction needs 75,919 CU
+// against a default of 200,000 - which is the difference between 983 and 1021.
 // The wallet only adds its bytes after it signs, so they cannot be measured up
 // front. Both checks therefore stay: the pre-sign one keeps doomed transactions
 // away from the wallet, the post-sign one catches a wallet that added more than
@@ -37,13 +43,16 @@ import {
 } from '@solana/web3.js';
 import { TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
 import { encodeInstruction } from './launch-idl';
-import { LAUNCH_CU_LIMIT, lamports, sanitizeMeta, type ExitMode } from './launch';
+import { lamports, sanitizeMeta, type ExitMode } from './launch';
 
 export const TX_HARD_LIMIT = 1232;
-/** Bytes the wallet appends on mainnet after we hand the transaction over. */
+/** Bytes the wallet appends on mainnet after we hand the transaction over: nine
+ *  Lighthouse instructions, measured as 212 on one dry run and 222 when a real
+ *  first-buy launch was signed. The gate budgets the larger value. */
 export const WALLET_OVERHEAD_MAX = 222;
 export const SAFETY_MARGIN = 10;
-/** Largest assembly we allow before asking the wallet for a signature. */
+/** Largest assembly we allow before asking the wallet for a signature.
+ *  v3 worst case (first buy, name 32 / symbol 10 / uri 48) assembles to 983. */
 export const PRE_SIGN_BUDGET = TX_HARD_LIMIT - WALLET_OVERHEAD_MAX - SAFETY_MARGIN;
 
 /**
@@ -171,12 +180,6 @@ async function loadAlt(connection: Connection, networkId: string): Promise<Addre
   );
 }
 
-function priorityFeeIx(): TransactionInstruction[] {
-  const micro = Number(process.env.NEXT_PUBLIC_PRIORITY_FEE_MICRO_LAMPORTS || '20000');
-  if (!Number.isFinite(micro) || micro <= 0) return [];
-  return [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: Math.round(micro) })];
-}
-
 function dbcPoolAddress(dbcConfig: PublicKey, mint: PublicKey): PublicKey {
   return PublicKey.findProgramAddressSync(
     [Buffer.from('pool'), dbcConfig.toBuffer(), mint.toBuffer(), WSOL_MINT.toBuffer()],
@@ -204,11 +207,15 @@ function registrationIx(
     exitDataHash: number[];
   },
 ): TransactionInstruction {
-  const data = encodeInstruction('create_child_token_v2', {
-    meta: { name: a.name, symbol: a.symbol, uri: a.uri },
+  // v3 carries no metadata: the curve program already wrote name/symbol/uri into
+  // this mint earlier in the same transaction, so the program reads them from the
+  // mint's Token-2022 metadata. The exit payload is Option because only the
+  // External exit uses it, which keeps 62 zero bytes out of every launch.
+  const external = a.exitMode === 2;
+  const data = encodeInstruction('create_child_token_v3', {
     exit_mode: a.exitMode,
-    exit_program: a.exitProgram,
-    exit_data_hash: a.exitDataHash,
+    exit_program: external ? a.exitProgram : null,
+    exit_data_hash: external ? a.exitDataHash : null,
   });
   const keys = [
     { pubkey: a.creator, isSigner: true, isWritable: true },
@@ -419,7 +426,11 @@ export async function launchTokenV2(
     exitDataHash,
   });
 
-  const head = () => [ComputeBudgetProgram.setComputeUnitLimit({ units: LAUNCH_CU_LIMIT }), ...priorityFeeIx()];
+  // No ComputeBudget instruction: the whole launch stays inside the default
+  // per-instruction budget (the heaviest one, the curve's create_pool, measures
+  // 75,919 CU against 200,000), and the instruction costs 38 bytes that the
+  // first-buy worst case does not have to spare.
+  const head = () => [] as TransactionInstruction[];
 
   // --- plan: one transaction, or refuse to launch at all ---
   const poolExists = Boolean(await connection.getAccountInfo(pool, 'confirmed'));
@@ -442,9 +453,7 @@ export async function launchTokenV2(
   // so the only budget we can enforce up front is the chain limit minus what the
   // wallet has been measured to add.
   if (size > PRE_SIGN_BUDGET) {
-    const hint = devBuyLamports > 0n
-      ? '当前版本的首买会让装配体积超出安全预算，请留空首买（本版本首买暂不可用）'
-      : '请缩短名称或符号';
+    const hint = '请缩短名称、符号或简介，或减小首买金额';
     throw new LaunchError(
       'pre-sign',
       `单笔发射已阻止：装配 ${size} 字节，超出安全预算 ${PRE_SIGN_BUDGET} 字节（链上上限 ${TX_HARD_LIMIT} − 钱包实测追加 ${WALLET_OVERHEAD_MAX} − 余量 ${SAFETY_MARGIN}）共 ${size - PRE_SIGN_BUDGET} 字节。${hint}。未请求签名、未扣钱。`,
@@ -549,7 +558,7 @@ export async function launchTokenV2(
     const sig = await signAndSend(
       ixs,
       '单笔发射（含首买）',
-      '首买会让这笔交易超出安全预算，请留空首买——本版本首买暂不可用',
+      '请缩短名称、符号或简介，或减小首买金额',
     );
     signature = sig;
     buySignature = sig;
@@ -713,8 +722,6 @@ export async function dryRunMeasure(
   });
 
   const ixs = [
-    ComputeBudgetProgram.setComputeUnitLimit({ units: LAUNCH_CU_LIMIT }),
-    ...priorityFeeIx(),
     ...strip(create.instructions),
     ...buyIxs,
     transfer,

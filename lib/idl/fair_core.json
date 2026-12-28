@@ -1782,6 +1782,198 @@
       ]
     },
     {
+      "name": "create_child_token_v3",
+      "docs": [
+        "Registration that reads name/symbol/uri from the child mint's Token-2022 metadata,",
+        "which the curve program wrote in this same transaction, and takes the exit payload as",
+        "optional because only the External exit carries one. Accounts, economics and the stored",
+        "`TokenConfig` are identical to `create_child_token_v2`."
+      ],
+      "discriminator": [
+        116,
+        5,
+        104,
+        89,
+        175,
+        22,
+        204,
+        146
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "child_mint",
+          "docs": [
+            "The child mint whose pool the curve program already built and fully minted. Recognized here only. The signer is the anti-front-running guard: the registrant must hold this mint's key, see the note in the handler."
+          ],
+          "signer": true
+        },
+        {
+          "name": "allowed_curve",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  99,
+                  117,
+                  114,
+                  118,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "dbc_pool"
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "launch_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "child_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ops_vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "exit_mode",
+          "type": {
+            "defined": {
+              "name": "ExitMode"
+            }
+          }
+        },
+        {
+          "name": "exit_program",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "exit_data_hash",
+          "type": {
+            "option": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "create_dividend_round",
       "discriminator": [
         83,
@@ -3877,6 +4069,16 @@
       "code": 6051,
       "name": "MetadataUriTooLong",
       "msg": "metadata uri exceeds 48 bytes"
+    },
+    {
+      "code": 6052,
+      "name": "MetadataMissing",
+      "msg": "mint carries no Token-2022 metadata to register"
+    },
+    {
+      "code": 6053,
+      "name": "MetadataMintMismatch",
+      "msg": "mint metadata belongs to a different mint"
     }
   ],
   "types": [
