@@ -128,10 +128,6 @@ export function launchV2Enabled(networkId: string): boolean {
   return list.includes('all') || list.includes(networkId.toLowerCase());
 }
 
-/** The third exit is hidden in production until a real partner destination exists. */
-export function externalExitEnabled(): boolean {
-  return (process.env.NEXT_PUBLIC_EXTERNAL_EXIT || '').trim().toLowerCase() === 'on';
-}
 
 // Next only inlines literal `process.env.NEXT_PUBLIC_*` member expressions into the
 // client bundle; a computed key such as process.env[`NEXT_PUBLIC_ALT_${net}`] is
@@ -277,15 +273,32 @@ export async function launchTokenV2(
   if (!mintKp.publicKey.toBase58().endsWith('fair')) throw new Error('mint 后缀校验失败');
   if (!params.dbcConfig) throw new LaunchError('pre-sign', '未配置 DBC partner config，无法发币');
 
-  // External exits stay closed in production no matter what the UI or the env
-  // flag says: the destination is only checked for ownership, never for being
-  // the partner's derived PDA, so an open External exit is an exposure we are
-  // not ready for yet.
-  if (params.exitMode === 2 && params.networkId !== 'devnet' && params.networkId !== 'localnet') {
-    throw new LaunchError(
-      'pre-sign',
-      '生产环境 External 出口已关闭：仅允许 Creator 与 FAIR 金库两种出口。未请求签名、未扣钱。',
-    );
+  // External (third) exit: the contract only pays a destination that the admin
+  // pre-registered in the AllowedExit whitelist (allow_exit). Check that record
+  // up front so an unregistered address is refused before any signature.
+  if (params.exitMode === 2) {
+    if (!params.exitProgram) throw new LaunchError('pre-sign', '第三出口未填写程序持有账户地址。未请求签名、未扣钱。');
+    const dest = new PublicKey(params.exitProgram);
+    const [allowedExit] = PublicKey.findProgramAddressSync([Buffer.from('allowed_exit'), dest.toBuffer()], programId);
+    const notReady = (why: string) =>
+      new LaunchError(
+        'pre-sign',
+        `第三出口不可用：${why}。请先把目标程序持有账户 ${dest.toBase58()} 提交给 FAIR 管理员，由 admin 用 allow_exit 登记进 AllowedExit 白名单后再发币。未请求签名、未扣钱。`,
+      );
+    const record = await connection.getAccountInfo(allowedExit, 'confirmed');
+    if (!record || !record.owner.equals(programId) || record.data.length < 74) throw notReady('该地址尚未登记进协议 AllowedExit 白名单');
+    const listedDest = new PublicKey(record.data.subarray(8, 40));
+    const listedOwner = new PublicKey(record.data.subarray(40, 72));
+    if (!listedDest.equals(dest)) throw notReady('白名单记录与目标地址不一致');
+    if (record.data[72] !== 1) throw notReady('该目标地址的白名单登记已停用');
+    const destInfo = await connection.getAccountInfo(dest, 'confirmed');
+    if (!destInfo) throw notReady('目标账户在链上不存在');
+    if (!destInfo.owner.equals(listedOwner)) throw notReady('目标账户 owner 与登记时不一致');
+    if (destInfo.owner.equals(SystemProgram.programId)) throw notReady('目标是普通钱包（System-owned），必须是程序持有账户');
+    if (destInfo.executable) throw notReady('目标账户是可执行程序账户');
+    if (destInfo.owner.equals(programId)) throw notReady('目标账户属于本协议');
+    const rentMin = await connection.getMinimumBalanceForRentExemption(destInfo.data.length);
+    if (destInfo.lamports < rentMin) throw notReady('目标账户未付租金（rent-exempt 不满足）');
   }
 
   const meta = sanitizeMeta({ name: params.name, symbol: params.symbol, uri: params.uri });

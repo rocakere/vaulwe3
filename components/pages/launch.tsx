@@ -4,7 +4,7 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
 import { dict, type Lang } from '@/lib/i18n';
 import { launchToken, probeLaunch, type LaunchStep } from '@/lib/launch';
-import { launchTokenV2, launchV2Enabled, externalExitEnabled } from '@/lib/launch-v2';
+import { launchTokenV2, launchV2Enabled } from '@/lib/launch-v2';
 import { useNetwork } from '@/components/solana-provider';
 import {
   reserveMintLease,
@@ -57,8 +57,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
   const [resumeMint, setResumeMint] = useState('');
   const [info, setInfo] = useState<{ pool?: string; buySignature?: string }>({});
   const v2 = launchV2Enabled(network.id);
-  const externalOn = externalExitEnabled();
-  const [form, setForm] = useState({
+    const [form, setForm] = useState({
     name: '',
     symbol: '',
     image: '',
@@ -454,9 +453,9 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           <select name="exitChoice" value={form.exitChoice} onChange={handleChange} className={field}>
             <option value="creator">{t.dirCreator}</option>
             <option value="fair_vault">{t.dirVault}</option>
-            {externalOn && <option value="program">{t.dirProgram}</option>}
+            <option value="program">{t.dirProgram}</option>
           </select>
-          {form.exitChoice === 'program' && externalOn ? (
+          {form.exitChoice === 'program' ? (
             <>
               <input
                 name="exitProgramAddr"
@@ -489,7 +488,8 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
         )}
 
         <div className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-3 text-xs leading-6 text-purple-900 sm:px-4 sm:py-4">
-          {t.walletNotice}
+          <div>{t.walletNotice}</div>
+          <div className="mt-1">{t.walletExitLine}</div>
         </div>
 
         {busy && (
