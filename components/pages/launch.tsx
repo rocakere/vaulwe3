@@ -488,9 +488,8 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           </div>
         )}
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-3 text-xs leading-6 text-amber-900 sm:px-4 sm:py-4">
-          <div className="text-sm font-semibold">{t.walletTitle}</div>
-          <div>{t.walletBody}</div>
+        <div className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-3 text-xs leading-6 text-purple-900 sm:px-4 sm:py-4">
+          {t.walletNotice}
         </div>
 
         {busy && (
