@@ -326,21 +326,29 @@ export async function launchTokenV2(
       poolConfig.tokenType,
       quote,
     );
-    const buy = await creatorSdk.buildSwapBuyTx(
-      {
-        buyer: payer,
-        receiver: payer,
-        buyAmount: new BN(devBuyLamports),
-        minimumAmountOut: new BN(minOut),
-        referralTokenAccount: null,
-      },
-      mintKp.publicKey,
-      dbcConfig,
-      poolConfig.tokenType,
-      quote,
-      poolConfig.enableFirstSwapWithMinFee === 1,
-    );
+    const buy = devBuyLamports > 0
+      ? await creatorSdk.buildSwapBuyTx(
+          {
+            buyer: payer,
+            receiver: payer,
+            buyAmount: new BN(devBuyLamports),
+            minimumAmountOut: new BN(minOut),
+            referralTokenAccount: null,
+          },
+          mintKp.publicKey,
+          dbcConfig,
+          poolConfig.tokenType,
+          quote,
+          poolConfig.enableFirstSwapWithMinFee === 1,
+        )
+      : null;
     const strip = (ixs: TransactionInstruction[]) => ixs.filter((ix) => !ix.programId.equals(ComputeBudgetProgram.programId));
+    // The first buy is optional: with an empty amount the DBC swap instruction
+    // fails on chain with AmountIsZero (6005), so the instruction itself has to
+    // be left out instead of being sent with a zero amount.
+    const buyIxs = buy
+      ? strip((buy as { instructions?: TransactionInstruction[] }).instructions ?? [buy as unknown as TransactionInstruction])
+      : [];
     const transfer = await dbc.program.methods
       .transferPoolCreator()
       .accountsPartial({ virtualPool: pool, newCreator: tokenConfig, config: dbcConfig, creator: payer })
@@ -349,7 +357,7 @@ export async function launchTokenV2(
       ])
       .instruction();
     return {
-      ixs: [...strip(create.instructions), ...strip((buy as { instructions?: TransactionInstruction[] }).instructions ?? [buy as unknown as TransactionInstruction])],
+      ixs: [...strip(create.instructions), ...buyIxs],
       transferIx: transfer,
     };
   }
