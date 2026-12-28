@@ -274,9 +274,11 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     } catch (e) {
       if (lease) await finishMintLease(lease.leaseId, 'commit');
       const msg = (e as Error).message ?? String(e);
-      // A refused launch never reached the wallet: no signature was requested and
-      // nothing was broadcast, so the "might already be on chain" hint is wrong.
-      if (msg.includes('已阻止')) setMaybeOnChain(false);
+      // The launcher tags every failure with the stage it stopped at. Only a
+      // broadcast-stage failure can have left something on chain, so the
+      // reconciliation hint follows that stage instead of the error text.
+      const stage = (e as { stage?: 'pre-sign' | 'signed-not-broadcast' | 'broadcast' }).stage ?? 'pre-sign';
+      setMaybeOnChain(stage === 'broadcast');
       if (lease) {
         const probe = await probeLaunch(
           connection,

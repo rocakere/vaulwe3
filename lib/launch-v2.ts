@@ -3,13 +3,19 @@
 // Everything below is assembled into ONE v0 message: compute budget + priority
 // fee, DBC pool creation, the first buy, the pool-creator transfer and the
 // compact `create_child_token_v2` registration. A frozen address lookup table
-// covers the seven protocol-level addresses, so the worst case (32-byte name,
-// 10-byte symbol, 48-byte URI, first buy, receipt, priority fee) serialises to
-// 1200 bytes against the 1232-byte transaction limit.
+// covers the seven protocol-level addresses.
 //
-// Two thresholds are deliberate and different:
+// Size budget, measured rather than assumed (2026-12-28, on fairbackers.com):
 //   1232 - the chain's absolute limit; nothing above it is ever broadcast
-//   1224 - this site's business gate; above it the launch is refused
+//   222  - what the wallet itself adds on mainnet (nine Lighthouse assertions:
+//          the first real launch went 941 -> 1163 bytes; a dry run saw 212)
+//   10   - margin for the instruction mix drifting between builds
+//   => pre-sign budget = 1232 - 222 - 10 = 1000 bytes.
+//
+// The wallet only adds its bytes after it signs, so they cannot be measured up
+// front. Both checks therefore stay: the pre-sign one keeps doomed transactions
+// away from the wallet, the post-sign one catches a wallet that added more than
+// the measured maximum and reports assembly / returned size / difference.
 //
 // There is no multi-transaction fallback on purpose. A split launch is not
 // atomic: the pool leg can land while the registration (which carries the
@@ -34,7 +40,29 @@ import { encodeInstruction } from './launch-idl';
 import { LAUNCH_CU_LIMIT, lamports, sanitizeMeta, type ExitMode } from './launch';
 
 export const TX_HARD_LIMIT = 1232;
-export const SINGLE_TX_SAFE_GATE = 1224;
+/** Bytes the wallet appends on mainnet after we hand the transaction over. */
+export const WALLET_OVERHEAD_MAX = 222;
+export const SAFETY_MARGIN = 10;
+/** Largest assembly we allow before asking the wallet for a signature. */
+export const PRE_SIGN_BUDGET = TX_HARD_LIMIT - WALLET_OVERHEAD_MAX - SAFETY_MARGIN;
+
+/**
+ * Where a failed launch stopped. The UI shows the on-chain reconciliation hint
+ * only for `broadcast`; anything else never reached the cluster.
+ */
+export type LaunchStage = 'pre-sign' | 'signed-not-broadcast' | 'broadcast';
+
+export class LaunchError extends Error {
+  readonly stage: LaunchStage;
+  readonly detail: Record<string, number | string>;
+
+  constructor(stage: LaunchStage, message: string, detail: Record<string, number | string> = {}) {
+    super(message);
+    this.name = 'LaunchError';
+    this.stage = stage;
+    this.detail = detail;
+  }
+}
 
 const WSOL_MINT = new PublicKey('So11111111111111111111111111111111111111112');
 const WSOL_TOKEN_PROGRAM = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
@@ -240,7 +268,18 @@ export async function launchTokenV2(
   const programId = new PublicKey(params.programId);
   const mintKp = Keypair.fromSecretKey(Uint8Array.from(params.mintLease.secret));
   if (!mintKp.publicKey.toBase58().endsWith('fair')) throw new Error('mint 后缀校验失败');
-  if (!params.dbcConfig) throw new Error('未配置 DBC partner config，无法发币');
+  if (!params.dbcConfig) throw new LaunchError('pre-sign', '未配置 DBC partner config，无法发币');
+
+  // External exits stay closed in production no matter what the UI or the env
+  // flag says: the destination is only checked for ownership, never for being
+  // the partner's derived PDA, so an open External exit is an exposure we are
+  // not ready for yet.
+  if (params.exitMode === 2 && params.networkId !== 'devnet' && params.networkId !== 'localnet') {
+    throw new LaunchError(
+      'pre-sign',
+      '生产环境 External 出口已关闭：仅允许 Creator 与 FAIR 金库两种出口。未请求签名、未扣钱。',
+    );
+  }
 
   const meta = sanitizeMeta({ name: params.name, symbol: params.symbol, uri: params.uri });
   const dbcConfig = new PublicKey(params.dbcConfig);
@@ -389,7 +428,8 @@ export async function launchTokenV2(
     // between creating the pool and registering it. Building anything here would
     // either duplicate the pool or produce a second transaction, so refuse and let
     // the caller hand out a fresh mint instead.
-    throw new Error(
+    throw new LaunchError(
+      'pre-sign',
       `单笔发射已阻止：这个 mint 的曲线池已经存在（${pool.toBase58()}），说明上次只走完了建池，没有完成注册。本站不会再发第二笔补注册；请刷新后重新发起（会换用新的 mint）。未扣钱。`,
     );
   }
@@ -398,14 +438,17 @@ export async function launchTokenV2(
   const leg = await poolLegIxs(0);
   const { tx: single, size } = measure([...head(), ...leg.ixs, leg.transferIx, regIx], payer, blockhash, alts);
 
-  if (size > TX_HARD_LIMIT) {
-    throw new Error(
-      `单笔发射已阻止：本次交易序列化 ${size} 字节，超过链上 ${TX_HARD_LIMIT} 字节硬上限 ${size - TX_HARD_LIMIT} 字节。未请求签名、未扣钱。请缩短名称/符号或联系维护者排查指令拼装。`,
-    );
-  }
-  if (size > SINGLE_TX_SAFE_GATE) {
-    throw new Error(
-      `单笔发射已阻止：本次交易序列化 ${size} 字节，超过本站 ${SINGLE_TX_SAFE_GATE} 字节安全阈值 ${size - SINGLE_TX_SAFE_GATE} 字节（链上硬上限 ${TX_HARD_LIMIT}，余量不足故不发）。未请求签名、未扣钱。`,
+  // The wallet appends its own instructions after we hand the transaction over,
+  // so the only budget we can enforce up front is the chain limit minus what the
+  // wallet has been measured to add.
+  if (size > PRE_SIGN_BUDGET) {
+    const hint = devBuyLamports > 0n
+      ? '当前版本的首买会让装配体积超出安全预算，请留空首买（本版本首买暂不可用）'
+      : '请缩短名称或符号';
+    throw new LaunchError(
+      'pre-sign',
+      `单笔发射已阻止：装配 ${size} 字节，超出安全预算 ${PRE_SIGN_BUDGET} 字节（链上上限 ${TX_HARD_LIMIT} − 钱包实测追加 ${WALLET_OVERHEAD_MAX} − 余量 ${SAFETY_MARGIN}）共 ${size - PRE_SIGN_BUDGET} 字节。${hint}。未请求签名、未扣钱。`,
+      { assembled: size, budget: PRE_SIGN_BUDGET, over: size - PRE_SIGN_BUDGET },
     );
   }
 
@@ -417,37 +460,66 @@ export async function launchTokenV2(
   // every send rebuilds from the freshest blockhash and re-checks validity before
   // the signature is requested and again before broadcast. An expired blockhash
   // never reaches the cluster: the caller gets a clear "nothing was sent" error.
-  async function signAndSend(ixs: TransactionInstruction[], label: string): Promise<string> {
+  async function signAndSend(ixs: TransactionInstruction[], label: string, overBudgetHint = ''): Promise<string> {
     const fresh = async () => (await connection.getLatestBlockhash('confirmed')).blockhash;
     const build = (bh: string) => {
       const built = measure(ixs, payer, bh, alts);
-      if (built.size > TX_HARD_LIMIT) throw new Error(`${label} ${built.size} 字节，超过链上 ${TX_HARD_LIMIT} 字节上限（未发送）`);
+      if (built.size > PRE_SIGN_BUDGET) {
+        throw new LaunchError(
+          'pre-sign',
+          `${label}装配 ${built.size} 字节，超出安全预算 ${PRE_SIGN_BUDGET} 字节${overBudgetHint ? `。${overBudgetHint}` : ''}（未请求签名、未扣钱）`,
+          { assembled: built.size, budget: PRE_SIGN_BUDGET },
+        );
+      }
       return built;
     };
     let built = build(await fresh());
     const sim = await connection.simulateTransaction(built.tx, { sigVerify: false, replaceRecentBlockhash: true });
     if (sim.value.err) {
       const logs = (sim.value.logs ?? []).slice(-10).join('\n');
-      throw new Error(`${label}预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
+      throw new LaunchError('pre-sign', `${label}预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
     }
     if (!(await connection.isBlockhashValid(built.tx.message.recentBlockhash, { commitment: 'confirmed' })).value) {
       built = build(await fresh());
     }
     const signed = await signTransaction(built.tx);
-    if (!(signed instanceof VersionedTransaction)) throw new Error('钱包返回的不是 v0 交易（未发送）');
+    if (!(signed instanceof VersionedTransaction)) throw new LaunchError('pre-sign', '钱包返回的不是 v0 交易（未发送）');
     // v0 signatures live in an array indexed by the message's account keys, so adding
     // the mint signature cannot disturb the order the wallet just produced.
     signed.sign([mintKp]);
     const required = signed.message.header.numRequiredSignatures;
     const present = signed.signatures.filter((s) => s.some((b) => b !== 0)).length;
-    if (present !== required) throw new Error(`签名数量不对：${present}/${required}（未发送）`);
+    if (present !== required) throw new LaunchError('signed-not-broadcast', `签名数量不对：${present}/${required}（未发送）`);
     const raw = signed.serialize();
-    if (raw.length > TX_HARD_LIMIT) throw new Error(`最终交易 ${raw.length} 字节，超过链上 ${TX_HARD_LIMIT} 字节上限（未发送）`);
-    if (!(await connection.isBlockhashValid(signed.message.recentBlockhash, { commitment: 'confirmed' })).value) {
-      throw new Error(`${label}的 blockhash 在钱包确认期间过期（未发送、未扣费），请重新点“发起代币”重试`);
+    if (raw.length > TX_HARD_LIMIT) {
+      // The wallet returned more bytes than the measured maximum: report all three
+      // numbers so the next person can see the overhead drift immediately.
+      throw new LaunchError(
+        'signed-not-broadcast',
+        `${label}：签名后 ${raw.length} 字节，超过链上 ${TX_HARD_LIMIT} 字节上限（装配 ${built.size}，钱包追加 ${raw.length - built.size}）。未广播、未扣费。`,
+        { assembled: built.size, signed: raw.length, delta: raw.length - built.size },
+      );
     }
-    const sig = await connection.sendRawTransaction(raw, { maxRetries: 3, preflightCommitment: 'confirmed' });
-    await confirmByPolling(connection, sig);
+    if (!(await connection.isBlockhashValid(signed.message.recentBlockhash, { commitment: 'confirmed' })).value) {
+      throw new LaunchError('signed-not-broadcast', `${label}的 blockhash 在钱包确认期间过期（未发送、未扣费），请重新点“发起代币”重试`);
+    }
+    let sig: string;
+    try {
+      sig = await connection.sendRawTransaction(raw, { maxRetries: 3, preflightCommitment: 'confirmed' });
+    } catch (e) {
+      // A send error does not tell us whether the cluster saw the bytes, so this
+      // stage is the one that has to be reconciled on chain.
+      throw new LaunchError(
+        'broadcast',
+        `${label}的广播请求返回错误，无法确认是否已上链：${(e as Error).message}`,
+        { assembled: built.size, signed: raw.length },
+      );
+    }
+    try {
+      await confirmByPolling(connection, sig);
+    } catch (e) {
+      throw new LaunchError('broadcast', `${label}已广播 ${sig}，但未在超时内确认：${(e as Error).message}`, { signature: sig });
+    }
     return sig;
   }
 
@@ -465,16 +537,20 @@ export async function launchTokenV2(
     const sim = await connection.simulateTransaction(single, { sigVerify: false, replaceRecentBlockhash: true });
     if (sim.value.err) {
       const logs = (sim.value.logs ?? []).slice(-10).join('\n');
-      throw new Error(`建池预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
+      throw new LaunchError('pre-sign', `建池预演未通过（未扣钱、未发送）：${JSON.stringify(sim.value.err)}\n${logs}`);
     }
     const out = simulatedBuyOut(sim, mintKp.publicKey, payer);
-    if (out === null) throw new Error('预演没有返回首买到账数量，无法设定最小到账（未发送）');
+    if (out === null) throw new LaunchError('pre-sign', '预演没有返回首买到账数量，无法设定最小到账（未发送）');
     minOut = Number((out * 995n) / 1000n);
-    if (minOut <= 0) throw new Error('首买最小到账计算为 0（未发送）');
+    if (minOut <= 0) throw new LaunchError('pre-sign', '首买最小到账计算为 0（未发送）');
     const legPaid = await poolLegIxs(minOut);
     const ixs = [...head(), ...legPaid.ixs, legPaid.transferIx, regIx];
     params.onBeforeSign?.(1);
-    const sig = await signAndSend(ixs, '单笔发射');
+    const sig = await signAndSend(
+      ixs,
+      '单笔发射（含首买）',
+      '首买会让这笔交易超出安全预算，请留空首买——本版本首买暂不可用',
+    );
     signature = sig;
     buySignature = sig;
   } else {
