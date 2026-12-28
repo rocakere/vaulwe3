@@ -3,29 +3,21 @@
 // Everything below is assembled into ONE v0 message: DBC pool creation, the
 // first buy, the pool-creator transfer and the compact
 // `create_child_token_v3` registration. A frozen address lookup table covers
-// thirteen addresses: the seven protocol-level accounts plus six program ids
-// (DBC, SPL Token, Token-2022, System, ATA and the launch program). Letting the
-// program ids live in the table is the whole point of the local compiler below:
-// web3.js keeps every invoked program id in the static key list.
+// the seven protocol-level addresses.
 //
 // Size budget, measured rather than assumed (2026-12-28, on fairbackers.com):
 //   1232 - the chain's absolute limit; nothing above it is ever broadcast
-//   222  - the most a wallet has been measured to add on mainnet (nine
-//          Lighthouse assertions back in v2: 941 -> 1163 bytes; the v3 launch
-//          itself only received two ComputeBudget instructions, +52)
+//   222  - what the wallet itself adds on mainnet (nine Lighthouse assertions:
+//          the first real launch went 941 -> 1163 bytes; a dry run saw 212)
 //   10   - margin for the instruction mix drifting between builds
 //   => pre-sign budget = 1232 - 222 - 10 = 1000 bytes.
 //
 // v3 reads name/symbol/uri from the child mint instead of the instruction data
-// and drops the two always-zero exit bytes. With the 13-entry table the
-// 2026-12-28 first-buy launch (4/4/uri 46, 0.01 SOL buy) recompiles to 759
-// bytes: 10 static keys, 9 instructions, and 811 bytes on chain once the wallet
-// appended its two ComputeBudget instructions (+52). Worst case (name 32 /
-// symbol 10 / uri 48, 0.01 SOL buy) is 797 bytes, i.e. 1019 with the full
-// 222-byte wallet allowance, 213 bytes below the chain limit. There is no
-// ComputeBudget instruction in the message: the heaviest instruction needs
-// 75,919 CU against a default of 200,000, and the wallet sets its own priority
-// fee anyway.
+// and drops the two always-zero exit bytes, so the first buy now fits: worst
+// case (name 32 / symbol 10 / uri 48, 0.01 SOL buy) assembles to 983 bytes with
+// 16 static keys and 9 instructions. There is no ComputeBudget instruction in
+// the message - it costs 38 bytes and the heaviest instruction needs 75,919 CU
+// against a default of 200,000 - which is the difference between 983 and 1021.
 // The wallet only adds its bytes after it signs, so they cannot be measured up
 // front. Both checks therefore stay: the pre-sign one keeps doomed transactions
 // away from the wallet, the post-sign one catches a wallet that added more than
@@ -42,11 +34,11 @@ import {
   ComputeBudgetProgram,
   Connection,
   Keypair,
-  MessageV0,
   PublicKey,
   SystemProgram,
   Transaction,
   TransactionInstruction,
+  TransactionMessage,
   VersionedTransaction,
 } from '@solana/web3.js';
 import { TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
@@ -60,7 +52,7 @@ export const TX_HARD_LIMIT = 1232;
 export const WALLET_OVERHEAD_MAX = 222;
 export const SAFETY_MARGIN = 10;
 /** Largest assembly we allow before asking the wallet for a signature.
- *  v3 worst case (first buy, name 32 / symbol 10 / uri 48) assembles to 797. */
+ *  v3 worst case (first buy, name 32 / symbol 10 / uri 48) assembles to 983. */
 export const PRE_SIGN_BUDGET = TX_HARD_LIMIT - WALLET_OVERHEAD_MAX - SAFETY_MARGIN;
 
 /**
@@ -252,109 +244,8 @@ function registrationIx(
   return new TransactionInstruction({ programId, keys, data: Buffer.from(data) });
 }
 
-// v0 compilation.
-//
-// `TransactionMessage.compileToV0Message` never moves an invoked program id into
-// a lookup table: its key filter requires `!isInvoked`, so program ids stay in
-// the static key list even when the table already holds them. The runtime
-// resolves a program id through loaded addresses like any other account key, so
-// this is the same algorithm with that one exclusion removed: non-signer keys
-// (program ids included) found in a table are drained into it, writable first
-// then readonly, in table order.
-function compileV0(
-  instructions: TransactionInstruction[],
-  payerKey: PublicKey,
-  recentBlockhash: string,
-  lookupTables: AddressLookupTableAccount[],
-): MessageV0 {
-  type KeyMeta = { isSigner: boolean; isWritable: boolean };
-  const metas = new Map<string, KeyMeta>();
-  const touch = (pk: PublicKey): KeyMeta => {
-    const key = pk.toBase58();
-    let meta = metas.get(key);
-    if (!meta) {
-      meta = { isSigner: false, isWritable: false };
-      metas.set(key, meta);
-    }
-    return meta;
-  };
-  const payerMeta = touch(payerKey);
-  payerMeta.isSigner = true;
-  payerMeta.isWritable = true;
-  for (const ix of instructions) {
-    touch(ix.programId);
-    for (const key of ix.keys) {
-      const meta = touch(key.pubkey);
-      if (key.isSigner) meta.isSigner = true;
-      if (key.isWritable) meta.isWritable = true;
-    }
-  }
-
-  const addressTableLookups: MessageV0['addressTableLookups'] = [];
-  const loadedWritable: PublicKey[] = [];
-  const loadedReadonly: PublicKey[] = [];
-  for (const table of lookupTables) {
-    const writableIndexes: number[] = [];
-    const readonlyIndexes: number[] = [];
-    for (const address of [...metas.keys()]) {
-      const meta = metas.get(address);
-      if (!meta || meta.isSigner) continue;
-      const tableIndex = table.state.addresses.findIndex((a) => a.toBase58() === address);
-      if (tableIndex < 0) continue;
-      const pubkey = new PublicKey(address);
-      if (meta.isWritable) {
-        writableIndexes.push(tableIndex);
-        loadedWritable.push(pubkey);
-      } else {
-        readonlyIndexes.push(tableIndex);
-        loadedReadonly.push(pubkey);
-      }
-      metas.delete(address);
-    }
-    if (writableIndexes.length > 0 || readonlyIndexes.length > 0) {
-      addressTableLookups.push({ accountKey: table.key, writableIndexes, readonlyIndexes });
-    }
-  }
-
-  const remaining = [...metas.entries()];
-  const writableSigners = remaining.filter(([, m]) => m.isSigner && m.isWritable);
-  const readonlySigners = remaining.filter(([, m]) => m.isSigner && !m.isWritable);
-  const writableUnsigned = remaining.filter(([, m]) => !m.isSigner && m.isWritable);
-  const readonlyUnsigned = remaining.filter(([, m]) => !m.isSigner && !m.isWritable);
-  const staticAccountKeys = [
-    ...writableSigners,
-    ...readonlySigners,
-    ...writableUnsigned,
-    ...readonlyUnsigned,
-  ].map(([address]) => new PublicKey(address));
-  if (staticAccountKeys.length === 0 || !staticAccountKeys[0].equals(payerKey)) {
-    throw new Error('v0 编译失败：手续费付款方不是第一个可写签名者');
-  }
-  const header = {
-    numRequiredSignatures: writableSigners.length + readonlySigners.length,
-    numReadonlySignedAccounts: readonlySigners.length,
-    numReadonlyUnsignedAccounts: readonlyUnsigned.length,
-  };
-
-  const accountKeys = [...staticAccountKeys, ...loadedWritable, ...loadedReadonly];
-  const indexOf = new Map<string, number>();
-  accountKeys.forEach((key, i) => indexOf.set(key.toBase58(), i));
-  const indexFor = (key: PublicKey): number => {
-    const found = indexOf.get(key.toBase58());
-    if (found === undefined) throw new Error(`v0 编译失败：缺少账户 ${key.toBase58()}`);
-    return found;
-  };
-  const compiledInstructions = instructions.map((ix) => ({
-    programIdIndex: indexFor(ix.programId),
-    accountKeyIndexes: ix.keys.map((key) => indexFor(key.pubkey)),
-    data: Uint8Array.from(ix.data),
-  }));
-
-  return new MessageV0({ header, staticAccountKeys, recentBlockhash, compiledInstructions, addressTableLookups });
-}
-
 function measure(ixs: TransactionInstruction[], payer: PublicKey, blockhash: string, alts: AddressLookupTableAccount[]) {
-  const msg = compileV0(ixs, payer, blockhash, alts);
+  const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message(alts);
   const tx = new VersionedTransaction(msg);
   return { tx, size: tx.serialize().length };
 }
@@ -837,8 +728,7 @@ export async function dryRunMeasure(
     regIx,
   ];
   const blockhash = (await connection.getLatestBlockhash('confirmed')).blockhash;
-  const alt = await loadAlt(connection, params.networkId);
-  const { tx, size: assembled } = measure(ixs, payer, blockhash, [alt]);
+  const { tx, size: assembled } = measure(ixs, payer, blockhash, [await loadAlt(connection, params.networkId)]);
 
   const returned = await signTransaction(tx);
   if (!(returned instanceof VersionedTransaction)) throw new Error('钱包返回的不是 v0 交易');
@@ -847,13 +737,7 @@ export async function dryRunMeasure(
   const ours = tx.message;
 
   const staticKeys = signedMsg.staticAccountKeys.length;
-  // Program ids can live in the lookup table now, so an instruction index may
-  // point past the static keys; resolve it through the table like the runtime.
-  const programIdOf = (m: VersionedTransaction['message'], idx: number) => {
-    const key = m.getAccountKeys({ addressLookupTableAccounts: [alt] }).get(idx);
-    if (!key) throw new Error(`无法解析账户索引 ${idx}`);
-    return key.toBase58();
-  };
+  const programIdOf = (m: VersionedTransaction['message'], idx: number) => m.staticAccountKeys[idx].toBase58();
   const added = signedMsg.compiledInstructions.slice(ours.compiledInstructions.length).map((ci) => ({
     programId: programIdOf(signedMsg, ci.programIdIndex),
     accounts: ci.accountKeyIndexes.length,
