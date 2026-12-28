@@ -376,7 +376,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
             placeholder={t.phDev}
             inputMode="decimal"
           />
-          <div className="mt-1 text-xs leading-5 text-black/45">{t.devHint}</div>
+          <div className="mt-2 rounded-xl border border-purple-200 bg-purple-50 px-3 py-3 text-xs leading-6 text-purple-900 sm:px-4 sm:py-4">{t.devHint}</div>
         </div>
 
         <div>
@@ -487,12 +487,6 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
             <div>{closedDetail}</div>
           </div>
         )}
-
-        <div className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-3 text-xs leading-6 text-purple-900 sm:px-4 sm:py-4">
-          <div className="text-sm font-semibold">{t.jitoTitle}</div>
-          <div>{t.jitoBody}</div>
-          <div className="mt-1 text-purple-700/80">{t.jitoTip}</div>
-        </div>
 
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-3 text-xs leading-6 text-amber-900 sm:px-4 sm:py-4">
           <div className="text-sm font-semibold">{t.walletTitle}</div>
