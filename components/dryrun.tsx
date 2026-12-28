@@ -88,9 +88,12 @@ export default function DryRunClient() {
 
   async function runOne(scenario: Scenario, run: number, index: number) {
     if (!publicKey) throw new Error('请先连接钱包');
-    const leased = secrets[index] ? null : await reserveMintLease(publicKey, signMessage as (m: Uint8Array) => Promise<Uint8Array>);
+    // Nothing is broadcast, so a mint fixture can be reused across runs: the
+    // mint is never created on chain. Only fall back to a pool lease when the
+    // operator pasted no fixture at all.
+    const leased = secrets.length ? null : await reserveMintLease(publicKey, signMessage as (m: Uint8Array) => Promise<Uint8Array>);
     try {
-      const secret = secrets[index] ?? leased!.secret;
+      const secret = secrets.length ? secrets[index % secrets.length] : leased!.secret;
       const activeNet = network.id;
       const metrics = await dryRunMeasure(connection, publicKey, signer, {
         label: scenario.label,
