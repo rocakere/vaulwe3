@@ -70,7 +70,9 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     exitProgramAddr: '',
   });
 
-  const [issuanceMode, setIssuanceMode] = useState<string>('closed');
+  // null until /api/issuance-status answers. Defaulting to 'closed' made the
+  // server-rendered HTML show "issuance is closed" for a moment on every load.
+  const [issuanceMode, setIssuanceMode] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     fetch('/api/issuance-status', { cache: 'no-store' })
@@ -79,7 +81,8 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
       .catch(() => { if (alive) setIssuanceMode('closed'); });
     return () => { alive = false; };
   }, []);
-  const launchClosed = !network.dbcConfig || issuanceMode !== 'open';
+  const issuancePending = issuanceMode === null;
+  const launchClosed = !network.dbcConfig || (!issuancePending && issuanceMode !== 'open');
   const closedMessage =
     network.id === 'mainnet'
       ? lang === 'en'
@@ -482,7 +485,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           )}
         </div>
 
-        {launchClosed && (
+        {!issuancePending && launchClosed && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-3 text-xs leading-6 text-amber-900 sm:px-4 sm:py-4">
             <div className="text-sm font-semibold">{closedMessage}</div>
             <div>{closedDetail}</div>
@@ -533,16 +536,20 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
 
         <button
           onClick={submit}
-          disabled={!connected || busy || launchClosed || (form.exitChoice === 'program' && !routeAck)}
+          disabled={!connected || busy || issuancePending || launchClosed || (form.exitChoice === 'program' && !routeAck)}
           className="w-full rounded bg-purple-600 py-3 font-bold text-white transition hover:bg-purple-700 disabled:bg-black/20"
         >
-          {launchClosed
-            ? closedMessage
-            : busy
-              ? t.btnBusy
-              : connected
-                ? t.btnLaunch
-                : t.btnConnect}
+          {issuancePending
+            ? lang === 'en'
+              ? 'Checking issuance status…'
+              : '正在检查发行状态…'
+            : launchClosed
+              ? closedMessage
+              : busy
+                ? t.btnBusy
+                : connected
+                  ? t.btnLaunch
+                  : t.btnConnect}
         </button>
         <div className="text-center text-[11px] text-black/40">{t.netLine.replace('{net}', network.label)}</div>
       </div>
