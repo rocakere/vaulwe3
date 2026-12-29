@@ -207,11 +207,14 @@ function registrationIx(
   // this mint earlier in the same transaction, so the program reads them from the
   // mint's Token-2022 metadata. The exit payload is Option because only the
   // External exit uses it, which keeps 62 zero bytes out of every launch.
+  // The contract defaults exit_data_hash to [0u8; 32] when the option is None, so
+  // External does not need to spend 33 bytes sending zeros; omitting it is what
+  // leaves room for a first buy on the third exit.
   const external = a.exitMode === 2;
   const data = encodeInstruction('create_child_token_v3', {
     exit_mode: a.exitMode,
     exit_program: external ? a.exitProgram : null,
-    exit_data_hash: external ? a.exitDataHash : null,
+    exit_data_hash: null,
   });
   const keys = [
     { pubkey: a.creator, isSigner: true, isWritable: true },
@@ -334,6 +337,14 @@ export async function launchTokenV2(
   const devBuyLamports = lamports(params.devBuySol ?? 0);
   const exitProgram = params.exitProgram ? new PublicKey(params.exitProgram) : PublicKey.default;
   const exitDataHash = params.exitDataHash ?? new Array(32).fill(0);
+  // Size hint for the rare over-budget case. Description and first-buy amount do
+  // not change the on-chain message size; only meta name/symbol and the extra
+  // third-exit account key do. Reusing the DBC config account (already in the
+  // pool instructions) saves the 32-byte account key.
+  const sizeHint = () =>
+    params.exitMode === 2 && devBuyLamports > 0 && !exitProgram.equals(dbcConfig)
+      ? `请缩短名称或符号，或把第三出口地址改为 ${dbcConfig.toBase58()}（该账户已在交易内，可省 32 字节）`
+      : '请缩短名称或符号';
 
   const alt = await loadAlt(connection, params.networkId);
   const alts = [alt];
@@ -450,7 +461,7 @@ export async function launchTokenV2(
   // so the only budget we can enforce up front is the chain limit minus what the
   // wallet has been measured to add.
   if (size > PRE_SIGN_BUDGET) {
-    const hint = '请缩短名称、符号或简介，或减小首买金额';
+    const hint = sizeHint();
     throw new LaunchError(
       'pre-sign',
       `单笔发射已阻止：装配 ${size} 字节，超出安全预算 ${PRE_SIGN_BUDGET} 字节（链上上限 ${TX_HARD_LIMIT} − 钱包实测追加 ${WALLET_OVERHEAD_MAX} − 余量 ${SAFETY_MARGIN}）共 ${size - PRE_SIGN_BUDGET} 字节。${hint}。未请求签名、未扣钱。`,
@@ -555,7 +566,7 @@ export async function launchTokenV2(
     const sig = await signAndSend(
       ixs,
       '单笔发射（含首买）',
-      '请缩短名称、符号或简介，或减小首买金额',
+      sizeHint(),
     );
     signature = sig;
     buySignature = sig;
