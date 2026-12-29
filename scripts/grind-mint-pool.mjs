@@ -1,4 +1,4 @@
-/** Maintain the encrypted fair-suffix mint inventory in Upstash Redis. */
+/** Maintain the encrypted VAUL-suffix mint inventory in Upstash Redis. */
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';

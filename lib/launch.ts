@@ -92,7 +92,7 @@ export async function launchToken(
 ): Promise<LaunchResult> {
   const programId = new PublicKey(params.programId);
   const mintKp = Keypair.fromSecretKey(Uint8Array.from(params.mintLease.secret));
-  if (!mintKp.publicKey.toBase58().endsWith('fair')) throw new Error('mint 后缀校验失败');
+  if (!mintKp.publicKey.toBase58().endsWith('VAUL')) throw new Error('mint 后缀校验失败');
   if (!params.dbcConfig) throw new Error('未配置 DBC partner config，版本1 无法发币（mint 必须由曲线程序创建）');
   if (params.exitMode === 2 && !params.exitProgram) throw new Error('第三出口缺少目标账户');
 

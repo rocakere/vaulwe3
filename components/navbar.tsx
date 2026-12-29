@@ -65,7 +65,7 @@ export default function Navbar() {
         <Link href={pathFor(lang)} className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <span className={`text-lg font-bold sm:text-xl ${dark ? 'text-white' : 'text-purple-700'}`}>VAUL</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark.png" alt="VAUL Logo" width={36} height={36} className="h-8 w-auto object-contain sm:h-9" />
+          <img src="/logo-mark.png" alt="VAUL Logo" width={36} height={36} className="h-8 w-auto rounded-lg object-contain sm:h-9" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">

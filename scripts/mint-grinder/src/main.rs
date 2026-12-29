@@ -1,4 +1,4 @@
-// Vanity mint grinder: finds ed25519 keypairs whose base58 pubkey ends with "fair".
+// Vanity mint grinder: finds ed25519 keypairs whose base58 pubkey ends with "VAUL".
 // Prints one JSON line per hit: {"secret":[64 bytes],"pub":"<base58>"} then exits after --count.
 // No contract involvement: the mint keypair is chosen off-chain at launch time.
 use ed25519_dalek::SigningKey;
@@ -8,17 +8,18 @@ use std::sync::mpsc;
 
 const ALPHABET: &[u8] = b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 const MOD: u64 = 58 * 58 * 58 * 58; // 11,316,496
+const SUFFIX: &[u8] = b"VAUL";
 
 #[inline]
-fn ends_fair(pk: &[u8; 32]) -> bool {
+fn ends_suffix(pk: &[u8; 32]) -> bool {
     // only the last 4 base58 digits matter: n mod 58^4, computed byte-wise (no BigInt)
     let mut rem: u64 = 0;
     for &b in pk.iter() {
         rem = (rem * 256 + b as u64) % MOD;
     }
     let mut want: u64 = 0;
-    // "fair" as a base58 value, most-significant digit first
-    for &c in b"fair".iter() {
+    // "VAUL" as a base58 value, most-significant digit first
+    for &c in SUFFIX.iter() {
         let d = ALPHABET.iter().position(|&a| a == c).unwrap() as u64;
         want = want * 58 + d;
     }
@@ -56,7 +57,7 @@ fn main() {
                     }
                     let sk = SigningKey::generate(&mut rng);
                     let pk = sk.verifying_key().to_bytes();
-                    if ends_fair(&pk) {
+                    if ends_suffix(&pk) {
                         let n = found.fetch_add(1, Ordering::Relaxed);
                         if n < target {
                             let mut secret = sk.to_bytes().to_vec();

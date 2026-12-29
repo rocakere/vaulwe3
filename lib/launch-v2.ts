@@ -268,7 +268,7 @@ export async function launchTokenV2(
 ): Promise<LaunchV2Result> {
   const programId = new PublicKey(params.programId);
   const mintKp = Keypair.fromSecretKey(Uint8Array.from(params.mintLease.secret));
-  if (!mintKp.publicKey.toBase58().endsWith('fair')) throw new Error('mint 后缀校验失败');
+  if (!mintKp.publicKey.toBase58().endsWith('VAUL')) throw new Error('mint 后缀校验失败');
   if (!params.dbcConfig) throw new LaunchError('pre-sign', '未配置 DBC partner config，无法发币');
 
   // External (third) exit: the creator may designate any program-owned account.
@@ -637,7 +637,7 @@ export async function dryRunMeasure(
   const programId = new PublicKey(params.programId);
   const mintKp = Keypair.fromSecretKey(Uint8Array.from(params.mintLease.secret));
   // Same guard as the production path: no fixture may skip the suffix rule.
-  if (!mintKp.publicKey.toBase58().endsWith('fair')) throw new Error('mint 后缀校验失败');
+  if (!mintKp.publicKey.toBase58().endsWith('VAUL')) throw new Error('mint 后缀校验失败');
   if (!params.dbcConfig) throw new Error('未配置 DBC partner config，无法测量');
 
   const meta = sanitizeMeta({ name: params.name, symbol: params.symbol, uri: params.uri });

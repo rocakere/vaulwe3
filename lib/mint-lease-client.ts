@@ -23,8 +23,8 @@ export async function reserveMintLease(
     }),
   });
   const result = (await response.json()) as MintLease & { publicKey?: string; error?: string };
-  if (!response.ok || !result.secret || !result.leaseId || !result.publicKey?.endsWith("fair")) {
-    throw new Error(result.error || "fair 地址池补充中，请稍后重试");
+  if (!response.ok || !result.secret || !result.leaseId || !result.publicKey?.endsWith("VAUL")) {
+    throw new Error(result.error || "VAUL 地址池补充中，请稍后重试");
   }
   return { secret: result.secret, leaseId: result.leaseId, mint: result.publicKey };
 }

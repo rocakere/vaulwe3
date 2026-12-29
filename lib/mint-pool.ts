@@ -27,7 +27,7 @@ const dev = (): DevStore =>
   (devHolder.__fairMintDev ??= { challenges: new Map(), leases: new Map(), seeds: [], seeded: false });
 
 // Pre-ground vanity keypairs for local end-to-end runs: a production lease always
-// ends in "fair", so the dev lease has to as well or the launch guards are untested.
+// ends in "VAUL", so the dev lease has to as well or the launch guards are untested.
 function devSeeds(): number[][] {
   const store = dev();
   if (store.seeded) return store.seeds;
@@ -152,7 +152,7 @@ export async function reserveMint(wallet: string, ip: string): Promise<{ leaseId
     [LEASES, EXPIRY, AVAILABLE],
     [String(now), String(now), leaseId, String(now + LEASE_SECONDS)],
   );
-  if (!payload) throw new Error("fair 地址池补充中，请稍后重试");
+  if (!payload) throw new Error("VAUL 地址池补充中，请稍后重试");
   const raw = typeof payload === "string" ? payload : JSON.stringify(payload);
   const secret = Array.from(decryptMintSecret(raw));
   await r.sadd(ISSUED, Keypair.fromSecretKey(Uint8Array.from(secret)).publicKey.toBase58());

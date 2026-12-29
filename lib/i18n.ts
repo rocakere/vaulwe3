@@ -271,7 +271,7 @@ const zh = {
       },
       {
         q: '怎么识别平台发的币？',
-        a: '平台发的所有子币，合约地址都自带 fair 后缀（以 …fair 结尾），这代表：总量固定 10 亿枚、不可增发；权限干净（发射即置空 mint 与冻结权限，无提款后门、无增发入口；只有一个全局急停 set_paused，仅 admin 可触发——暂停期间交易与申领停止，但它不能改费率、不能提走任何金库）；费率锁死（编译期常量，链上无修改入口）；LP 永久锁死，没有撤池风险。\n\n看到 …fair 结尾的合约地址，再对照官网代币广场上列出的地址，就能确认是平台发射的币。',
+        a: '平台发的所有子币，合约地址都自带 VAUL 后缀（以 …VAUL 结尾），这代表：总量固定 10 亿枚、不可增发；权限干净（发射即置空 mint 与冻结权限，无提款后门、无增发入口；只有一个全局急停 set_paused，仅 admin 可触发——暂停期间交易与申领停止，但它不能改费率、不能提走任何金库）；费率锁死（编译期常量，链上无修改入口）；LP 永久锁死，没有撤池风险。\n\n看到 …VAUL 结尾的合约地址，再对照官网代币广场上列出的地址，就能确认是平台发射的币。',
       },
       {
         q: '代币什么时候上线？',
@@ -573,7 +573,7 @@ const en: typeof zh = {
       },
       {
         q: 'How do I recognise a token launched by the platform?',
-        a: 'Every child token launched by the platform carries the fair suffix in its contract address (it ends in …fair). That means: supply fixed at 1,000,000,000 with no minting; clean permissions (mint and freeze authority revoked at launch, no withdraw backdoor and no mint entry; the only admin switch is a global set_paused emergency stop, which halts trades and claims but cannot change a fee rate or move a single vault); fee rates locked as compile-time constants with no on-chain modification entry; and LP locked permanently, so the pool can never be pulled.\n\nSee a contract address ending in …fair and match it against the address listed in the site\u2019s Token Explorer, and you have confirmed a platform launch.',
+        a: 'Every child token launched by the platform carries the VAUL suffix in its contract address (it ends in …VAUL). That means: supply fixed at 1,000,000,000 with no minting; clean permissions (mint and freeze authority revoked at launch, no withdraw backdoor and no mint entry; the only admin switch is a global set_paused emergency stop, which halts trades and claims but cannot change a fee rate or move a single vault); fee rates locked as compile-time constants with no on-chain modification entry; and LP locked permanently, so the pool can never be pulled.\n\nSee a contract address ending in …VAUL and match it against the address listed in the site\u2019s Token Explorer, and you have confirmed a platform launch.',
       },
       {
         q: 'When does the token launch?',
