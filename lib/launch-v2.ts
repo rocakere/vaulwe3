@@ -227,14 +227,9 @@ function registrationIx(
     { pubkey: TOKEN_2022_PROGRAM_ID, isSigner: false, isWritable: false },
     { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
   ];
-  // External (exit 3) appends the whitelist record and the destination account.
-  // Kept here for completeness; the UI keeps this exit disabled by default.
+  // External (exit 3) appends the program-owned destination account. The
+  // contract finds it by key in remaining_accounts and validates it on chain.
   if (a.exitMode === 2) {
-    const [allowedExit] = PublicKey.findProgramAddressSync(
-      [Buffer.from('allowed_exit'), a.exitProgram.toBuffer()],
-      programId,
-    );
-    keys.push({ pubkey: allowedExit, isSigner: false, isWritable: false });
     keys.push({ pubkey: a.exitProgram, isSigner: false, isWritable: false });
   }
   return new TransactionInstruction({ programId, keys, data: Buffer.from(data) });
@@ -273,27 +268,16 @@ export async function launchTokenV2(
   if (!mintKp.publicKey.toBase58().endsWith('fair')) throw new Error('mint 后缀校验失败');
   if (!params.dbcConfig) throw new LaunchError('pre-sign', '未配置 DBC partner config，无法发币');
 
-  // External (third) exit: the contract only pays a destination that the admin
-  // pre-registered in the AllowedExit whitelist (allow_exit). Check that record
-  // up front so an unregistered address is refused before any signature.
+  // External (third) exit: the creator may designate any program-owned account.
+  // There is no admin pre-registration or AllowedExit whitelist. Check the
+  // whitepaper conditions up front so a bad address fails before any signature.
   if (params.exitMode === 2) {
     if (!params.exitProgram) throw new LaunchError('pre-sign', '第三出口未填写程序持有账户地址。未请求签名、未扣钱。');
     const dest = new PublicKey(params.exitProgram);
-    const [allowedExit] = PublicKey.findProgramAddressSync([Buffer.from('allowed_exit'), dest.toBuffer()], programId);
     const notReady = (why: string) =>
-      new LaunchError(
-        'pre-sign',
-        `第三出口不可用：${why}。请先把目标程序持有账户 ${dest.toBase58()} 提交给 FAIR 管理员，由 admin 用 allow_exit 登记进 AllowedExit 白名单后再发币。未请求签名、未扣钱。`,
-      );
-    const record = await connection.getAccountInfo(allowedExit, 'confirmed');
-    if (!record || !record.owner.equals(programId) || record.data.length < 74) throw notReady('该地址尚未登记进协议 AllowedExit 白名单');
-    const listedDest = new PublicKey(record.data.subarray(8, 40));
-    const listedOwner = new PublicKey(record.data.subarray(40, 72));
-    if (!listedDest.equals(dest)) throw notReady('白名单记录与目标地址不一致');
-    if (record.data[72] !== 1) throw notReady('该目标地址的白名单登记已停用');
+      new LaunchError('pre-sign', `第三出口不可用：${why}。目标程序持有账户 ${dest.toBase58()} 未通过校验。未请求签名、未扣钱。`);
     const destInfo = await connection.getAccountInfo(dest, 'confirmed');
     if (!destInfo) throw notReady('目标账户在链上不存在');
-    if (!destInfo.owner.equals(listedOwner)) throw notReady('目标账户 owner 与登记时不一致');
     if (destInfo.owner.equals(SystemProgram.programId)) throw notReady('目标是普通钱包（System-owned），必须是程序持有账户');
     if (destInfo.executable) throw notReady('目标账户是可执行程序账户');
     if (destInfo.owner.equals(programId)) throw notReady('目标账户属于本协议');

@@ -198,6 +198,8 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
       if (acc.owner.toBase58() === '11111111111111111111111111111111') return setError(t.alertRouteBad);
       if (acc.executable) return setError(t.alertRouteBad);
       if (acc.owner.toBase58() === network.programId) return setError(t.alertRouteBad);
+      const rentMin = await connection.getMinimumBalanceForRentExemption(acc.data.length);
+      if (acc.lamports < rentMin) return setError(t.alertRouteBad);
       exitProgram = pk.toBase58();
     }
     const devBuy = form.devBuy.trim() === '' ? 0 : Number(form.devBuy);
@@ -489,7 +491,6 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
 
         <div className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-3 text-xs leading-6 text-purple-900 sm:px-4 sm:py-4">
           <div>{t.walletNotice}</div>
-          <div className="mt-1">{t.walletExitLine}</div>
         </div>
 
         {busy && (
