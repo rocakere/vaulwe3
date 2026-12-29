@@ -670,6 +670,41 @@
           "name": "vault_b"
         },
         {
+          "name": "mother_relaunch_receipt",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  116,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
           "name": "token_a_program"
         },
         {
@@ -2306,6 +2341,45 @@
           }
         },
         {
+          "name": "mother_relaunch_receipt",
+          "docs": [
+            "initialized once by retire_old_mother_and_relaunch; when present, its pinned",
+            "new_mother_mint/new_dbc_config are enforced by the handler."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  116,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
           "name": "token_program"
         },
         {
@@ -2327,6 +2401,190 @@
           }
         }
       ]
+    },
+    {
+      "name": "drain_legacy_vaults",
+      "discriminator": [
+        201,
+        204,
+        107,
+        162,
+        130,
+        40,
+        45,
+        151
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "legacy_vault_drain",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  101,
+                  103,
+                  97,
+                  99,
+                  121,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  100,
+                  114,
+                  97,
+                  105,
+                  110
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mother_relaunch_receipt",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  116,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "burn_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  114,
+                  110,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dividend_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  118,
+                  105,
+                  100,
+                  101,
+                  110,
+                  100,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "liq_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  113,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "harvest_dev_vesting",
@@ -2742,6 +3000,325 @@
       "args": [
         {
           "name": "new_admin",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "retire_old_mother_and_relaunch",
+      "discriminator": [
+        79,
+        27,
+        205,
+        167,
+        246,
+        74,
+        30,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "old_mother_mint"
+        },
+        {
+          "name": "old_mother_token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "old_mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "old_mother_launch_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "old_mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mother_relaunch_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  116,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "retired_token_old_mother",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  116,
+                  105,
+                  114,
+                  101,
+                  100,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "old_mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_mother_mint",
+          "type": "pubkey"
+        },
+        {
+          "name": "new_dbc_config",
+          "type": "pubkey"
+        },
+        {
+          "name": "zero_holder_report_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "zero_holder_slot",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "retire_token",
+      "discriminator": [
+        226,
+        89,
+        231,
+        200,
+        108,
+        28,
+        18,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "mints are supported without assuming a particular token program."
+          ]
+        },
+        {
+          "name": "token_config",
+          "docs": [
+            "TokenConfig PDA for the mint. Existing configs (old mother/subtokens) are poisoned in",
+            "place; historical test-pool mints with no TokenConfig get a permanent poisoned config so",
+            "create_child_token can never initialize one for a retired mint."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "retired_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  116,
+                  105,
+                  114,
+                  101,
+                  100,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "mint",
           "type": "pubkey"
         }
       ]
@@ -3469,6 +4046,45 @@
       ]
     },
     {
+      "name": "LegacyVaultDrain",
+      "discriminator": [
+        159,
+        198,
+        253,
+        38,
+        130,
+        189,
+        64,
+        200
+      ]
+    },
+    {
+      "name": "MotherRelaunchReceipt",
+      "discriminator": [
+        186,
+        69,
+        181,
+        83,
+        214,
+        40,
+        236,
+        136
+      ]
+    },
+    {
+      "name": "RetiredToken",
+      "discriminator": [
+        116,
+        183,
+        197,
+        85,
+        247,
+        92,
+        229,
+        251
+      ]
+    },
+    {
       "name": "TokenConfig",
       "discriminator": [
         92,
@@ -3679,6 +4295,19 @@
       ]
     },
     {
+      "name": "LegacyVaultsDrained",
+      "discriminator": [
+        21,
+        234,
+        209,
+        122,
+        234,
+        66,
+        69,
+        220
+      ]
+    },
+    {
       "name": "LiquidityAdded",
       "discriminator": [
         154,
@@ -3702,6 +4331,19 @@
         81,
         35,
         22
+      ]
+    },
+    {
+      "name": "MotherRelaunched",
+      "discriminator": [
+        129,
+        250,
+        75,
+        72,
+        117,
+        228,
+        195,
+        87
       ]
     },
     {
@@ -3806,6 +4448,19 @@
         198,
         7,
         124
+      ]
+    },
+    {
+      "name": "TokenRetired",
+      "discriminator": [
+        253,
+        106,
+        186,
+        76,
+        108,
+        22,
+        169,
+        150
       ]
     }
   ],
@@ -4079,6 +4734,51 @@
       "code": 6053,
       "name": "MetadataMintMismatch",
       "msg": "mint metadata belongs to a different mint"
+    },
+    {
+      "code": 6054,
+      "name": "TokenRetired",
+      "msg": "token is retired"
+    },
+    {
+      "code": 6055,
+      "name": "InvalidReceipt",
+      "msg": "mother relaunch receipt is missing or invalid"
+    },
+    {
+      "code": 6056,
+      "name": "ReceiptMismatch",
+      "msg": "new mother mint or dbc config does not match the relaunch receipt"
+    },
+    {
+      "code": 6057,
+      "name": "ResetAlreadyDone",
+      "msg": "mother relaunch has already been executed"
+    },
+    {
+      "code": 6058,
+      "name": "TokenConfigHasExcess",
+      "msg": "token config still holds excess lamports"
+    },
+    {
+      "code": 6059,
+      "name": "LegacyVaultsNotEmpty",
+      "msg": "legacy protocol vaults still hold non-rent lamports"
+    },
+    {
+      "code": 6060,
+      "name": "LegacyDrainClosed",
+      "msg": "legacy vault drain is only allowed before reset"
+    },
+    {
+      "code": 6061,
+      "name": "InvalidZeroHolderProof",
+      "msg": "zero-holder report hash and slot are required"
+    },
+    {
+      "code": 6062,
+      "name": "ResetRequiresPause",
+      "msg": "config must be paused before reset"
     }
   ],
   "types": [
@@ -4295,7 +4995,7 @@
           {
             "name": "owner_program",
             "docs": [
-              "Owner program of the destination. The three-exit design is final: an External exit must be a PDA held by some program, its owner must be a program id and cannot be the System program, that is a plain wallet."
+              "Owner program of the destination. Kept for ABI compatibility with existing clients."
             ],
             "type": "pubkey"
           }
@@ -4386,7 +5086,7 @@
           {
             "name": "cfg_threshold_off",
             "docs": [
-              "Migration threshold in the pool config; must equal 400 SOL."
+              "Migration threshold in the pool config; must equal 100 SOL."
             ],
             "type": "u16"
           },
@@ -4544,9 +5244,12 @@
     {
       "name": "AllowedExit",
       "docs": [
-        "Exact registration of an External exit: the 85% of one External child may only be paid to its destination account.",
+        "Legacy External-exit registration record.",
         "",
-        "2026-12-13 review P0-01: previously only the rule that the owner is some program was enforced, with no registry, and remaining_accounts[0] was simultaneously required to equal and to differ from exit_program, so the normal path always failed. It is now governance registration plus an exact address: the PDA derives from the destination, its owner must be owner_program at registration time, and it may not be an executable, one of our own accounts, a token account or an upgrade-loader account. Changing the destination requires a new registration, and no field edit can bypass it."
+        "Creation no longer consults this table: following the whitepaper, any program-held account",
+        "named by the creator is accepted by `create_child_token` without admin registration.",
+        "The struct and the `allow_exit` / `set_exit_active` instructions are kept only to preserve",
+        "the instruction ABI and the account layout."
       ],
       "type": {
         "kind": "struct",
@@ -5148,6 +5851,65 @@
       }
     },
     {
+      "name": "LegacyVaultDrain",
+      "docs": [
+        "One-shot marker for draining the legacy protocol vaults to config.admin before reset."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drained_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "burn_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "dividend_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "liq_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "drained_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LegacyVaultsDrained",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "burn_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "dividend_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "liq_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "LiquidityAdded",
       "type": {
         "kind": "struct",
@@ -5199,6 +5961,71 @@
           {
             "name": "ops",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MotherRelaunchReceipt",
+      "docs": [
+        "One-shot, program-wide mother relaunch receipt. Initialized only by",
+        "`retire_old_mother_and_relaunch`; there is no setter, close or re-init path."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_mother_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_mother_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_dbc_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "zero_holder_report_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "zero_holder_slot",
+            "type": "u64"
+          },
+          {
+            "name": "retired_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MotherRelaunched",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_mother_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_mother_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_dbc_config",
+            "type": "pubkey"
           }
         ]
       }
@@ -5295,6 +6122,29 @@
           {
             "name": "mint",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RetiredToken",
+      "docs": [
+        "Permanent on-chain retirement marker, one per retired mint."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "retired_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
@@ -5497,6 +6347,18 @@
                 200
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "TokenRetired",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
           }
         ]
       }

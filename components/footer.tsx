@@ -66,7 +66,7 @@ export default function Footer() {
             <a href={REPO_SITE} target="_blank" rel="noopener noreferrer" className="hover:text-purple-700">{t.siteRepo}</a>
             <a href={docsHref} className="hover:text-purple-700">{t.docs}</a>
             <a
-              href="https://x.com/fairbackers"
+              href="https://x.com/vaulhq"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-green-600"
@@ -75,7 +75,7 @@ export default function Footer() {
               {t.x}
             </a>
             <a
-              href="https://t.me/FAIRProtocolOfficial"
+              href="https://t.me/vaulhq"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-sky-600"
@@ -103,15 +103,15 @@ export default function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <Link href={pathFor(lang)} className="flex items-center gap-2">
-              <span className="text-lg font-bold text-white">FAIR</span>
+              <span className="text-lg font-bold text-white">VAUL</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-mark.png" alt="FAIR Logo" width={32} height={32} className="h-8 w-auto object-contain" />
+              <img src="/logo-mark.png" alt="VAUL Logo" width={32} height={32} className="h-8 w-auto object-contain" />
             </Link>
             <p className="mt-4 max-w-[280px] text-[13px] leading-6 text-white/45">{t.brandDesc}</p>
             <div className="mt-5 flex gap-2">
               {[
-                { href: 'https://x.com/fairbackers', label: 'X', icon: <XIcon /> },
-                { href: 'https://t.me/FAIRProtocolOfficial', label: 'Telegram', icon: <TgIcon /> },
+                { href: 'https://x.com/vaulhq', label: 'X', icon: <XIcon /> },
+                { href: 'https://t.me/vaulhq', label: 'Telegram', icon: <TgIcon /> },
                 { href: REPO_SITE, label: 'GitHub · site', icon: <GhIcon /> },
                 { href: REPO_CONTRACT, label: 'GitHub · contract', icon: <CodeIcon /> },
               ].map((s) => (

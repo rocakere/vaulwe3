@@ -167,7 +167,7 @@ async function store(bytes: Buffer, key: string, contentType: string, origin: st
   return { url: `${origin}/${key}`, created: true };
 }
 
-const canonicalOrigin = () => (process.env.NEXT_PUBLIC_CANONICAL_ORIGIN || 'https://fairbackers.com').replace(/\/+$/, '');
+const canonicalOrigin = () => (process.env.NEXT_PUBLIC_CANONICAL_ORIGIN || 'https://vaul.one').replace(/\/+$/, '');
 
 export async function POST(req: Request) {
   const gate = publicIssuanceBlocked();

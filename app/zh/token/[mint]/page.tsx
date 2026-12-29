@@ -21,8 +21,8 @@ export async function generateMetadata({
 
   return pageMetadata({
     lang: 'zh',
-    title: `${label} | FAIR`,
-    description: `${label} — FAIR 上发射的 Solana 公平发射代币。合约 ${mint}；供应量、价格与销毁数据实时读链。`,
+    title: `${label} | VAUL`,
+    description: `${label} — VAUL 上发射的 Solana 公平发射代币。合约 ${mint}；供应量、价格与销毁数据实时读链。`,
     path: `/zh/token/${mint}`,
     altPath: `/token/${mint}`,
     altLang: 'en',

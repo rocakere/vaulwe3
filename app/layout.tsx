@@ -10,14 +10,14 @@ import { OG_IMAGE_EN, SITE_NAME, SITE_URL } from '@/lib/seo';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Fairbackers (FAIR) — Solana launch protocol',
+    default: 'Vaul (VAUL) — Solana launch protocol',
     template: '%s',
   },
   description:
-    'FAIR is a fair-launch protocol on Solana. Fixed 1,000,000,000 supply, no pre-mine, mint and freeze authority revoked, liquidity locked permanently — every launch is verifiable on-chain.',
+    'VAUL is a fair-launch protocol on Solana. Fixed 1,000,000,000 supply, no pre-mine, mint and freeze authority revoked, liquidity locked permanently — every launch is verifiable on-chain.',
   applicationName: SITE_NAME,
   keywords: [
-    'FAIR',
+    'VAUL',
     'fair launch',
     'Solana',
     'token launch',
@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     'Token-2022',
     'LP locked',
   ],
-  authors: [{ name: 'FAIR Protocol', url: SITE_URL }],
-  creator: 'FAIR Protocol',
-  publisher: 'FAIR Protocol',
+  authors: [{ name: 'VAUL Protocol', url: SITE_URL }],
+  creator: 'VAUL Protocol',
+  publisher: 'VAUL Protocol',
   category: 'finance',
   alternates: {
     canonical: '/',
@@ -37,19 +37,19 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
-    title: 'Fairbackers (FAIR) — Solana launch protocol',
+    title: 'Vaul (VAUL) — Solana launch protocol',
     description:
       'Fixed 1B supply, no pre-mine, authorities revoked, LP locked forever. Fair launches on Solana, verified on-chain.',
     url: '/',
     locale: 'en_US',
     alternateLocale: ['zh_CN'],
-    images: [{ url: OG_IMAGE_EN, width: 1200, height: 630, alt: 'Fairbackers (FAIR) — Solana launch protocol' }],
+    images: [{ url: OG_IMAGE_EN, width: 1200, height: 630, alt: 'Vaul (VAUL) — Solana launch protocol' }],
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@fairbackers',
-    creator: '@fairbackers',
-    title: 'Fairbackers (FAIR) — Solana launch protocol',
+    site: '@vaulhq',
+    creator: '@vaulhq',
+    title: 'Vaul (VAUL) — Solana launch protocol',
     description:
       'Fixed 1B supply, no pre-mine, authorities revoked, LP locked forever. Fair launches on Solana, verified on-chain.',
     images: [OG_IMAGE_EN],

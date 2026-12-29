@@ -5,7 +5,7 @@ import DryRunClient from '@/components/dryrun';
 // question (how many bytes the wallet adds after we hand the transaction over),
 // not a product surface.
 export const metadata: Metadata = {
-  title: 'dry-run | FAIR',
+  title: 'dry-run | VAUL',
   robots: { index: false, follow: false },
 };
 

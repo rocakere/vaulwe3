@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "签名租约参数不完整" }, { status: 400 });
     }
     const wallet = new PublicKey(body.wallet);
-    const message = `FAIR mint key lease\nWallet: ${body.wallet}\nNonce: ${body.nonce}\nExpires in 5 minutes`;
+    const message = `VAUL mint key lease\nWallet: ${body.wallet}\nNonce: ${body.nonce}\nExpires in 5 minutes`;
     const valid = nacl.sign.detached.verify(
       new TextEncoder().encode(message),
       Buffer.from(body.signature, "base64"),

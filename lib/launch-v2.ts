@@ -5,7 +5,7 @@
 // `create_child_token_v3` registration. A frozen address lookup table covers
 // the seven protocol-level addresses.
 //
-// Size budget, measured rather than assumed (2026-12-28, on fairbackers.com):
+// Size budget, measured rather than assumed (2026-12-28, on vaul.one):
 //   1232 - the chain's absolute limit; nothing above it is ever broadcast
 //   222  - what the wallet itself adds on mainnet (nine Lighthouse assertions:
 //          the first real launch went 941 -> 1163 bytes; a dry run saw 212)

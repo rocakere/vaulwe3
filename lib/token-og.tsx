@@ -13,7 +13,7 @@ export async function renderTokenOg(mint: string): Promise<ImageResponse> {
   const name = asciiOnly((meta?.name ?? '').trim().slice(0, 36));
   const symbol = asciiOnly((meta?.symbol ?? '').trim().slice(0, 12));
   const logo = safeImageUrl(meta?.image ?? '');
-  const title = name || (symbol ? `$${symbol}` : 'FAIR token');
+  const title = name || (symbol ? `$${symbol}` : 'VAUL token');
 
   return new ImageResponse(
     (
@@ -75,7 +75,7 @@ export async function renderTokenOg(mint: string): Promise<ImageResponse> {
           <div style={{ display: 'flex', fontSize: 30, color: '#8a8a9c' }}>
             Fair launch on Solana · supply &amp; burns read live
           </div>
-          <div style={{ display: 'flex', fontSize: 30, color: '#6ee7b7', marginTop: 22 }}>fairbackers.com</div>
+          <div style={{ display: 'flex', fontSize: 30, color: '#6ee7b7', marginTop: 22 }}>vaul.one</div>
         </div>
       </div>
     ),

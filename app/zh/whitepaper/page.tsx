@@ -4,9 +4,9 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'zh',
-  title: '白皮书 | FAIR',
+  title: '白皮书 | VAUL',
   description:
-    'FAIR 协议设计：固定总量、无预挖、手续费与销毁机制、Meteora DBC 发射与 DAMM v2 迁移。',
+    'VAUL 协议设计：固定总量、无预挖、手续费与销毁机制、Meteora DBC 发射与 DAMM v2 迁移。',
   path: '/zh/whitepaper',
   altPath: '/whitepaper',
   altLang: 'en',

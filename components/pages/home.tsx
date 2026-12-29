@@ -10,7 +10,7 @@ import LaunchCountdown from '@/components/launch-countdown';
 import LaunchTicker from '@/components/launch-ticker';
 import DividendClaim from '@/components/dividend-claim';
 import { ECOSYSTEM } from '@/lib/ecosystem';
-import { AUDIT } from '@/lib/audit-summary';
+import { RC_FREEZE } from '@/lib/rc-freeze';
 import { REPO_CONTRACT } from '@/lib/repo';
 
 type Pool = {
@@ -121,7 +121,7 @@ export default function HomeContent({ lang }: { lang: Lang }) {
   }, [network.id]);
 
   const mother = p?.pools.find((x) => x.isMother);
-  const live = network.id === 'mainnet' && !!p && (p.pools?.length ?? 0) > 0;
+  const live = !!p && (p.pools?.length ?? 0) > 0;
   const cluster = network.id === 'mainnet' ? '' : '?cluster=devnet';
   const programId = guard === 'ok' ? network.programId || '' : '';
   const fairMint = p?.fairMint || mother?.mint || network.motherMint || FAIR_MINT || '';
@@ -608,7 +608,7 @@ export default function HomeContent({ lang }: { lang: Lang }) {
 
               <div className="text-[10.5px] uppercase tracking-[0.1em] text-white/35">{t.secHashLabel}</div>
               <div className="mt-2 truncate rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 font-mono text-[11.5px] text-white/70">
-                {AUDIT.programHash}
+                {RC_FREEZE.elfSha256}
               </div>
 
               <div className="mt-4 flex gap-2.5 rounded-[10px] border border-[#FFB020]/30 bg-[#FFB020]/[0.07] px-4 py-3">
@@ -650,12 +650,12 @@ export default function HomeContent({ lang }: { lang: Lang }) {
                 ))}
               </div>
               <a
-                href={AUDIT.anchor}
+                href={`${REPO_CONTRACT}/blob/main/RC_FREEZE.json`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 block truncate rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 font-mono text-[11px] text-white/45 hover:text-white/70"
               >
-                arweave.net/{AUDIT.anchor.split('/').pop()?.slice(0, 18)}… · out-of-band anchor
+                RC_FREEZE.json · {RC_FREEZE.elfFile} · {RC_FREEZE.elfSize.toLocaleString('en-US')} B · {RC_FREEZE.elfSha256.slice(0, 12)}…
               </a>
             </div>
           </div>

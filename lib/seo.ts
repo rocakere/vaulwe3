@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
-export const SITE_URL = 'https://fairbackers.com';
-export const SITE_NAME = 'FAIR';
+export const SITE_URL = 'https://vaul.one';
+export const SITE_NAME = 'VAUL';
 export const OG_IMAGE_EN = '/og/fair-og.png';
 export const OG_IMAGE_ZH = '/og/fair-og-zh.png';
 
@@ -55,8 +55,8 @@ export function pageMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      site: '@fairbackers',
-      creator: '@fairbackers',
+      site: '@vaulhq',
+      creator: '@vaulhq',
       title,
       description,
       ...(img ? { images: [img] } : {}),

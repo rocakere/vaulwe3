@@ -4,9 +4,9 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'en',
-  title: 'Security Review | FAIR',
+  title: 'Security Review | VAUL',
   description:
-    'Internal security review and on-chain regression for the FAIR protocol. Not a third-party audit.',
+    'Internal security review and on-chain regression for the VAUL protocol. Not a third-party audit.',
   path: '/audit',
   altPath: '/zh/audit',
   altLang: 'zh',

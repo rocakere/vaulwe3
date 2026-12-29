@@ -1,10 +1,24 @@
-# Fairbackers (FAIR) — Web App
+# Vaul (VAUL) — Web App
 
-Official web application for the **FAIR** fair-launch protocol on Solana.
+Official web application for the **Vaul** fair-launch protocol on Solana.
 
-- Site: https://fairbackers.com
-- On-chain program (same Program ID on devnet and mainnet-beta): `fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f`
-- Contract source and reproducible build: https://github.com/rocakere/fairbackers
+- Site: https://vaul.one
+- X: https://x.com/vaulhq
+- Telegram: https://t.me/vaulhq
+- On-chain program (same Program ID on Devnet and mainnet): `fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f`
+- Contract source and reproducible build: https://github.com/rocakere/vaulhq
+- Web app source: https://github.com/rocakere/vaulwe3
+
+## Current release state
+
+The public site runs on **Solana Devnet** while the frozen mainnet release candidate waits for the program upgrade.
+The previous mainnet mother coin and child coins are retired and must not be used.
+
+The frozen release candidate is `fair_core.so` (858,704 B), SHA-256
+`bd424153e38499b19c91082dc967d3073158dc794bc93c68b866b8c3d895bcb9`, 32 instructions;
+the matching IDL SHA-256 is `0855d248c781df98bf89ab9c2f9ec25a3b9cfe10cd065e0daaaf5dea71c15619`.
+The local 100 SOL / 30-second vesting regression passed `123 PASS / 0 FAIL`.
+Mainnet parameters: 100 SOL migration threshold, mother supply split 70/25/5, child supply split 74/26/0.
 
 ## What this repository contains
 
@@ -23,12 +37,10 @@ A Next.js application plus the API routes that back the launch flow:
 
 ## Networks
 
-Network presets live in `lib/networks.ts` (`mainnet`, `devnet`). Only mainnet is user-selectable in production:
-`NETWORK_ORDER` lists the networks the site exposes, and it currently contains `mainnet` alone. Devnet stays fully
-defined, so re-enabling it is one line — add `'devnet'` back to `NETWORK_ORDER`. Because `isNetworkId()` is derived
-from that list, a stale `'devnet'` left in `localStorage` (`flp.network.v2`) is ignored, and any API request carrying
-`?net=devnet` falls back to the default network. The default is mainnet, and mainnet stays non-launchable until its
-DBC config is filled in, so the issuance gate cannot open mainnet by accident.
+Network presets live in `lib/networks.ts`. The public site exposes **Devnet only**:
+`NETWORK_ORDER = ['devnet']` and `DEFAULT_NETWORK = 'devnet'`. Mainnet is intentionally not selectable until the
+frozen release candidate is upgraded and the new mainnet launch is executed. The Devnet preset points at the
+current Devnet config, mother mint, DBC configs and DAMM config.
 
 ## Local development
 
@@ -46,7 +58,9 @@ Names only — values are configured in the hosting environment and are never co
 
 | Name | Purpose |
 | --- | --- |
-| `SOLANA_RPC_URL` | RPC endpoint used by server-side API routes |
+| `SOLANA_RPC_DEVNET` / `HELIUS_DEVNET_KEY` | Devnet RPC endpoint for server-side API routes |
+| `NEXT_PUBLIC_ALT_DEVNET` | Devnet address lookup table for single-transaction launches |
+| `NEXT_PUBLIC_LAUNCH_V2_NETWORKS` | networks enabled for the single-transaction launcher (set to `devnet`) |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | mint key pool and rate limiting |
 | `BLOB_READ_WRITE_TOKEN` | artwork and token metadata storage |
 | `MINT_POOL_ENC_KEY` | encryption key for the pre-generated mint key pool |
@@ -54,29 +68,24 @@ Names only — values are configured in the hosting environment and are never co
 
 ## Deployment
 
-`main` is protected: changes land through a pull request and are deployed to production on merge.
+`main` is deployed directly to Vercel production on push; pull requests are not required.
 
 ---
 
 ## 中文说明
 
-**Fairbackers（FAIR）官网**，Solana 上公平发射协议的官方前端。
+**Vaul（VAUL）官网**，Solana 上公平发射协议的官方前端。
 
-- 链上程序（devnet 与主网同一 Program ID）：`fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f`
-- 合约源码与可复现构建：https://github.com/rocakere/fairbackers
-- 本仓库包含：发币流程（图片与 metadata 上传、靓号 mint 领取、建曲线、首次买入）、交易与分红页面、白皮书与审计摘要、帮助中心（中英双语）。
+- 官网：https://vaul.one
+- X：https://x.com/vaulhq ｜ Telegram：https://t.me/vaulhq
+- 链上程序（Devnet 与主网同一 Program ID）：`fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f`
+- 合约源码与可复现构建：https://github.com/rocakere/vaulhq
+- 官网源码：https://github.com/rocakere/vaulwe3
 
-**技术栈**：Next.js 16.4（App Router）· React 19 · TypeScript · Tailwind CSS 4 · @solana/web3.js · Token-2022 metadata · Meteora DBC 与 CP-AMM SDK · Vercel Blob · Upstash Redis。
+**当前状态**：官网运行在 Solana Devnet，等冻结的主网发布候选完成升级。旧主网母币与旧子币已全部作废，不再使用。冻结 RC 为 `fair_core.so`（858,704 B），SHA-256 `bd424153e38499b19c91082dc967d3073158dc794bc93c68b866b8c3d895bcb9`，32 条指令；对应 IDL SHA-256 `0855d248c781df98bf89ab9c2f9ec25a3b9cfe10cd065e0daaaf5dea71c15619`。本地 100 SOL / 30 秒释放回归 `123 PASS / 0 FAIL`。主网参数：100 SOL 迁移门槛，母币供给 70/25/5，子币供给 74/26/0。
 
-**网络**：预设写在 `lib/networks.ts`，默认主网。生产只开放主网：`NETWORK_ORDER` 只列 `mainnet`，Devnet 预设完整保留，需要时把 `'devnet'` 加回该数组一行即可恢复；`isNetworkId()` 由该数组派生，所以浏览器里残留的 `'devnet'`（`localStorage` 的 `flp.network.v2`）会被忽略，任何带 `?net=devnet` 的 API 请求都会回落到默认网络。主网在 DBC 配置补齐前不可发币。
+**网络**：预设写在 `lib/networks.ts`，当前只开放 Devnet（`NETWORK_ORDER = ['devnet']`，默认 `devnet`），主网不可选；主网升级与新母币发射后再切换。
 
-**本地运行**：
+**本地运行**：`npm install` 后 `npm run dev`；环境变量含义见上方英文表格。
 
-```bash
-npm install
-npm run dev
-```
-
-**环境变量**：只列名称，值在部署环境配置、不入库。各变量含义见上方英文表格。
-
-**部署**：`main` 有分支保护，改动走 PR，合并后自动部署生产环境。
+**部署**：`main` 直接推送即自动部署到 Vercel 生产环境，不再要求 PR 合并。

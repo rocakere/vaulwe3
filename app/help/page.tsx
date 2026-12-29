@@ -4,9 +4,9 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'en',
-  title: 'Help Center | FAIR',
+  title: 'Help Center | VAUL',
   description:
-    'FAIR FAQ: token parameters, fee allocation, burn mechanics, wallet connection and launch steps.',
+    'VAUL FAQ: token parameters, fee allocation, burn mechanics, wallet connection and launch steps.',
   path: '/help',
   altPath: '/zh/help',
   altLang: 'zh',

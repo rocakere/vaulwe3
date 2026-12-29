@@ -21,8 +21,8 @@ export async function generateMetadata({
 
   return pageMetadata({
     lang: 'en',
-    title: `${label} | FAIR`,
-    description: `${label} on FAIR — fair launch on Solana. Contract ${mint}; supply, price and burn data read live from chain.`,
+    title: `${label} | VAUL`,
+    description: `${label} on VAUL — fair launch on Solana. Contract ${mint}; supply, price and burn data read live from chain.`,
     path: `/token/${mint}`,
     image: null,
   });

@@ -86,7 +86,7 @@ export function decryptMintSecret(payload: string): Uint8Array {
 
 export async function issueMintChallenge(wallet: string): Promise<{ nonce: string; message: string }> {
   const nonce = randomUUID();
-  const message = `FAIR mint key lease\nWallet: ${wallet}\nNonce: ${nonce}\nExpires in 5 minutes`;
+  const message = `VAUL mint key lease\nWallet: ${wallet}\nNonce: ${nonce}\nExpires in 5 minutes`;
   if (devMode()) {
     dev().challenges.set(wallet, nonce);
     return { nonce, message };

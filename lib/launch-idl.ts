@@ -1,7 +1,7 @@
 // IDL-driven instruction encoder.
 //
 // The public IDL (`lib/idl/fair_core.json`, mirrored byte for byte from
-// rocakere/fairbackers idl/fair_core.json) is the single source of truth for the
+// rocakere/vaulhq idl/fair_core.json) is the single source of truth for the
 // discriminator, the argument order and the argument types. Nothing here is
 // hand-written per instruction: adding an instruction to the program and
 // re-publishing the IDL is enough for this encoder to cover it.

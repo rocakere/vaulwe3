@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'en',
-  title: 'Fairbackers (FAIR) — Solana launch protocol',
+  title: 'Vaul (VAUL) — Solana launch protocol',
   description:
     'Fair-launch protocol on Solana: fixed 1B supply, no pre-mine, mint and freeze authority revoked, LP locked forever. Launch or trade — every number is read from chain.',
   path: '/',

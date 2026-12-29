@@ -83,8 +83,8 @@ export function SolanaProvider({ children }: { children: ReactNode }) {
         const adapter = new m.SolanaMobileWalletAdapter({
           addressSelector: m.createDefaultAddressSelector(),
           appIdentity: {
-            name: 'Fairbackers',
-            uri: typeof window !== 'undefined' ? window.location.origin : 'https://fairbackers.com',
+            name: 'Vaul',
+            uri: typeof window !== 'undefined' ? window.location.origin : 'https://vaul.one',
             icon: '/logo.png',
           },
           authorizationResultCache: m.createDefaultAuthorizationResultCache(),

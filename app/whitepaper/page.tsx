@@ -4,9 +4,9 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'en',
-  title: 'Whitepaper | FAIR',
+  title: 'Whitepaper | VAUL',
   description:
-    'FAIR protocol design: fixed supply, no pre-mine, fee and burn mechanics, Meteora DBC launch and DAMM v2 migration.',
+    'VAUL protocol design: fixed supply, no pre-mine, fee and burn mechanics, Meteora DBC launch and DAMM v2 migration.',
   path: '/whitepaper',
   altPath: '/zh/whitepaper',
   altLang: 'zh',

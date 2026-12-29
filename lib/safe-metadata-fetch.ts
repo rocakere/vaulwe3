@@ -10,8 +10,8 @@ const ALLOWED_HOSTS = new Set([
   "cf-ipfs.com",
   // Our own immutable short links (/m/<20 hex>). Without this the launch page
   // cannot re-read the metadata it just published.
-  "fairbackers.com",
-  "www.fairbackers.com",
+  "vaul.one",
+  "www.vaul.one",
 ]);
 
 const ARWEAVE_SUBDOMAIN = /^[a-z0-9_-]{1,64}\.arweave\.net$/i;
@@ -80,7 +80,7 @@ export async function fetchMetadata(uri: string, timeoutMs = 8000): Promise<unkn
       const response = await fetch(current, {
         signal: controller.signal,
         redirect: "manual",
-        headers: { accept: "application/json", "user-agent": "FairBackers-Metadata/1.0" },
+        headers: { accept: "application/json", "user-agent": "Vaul-Metadata/1.0" },
         cache: "no-store",
       });
       if (response.status >= 300 && response.status < 400) {

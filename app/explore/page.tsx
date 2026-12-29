@@ -4,9 +4,9 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'en',
-  title: 'Token Market | FAIR',
+  title: 'Token Market | VAUL',
   description:
-    'Every token launched on FAIR, ranked by bonding-curve progress and volume. Supply, price and burn data read live from Solana.',
+    'Every token launched on VAUL, ranked by bonding-curve progress and volume. Supply, price and burn data read live from Solana.',
   path: '/explore',
   altPath: '/zh/explore',
   altLang: 'zh',

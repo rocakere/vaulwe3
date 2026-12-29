@@ -21,7 +21,7 @@ type Scenario = {
   buySol: number;
 };
 
-const BASE_URI = 'https://fairbackers.com/m/';
+const BASE_URI = 'https://vaul.one/m/';
 const HEX = '8c2aa9eb7e70710e23c3a4b5c6d7e8f90123';
 const uriOf = (len: number) => BASE_URI + HEX.repeat(4).slice(0, Math.max(0, len - BASE_URI.length));
 

@@ -4,8 +4,8 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'zh',
-  title: '我的账户 | FAIR',
-  description: '连接钱包查看你在 FAIR 的发射记录与持仓。',
+  title: '我的账户 | VAUL',
+  description: '连接钱包查看你在 VAUL 的发射记录与持仓。',
   path: '/zh/account',
   noindex: true,
 });

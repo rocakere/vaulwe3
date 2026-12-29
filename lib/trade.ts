@@ -24,7 +24,7 @@ export async function quoteSwap(params: {
   amountIn: bigint;
   slippageBps: number;
 }): Promise<QuoteResult> {
-  if (isRetiredPool(params.pool)) throw new Error('retired pool: FAIR official listing unavailable');
+  if (isRetiredPool(params.pool)) throw new Error('retired pool: VAUL official listing unavailable');
   const c = client(params.connection);
   const [st, cfg] = await Promise.all([
     c.state.getPool(new PublicKey(params.pool)),
@@ -67,7 +67,7 @@ export async function executeSwap(params: {
   minOut: bigint;
   onSent?: (sig: string) => void;
 }): Promise<string> {
-  if (isRetiredPool(params.pool)) throw new Error('retired pool: FAIR official trading unavailable');
+  if (isRetiredPool(params.pool)) throw new Error('retired pool: VAUL official trading unavailable');
   const c = client(params.connection);
   const tx = await c.pool.swap2({
     owner: params.wallet,

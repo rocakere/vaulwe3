@@ -3,20 +3,20 @@
 import { useEffect, useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 
-export const LAUNCH_UTC = Date.parse('2026-12-25T14:21:07Z');
+export const LAUNCH_UTC = Date.parse('2027-01-01T00:00:00Z');
 
 const COPY = {
   zh: {
-    label: 'FAIR 状态',
+    label: 'VAUL Devnet 状态',
     units: ['天', '时', '分', '秒'],
-    done: 'FAIR 已上线',
-    hint: '母币已于 2026-12-25 在 Solana 主网发行，曲线在 DBC 上公开交易；子币发行为分阶段开放。链上数据与官方公告为准。',
+    done: 'Devnet 运行中',
+    hint: '官网当前运行在 Devnet；旧主网母币与子币已作废。主网 RC 已冻结（fair_core.so，858,704 B，SHA-256 bd424153…5bcb9），待主网升级后切换。',
   },
   en: {
-    label: 'FAIR status',
+    label: 'VAUL Devnet status',
     units: ['days', 'hrs', 'min', 'sec'],
-    done: 'FAIR is live',
-    hint: 'The FAIR mother token launched on Solana mainnet on 2026-12-25 and the bonding curve trades publicly on DBC; child-token issuance opens in stages. On-chain data and official channels are authoritative.',
+    done: 'Devnet is live',
+    hint: 'This site runs on Devnet; the previous mainnet mother and child coins are retired. The mainnet release candidate is frozen (fair_core.so, 858,704 B, SHA-256 bd424153…5bcb9) and will go live after the program upgrade.',
   },
 } as const;
 

@@ -1,6 +1,6 @@
 import { renderTokenOg, OG_CONTENT_TYPE, OG_SIZE } from '@/lib/token-og';
 
-export const alt = 'FAIR token';
+export const alt = 'VAUL token';
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

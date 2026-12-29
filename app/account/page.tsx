@@ -4,8 +4,8 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   lang: 'en',
-  title: 'My Account | FAIR',
-  description: 'Wallet-connected view of your FAIR launches and holdings.',
+  title: 'My Account | VAUL',
+  description: 'Wallet-connected view of your VAUL launches and holdings.',
   path: '/account',
   noindex: true,
 });
