@@ -55,6 +55,63 @@ export const DIVIDEND_ROUND_OFF = {
   bump: 81,
 } as const;
 
+export const DEAD_POOL_RECEIPT_OFF = {
+  mint: 8,
+  pool: 40,
+  position: 72,
+  caller: 104,
+  baseBurned: 136,
+  existingWsolFee: 144,
+  newFeeWsol: 152,
+  feeWsolTotal: 160,
+  feeCreatorShare: 168,
+  feeBurnShare: 176,
+  feeLiqShare: 184,
+  lpPrincipalWsol: 192,
+  burnShare: 200,
+  dividendShare: 208,
+  liqShare: 216,
+  opsShare: 224,
+  rentToOps: 232,
+  rewardSlotsClaimed: 240,
+  at: 241,
+  bump: 249,
+  size: 250,
+} as const;
+
+export const DEAD_POOL_NOTICE_OFF = {
+  tokenConfig: 8,
+  mint: 40,
+  pool: 72,
+  position: 104,
+  graduatedAt: 136,
+  streakStart: 144,
+  qualifiedAt: 152,
+  ratioBpsAtQualified: 160,
+  announcedAt: 162,
+  announcedBy: 170,
+  bump: 202,
+  size: 203,
+} as const;
+
+export const DEAD_POOL_STREAK_OFF = {
+  tokenConfig: 8,
+  pool: 40,
+  streakStart: 72,
+  lastCheckpoint: 80,
+  lastRatioBps: 88,
+  qualifiedAt: 90,
+  bump: 98,
+  size: 99,
+} as const;
+
+export const SEED_DEAD_POOL_RECEIPT = 'dead_pool_receipt';
+export const SEED_DEAD_POOL_NOTICE = 'dead_pool_notice';
+export const SEED_DEAD_POOL_STREAK = 'dead_pool_streak';
+export const SEED_VESTING_BINDING = 'vesting_binding';
+export const SEED_ALLOWED_DAMM = 'allowed_damm';
+export const SEED_ALLOWED_DAMM_VESTING = 'allowed_damm_vesting';
+
 export const SEED_DIVIDEND_ROUND = 'dividend_round';
 export const SEED_DIVIDEND_CLAIM = 'dividend_claim';
 export const SEED_CONFIG = 'config';

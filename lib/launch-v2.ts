@@ -41,7 +41,7 @@ import {
   TransactionMessage,
   VersionedTransaction,
 } from '@solana/web3.js';
-import { TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
+import { TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import { encodeInstruction } from './launch-idl';
 import { lamports, sanitizeMeta, type ExitMode } from './launch';
 
@@ -177,8 +177,14 @@ async function loadAlt(connection: Connection, networkId: string): Promise<Addre
 }
 
 function dbcPoolAddress(dbcConfig: PublicKey, mint: PublicKey): PublicKey {
+  // DBC orders the base/quote mint seeds by pubkey byte order. Using [mint, WSOL]
+  // unconditionally only works for mints whose bytes sort above WSOL; roughly half
+  // of all VAUL mints sort below it and would register against a non-existent pool PDA.
+  const [first, second] = Buffer.compare(mint.toBuffer(), WSOL_MINT.toBuffer()) > 0
+    ? [mint, WSOL_MINT]
+    : [WSOL_MINT, mint];
   return PublicKey.findProgramAddressSync(
-    [Buffer.from('pool'), dbcConfig.toBuffer(), mint.toBuffer(), WSOL_MINT.toBuffer()],
+    [Buffer.from('pool'), dbcConfig.toBuffer(), first.toBuffer(), second.toBuffer()],
     DBC_PROGRAM_ID,
   )[0];
 }
@@ -284,6 +290,16 @@ export async function launchTokenV2(
     if (destInfo.owner.equals(SystemProgram.programId)) throw notReady('目标是普通钱包（System-owned），必须是程序持有账户');
     if (destInfo.executable) throw notReady('目标账户是可执行程序账户');
     if (destInfo.owner.equals(programId)) throw notReady('目标账户属于本协议');
+    const forbiddenOwners = new Set([
+      TOKEN_PROGRAM_ID.toBase58(),
+      TOKEN_2022_PROGRAM_ID.toBase58(),
+      'BPFLoaderUpgradeab1e11111111111111111111111',
+      'BPFLoader2111111111111111111111111111111111',
+      'BPFLoader1111111111111111111111111111111111',
+    ]);
+    if (forbiddenOwners.has(destInfo.owner.toBase58())) {
+      throw notReady('目标是代币账户或程序加载器账户，不是可承接 85% 的业务程序账户');
+    }
     const rentMin = await connection.getMinimumBalanceForRentExemption(destInfo.data.length);
     if (destInfo.lamports < rentMin) throw notReady('目标账户未付租金（rent-exempt 不满足）');
   }
@@ -307,7 +323,7 @@ export async function launchTokenV2(
   if (cfgInfo.data.length < CFG_PAUSED_OFF + 1) throw new Error('config 账户数据长度异常，拒绝发币');
   if (cfgInfo.data[CFG_PAUSED_OFF] !== 0) throw new Error('协议处于暂停状态（config.paused），暂不能发新币');
   const motherMint = new PublicKey(cfgInfo.data.subarray(CFG_MOTHER_MINT_OFF, CFG_MOTHER_MINT_OFF + 32));
-  if (motherMint.equals(PublicKey.default)) throw new Error('母币尚未铸出（config.mother_mint 为空），此时不能发子币');
+  if (motherMint.equals(PublicKey.default)) throw new Error('母币尚未预登记（config.mother_mint 为空），此时不能发子币');
   const registeredOpsVault = new PublicKey(cfgInfo.data.subarray(CFG_OPS_VAULT_OFF, CFG_OPS_VAULT_OFF + 32));
   if (!registeredOpsVault.equals(opsVault)) throw new Error('运营金库与 config 登记不一致，拒绝发币');
 

@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { DEFAULT_NETWORK, NETWORKS, isNetworkId, serverRpcFor } from '@/lib/networks';
-
-const CONFIG_TOKEN_COUNT_OFFSET = 376;
+import { countLaunchedTokens } from '@/lib/mother-state';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -27,15 +26,13 @@ export async function GET(req: Request) {
       });
     }
 
-    const [configPda] = PublicKey.findProgramAddressSync(
-      [Buffer.from('config')],
-      new PublicKey(cfg.programId),
-    );
-    const info = await conn.getAccountInfo(configPda, 'confirmed');
-    if (!info || info.data.length < CONFIG_TOKEN_COUNT_OFFSET + 8) return NextResponse.json(empty);
-    const tokenCount = Buffer.from(info.data).readBigUInt64LE(CONFIG_TOKEN_COUNT_OFFSET);
+    const programId = cfg.programId ? new PublicKey(cfg.programId) : null;
+    if (!programId) return NextResponse.json(empty);
+    // reset 清零不了 token_count，预登记母币还会额外写占位账户；
+    // 直接统计有效 TokenConfig（跳过占位与已退役），失败返回 null 由前端显示未同步。
+    const launched = await countLaunchedTokens(conn, programId);
     return NextResponse.json({
-      launched: Math.max(0, Number(tokenCount) - 1),
+      launched,
       raisedSol: null,
       net,
     });

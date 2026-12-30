@@ -1,12 +1,13 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useConnection } from '@solana/wallet-adapter-react';
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
 import { type Lang } from '@/lib/i18n';
 import { fmtUsd, fmtUsdAmount } from '@/lib/usd';
 import { useNetwork } from '@/components/solana-provider';
 import TradePanel from '@/components/trade-panel';
 import { FAIR_SOCIALS } from '@/lib/repo';
+import { reclaimDeadPoolV0, type WalletSigner } from '@/lib/dead-pool';
 
 type Pool = {
   pool: string; mint: string; creator: string; name: string; symbol: string; image: string; uri: string;
@@ -15,6 +16,11 @@ type Pool = {
   quoteReserve: number; baseReserve: number; threshold: number; progress: number; isMigrated: boolean;
   activationPoint: number; isMother: boolean; priceSol: number; priceUsd: number | null; dammPool: string;
   dammQuoteReserve?: number | null; supply?: number; decimals?: number; ownerConfig?: string;
+  protocolLpReclaimed?: boolean;
+  deadPoolReceipt?: { caller: string; baseBurned: number; lpPrincipalWsol: number; feeWsolTotal: number; rewardSlotsClaimed: number; at: number } | null;
+  deadPoolNoticeAt?: number | null;
+  deadPoolQualifiedAt?: number | null;
+  externalLpPresent?: boolean;
 };
 type Payload = { net: string; ok: boolean; fairMint: string; fairPool: string; dbcConfig: string; pools: Pool[]; solUsd: number | null };
 
@@ -23,6 +29,9 @@ const sol = (l: number, d = 3) => (l / 1e9).toFixed(d);
 export default function TokenDetail({ mint, lang }: { mint: string; lang: Lang }) {
   const { network } = useNetwork();
   const { connection } = useConnection();
+  const { connected, publicKey, signTransaction } = useWallet();
+  const [reclaimBusy, setReclaimBusy] = useState(false);
+  const [reclaimMsg, setReclaimMsg] = useState('');
   const [data, setData] = useState<Payload | null>(null);
   const [supply, setSupply] = useState<number | null>(null);
   const [trade, setTrade] = useState(false);
@@ -63,13 +72,37 @@ export default function TokenDetail({ mint, lang }: { mint: string; lang: Lang }
     `https://solscan.io/${kind}/${addr}${network.id === 'mainnet' ? '' : '?cluster=devnet'}`;
   const copy = () => { navigator.clipboard?.writeText(mint); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
+  const doReclaim = async () => {
+    if (!connected || !publicKey || !signTransaction) { setReclaimMsg(L.deadPoolConnect); return; }
+    setReclaimBusy(true);
+    setReclaimMsg('');
+    try {
+      const r = await reclaimDeadPoolV0({
+        connection, publicKey,
+        signTransaction: signTransaction as unknown as WalletSigner,
+        network: { id: network.id, programId: network.programId, dammConfig: network.dammConfig, dbcConfig: network.dbcConfig },
+        mint,
+        priorityFeeMicroLamports: 0,
+        onStatus: (m) => setReclaimMsg(m),
+      });
+      setReclaimMsg(`${L.deadPoolDone} ${r.signature.slice(0, 8)}… (${r.txBytes} bytes, ALT ${r.altCount})`);
+      load();
+    } catch (e) {
+      setReclaimMsg((e as Error).message || String(e));
+    } finally {
+      setReclaimBusy(false);
+    }
+  };
+
   const priceUsd = pool?.priceUsd ?? null;
   const marketCap = priceUsd != null && supply != null ? priceUsd * supply : null;
   const liqReserve: number = (pool?.isMigrated && pool.dammQuoteReserve != null ? pool.dammQuoteReserve : pool?.quoteReserve) ?? 0;
   const liqUsd = data?.solUsd != null && pool ? (liqReserve / 1e9) * data.solUsd : null;
   const L = lang === 'en'
-    ? { price: 'Price', cap: 'Market cap', liq: 'Liquidity', supply: 'Supply', poolSupply: 'Pool supply', progress: 'Curve progress', raised: 'Raised', buy: 'Buy / Sell', migrated: 'Migrated', live: 'Live', mother: 'Mother', copy: 'Copy', copied: 'Copied', back: '← Explore', creator: 'Creator', contract: 'Contract', poolAddr: 'Curve pool', note: 'This token has graduated, but its DAMM pool is not indexed yet — refresh in a moment, or trade it on an external DEX.', info: 'Token info' }
-    : { price: '价格', cap: '市值', liq: '流动性', supply: '总量', poolSupply: '池内供应', progress: '曲线进度', raised: '已募', buy: '买入 / 卖出', migrated: '已迁移', live: '曲线中', mother: '母币', copy: '复制', copied: '已复制', back: '← 代币广场', creator: '创建者', contract: '合约地址', poolAddr: '曲线池', note: '该币已毕业，但 DAMM 池地址还没同步到本站——稍后刷新，或先用 DEX 聚合器交易。', info: '代币资料' };
+    ? { price: 'Price', cap: 'Market cap', liq: 'Liquidity', supply: 'Supply', poolSupply: 'Pool supply', progress: 'Curve progress', raised: 'Raised', buy: 'Buy / Sell', migrated: 'Migrated', live: 'Live', mother: 'Mother', copy: 'Copy', copied: 'Copied', back: '← Explore', creator: 'Creator', contract: 'Contract', poolAddr: 'Curve pool', note: 'This token has graduated, but its DAMM pool is not indexed yet — refresh in a moment, or trade it on an external DEX.', info: 'Token info',
+      protocolLpReclaimed: 'Protocol LP reclaimed', protocolLpReclaimedNote: 'The protocol position LP has been reclaimed. This does not mean the pool has no liquidity left: third-party LP may still exist, and liquidity shown is the pool’s actual reserve.', externalLpNote: 'External LP is still present in this pool.', deadPoolReady: 'The 85% exit window has opened. Anyone can trigger the protocol LP reclaim; transactions use v0 + a fresh ALT.', deadPoolReclaim: 'Reclaim protocol LP (v0 + ALT)', deadPoolBusy: 'Reclaiming…', deadPoolConnect: 'Connect a wallet first', deadPoolDone: 'Protocol LP reclaimed; receipt written on-chain.', deadPoolStats: (sol: string, rewards: number) => `LP principal ${sol} SOL · reward slots ${rewards}` }
+    : { price: '价格', cap: '市值', liq: '流动性', supply: '总量', poolSupply: '池内供应', progress: '曲线进度', raised: '已募', buy: '买入 / 卖出', migrated: '已迁移', live: '曲线中', mother: '母币', copy: '复制', copied: '已复制', back: '← 代币广场', creator: '创建者', contract: '合约地址', poolAddr: '曲线池', note: '该币已毕业，但 DAMM 池地址还没同步到本站——稍后刷新，或先用 DEX 聚合器交易。', info: '代币资料',
+      protocolLpReclaimed: '协议 LP 已回收', protocolLpReclaimedNote: '协议仓位 LP 已回收。这不代表池内已无流动性：第三方 LP 仍可能存在，流动性按池内实际储备显示。', externalLpNote: '池内仍有外部 LP 流动性，并未清空。', deadPoolReady: '85% 退出窗口已开启，任何人可触发协议 LP 回收；回收交易统一使用 v0＋临时 ALT。', deadPoolReclaim: '回收协议 LP（v0＋ALT）', deadPoolBusy: '正在回收…', deadPoolConnect: '请先连接钱包', deadPoolDone: '协议 LP 已回收，链上已写入回执。', deadPoolStats: (sol: string, rewards: number) => `LP 本金 ${sol} SOL · reward 槽 ${rewards}` };
 
   if (!pool) {
     return (
@@ -184,6 +217,31 @@ export default function TokenDetail({ mint, lang }: { mint: string; lang: Lang }
             </button>
           ) : (
             <div className="rounded-xl border border-black/10 bg-white/70 p-4 text-[11px] leading-6 text-black/50">{L.note}</div>
+          )}
+          {pool.protocolLpReclaimed && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] leading-5 text-emerald-900">
+              <div className="font-semibold">{L.protocolLpReclaimed}</div>
+              <div className="mt-1 text-emerald-800/80">{L.protocolLpReclaimedNote}</div>
+              {pool.externalLpPresent && <div className="mt-1 font-semibold text-amber-800">{L.externalLpNote}</div>}
+              {pool.deadPoolReceipt && (
+                <div className="mt-1 font-mono text-[10px] text-emerald-800/70">
+                  {L.deadPoolStats((pool.deadPoolReceipt.lpPrincipalWsol / 1e9).toFixed(4), pool.deadPoolReceipt.rewardSlotsClaimed)}
+                </div>
+              )}
+            </div>
+          )}
+          {!pool.protocolLpReclaimed && pool.isMigrated && !pool.isMother && pool.deadPoolNoticeAt && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-900">
+              <div>{L.deadPoolReady}</div>
+              <button
+                onClick={doReclaim}
+                disabled={reclaimBusy}
+                className="mt-2 w-full rounded-lg bg-amber-600 py-2 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+              >
+                {reclaimBusy ? L.deadPoolBusy : L.deadPoolReclaim}
+              </button>
+              {reclaimMsg && <div className="mt-2 break-words text-[10px] text-amber-900/80">{reclaimMsg}</div>}
+            </div>
           )}
         </div>
       </div>

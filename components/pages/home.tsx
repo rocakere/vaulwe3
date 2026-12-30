@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { dict, pathFor, type Lang } from '@/lib/i18n';
-import { VAULTS, FAIR_MINT } from '@/lib/addresses';
+import { VAULTS } from '@/lib/addresses';
 import { fmtUsd } from '@/lib/usd';
 import { useNetwork } from '@/components/solana-provider';
 import { isHiddenPool } from '@/lib/hidden-pools';
@@ -34,6 +34,11 @@ type Platform = {
   ok: boolean;
   fairMint: string;
   fairPool: string;
+  plannedMotherMint: string;
+  motherMint: string;
+  motherLaunched: boolean;
+  motherPoolCreated: boolean;
+  motherCurveBound: boolean;
   threshold: number;
   solUsd: number | null;
   pools: Pool[];
@@ -124,9 +129,9 @@ export default function HomeContent({ lang }: { lang: Lang }) {
   const live = !!p && (p.pools?.length ?? 0) > 0;
   const cluster = network.id === 'mainnet' ? '' : '?cluster=devnet';
   const programId = guard === 'ok' ? network.programId || '' : '';
-  const fairMint = p?.fairMint || mother?.mint || network.motherMint || FAIR_MINT || '';
+  const fairMint = p?.motherLaunched ? p.motherMint : '';
   const fairMintLabel = network.id === 'devnet' ? `${t.stFairMint}（Devnet）` : t.stFairMint;
-  const launched = p ? (p.stats?.poolCount ?? p.pools?.length ?? null) : null;
+  const launched = p?.stats?.launched ?? null;
   const progress = Math.max(0, Math.min(100, Math.round((mother?.progress ?? 0) * 100)));
 
   const topPools = useMemo(

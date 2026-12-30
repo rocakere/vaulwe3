@@ -454,6 +454,146 @@
       ]
     },
     {
+      "name": "allow_damm_vesting",
+      "discriminator": [
+        84,
+        196,
+        6,
+        240,
+        19,
+        155,
+        132,
+        107
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "damm_migration_config"
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "damm_migration_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm_vesting",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "AllowDammVestingArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "allow_exit",
       "docs": [
         "External exit registration: one record per recipient address, with the PDA derived from the address."
@@ -542,6 +682,218 @@
           }
         }
       ]
+    },
+    {
+      "name": "announce_dead_pool",
+      "discriminator": [
+        163,
+        163,
+        210,
+        64,
+        21,
+        15,
+        182,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vesting_binding",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103,
+                  95,
+                  98,
+                  105,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dead_pool_streak",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  97,
+                  100,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  115,
+                  116,
+                  114,
+                  101,
+                  97,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm_vesting",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_program",
+                "account": "AllowedDammVesting"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_config",
+                "account": "AllowedDammVesting"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dead_pool_notice",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  97,
+                  100,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  110,
+                  111,
+                  116,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "bind_pool",
@@ -709,6 +1061,249 @@
         },
         {
           "name": "token_b_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "bind_pool_vesting",
+      "discriminator": [
+        2,
+        104,
+        19,
+        186,
+        78,
+        150,
+        72,
+        151
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm_vesting",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "dbc_program"
+              },
+              {
+                "kind": "account",
+                "path": "dbc_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dbc_program"
+        },
+        {
+          "name": "dbc_config"
+        },
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "position"
+        },
+        {
+          "name": "position_nft"
+        },
+        {
+          "name": "vault_a"
+        },
+        {
+          "name": "vault_b"
+        },
+        {
+          "name": "vesting_binding",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103,
+                  95,
+                  98,
+                  105,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dead_pool_streak",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  97,
+                  100,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  115,
+                  116,
+                  114,
+                  101,
+                  97,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_a_program"
+        },
+        {
+          "name": "token_b_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
@@ -893,6 +1488,224 @@
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "check_dead_pool",
+      "discriminator": [
+        207,
+        160,
+        174,
+        161,
+        214,
+        32,
+        155,
+        153
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vesting_binding",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103,
+                  95,
+                  98,
+                  105,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dead_pool_streak",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  97,
+                  100,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  115,
+                  116,
+                  114,
+                  101,
+                  97,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm_vesting",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_program",
+                "account": "AllowedDammVesting"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_config",
+                "account": "AllowedDammVesting"
+              }
+            ]
+          }
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "token_a_vault"
+        }
+      ],
+      "args": []
     },
     {
       "name": "claim_curve_fees",
@@ -2046,6 +2859,38 @@
           }
         },
         {
+          "name": "mother_token_config",
+          "docs": [
+            "precommitted-but-not-launched mother fails with a clear error, not just account-not-found."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "config.mother_mint",
+                "account": "Config"
+              }
+            ]
+          }
+        },
+        {
           "name": "dividend_vault",
           "writable": true
         },
@@ -2958,6 +3803,188 @@
       ]
     },
     {
+      "name": "precommit_mother_mint",
+      "discriminator": [
+        158,
+        112,
+        14,
+        38,
+        130,
+        34,
+        165,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "planned_mother_mint"
+        },
+        {
+          "name": "planned_token_config",
+          "docs": [
+            "Planned TokenConfig PDA, initialized as an empty placeholder so nobody",
+            "can grief its later create_mother_mint `init` with a 1-lamport transfer."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "planned_mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "planned_launch_receipt",
+          "docs": [
+            "Planned LaunchReceipt PDA, initialized as an empty placeholder for the",
+            "same reason; create_mother_mint fills it in later."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "planned_mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "planned_retired_token",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  116,
+                  105,
+                  114,
+                  101,
+                  100,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "planned_mother_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mother_relaunch_receipt",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  116,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  108,
+                  97,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "propose_admin",
       "discriminator": [
         121,
@@ -3003,6 +4030,364 @@
           "type": "pubkey"
         }
       ]
+    },
+    {
+      "name": "reclaim_dead_pool",
+      "discriminator": [
+        18,
+        226,
+        224,
+        214,
+        165,
+        245,
+        87,
+        27
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator_recipient",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vesting_binding",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103,
+                  95,
+                  98,
+                  105,
+                  110,
+                  100,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dead_pool_streak",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  97,
+                  100,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  115,
+                  116,
+                  114,
+                  101,
+                  97,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "damm_program"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm.migration_config",
+                "account": "AllowedDamm"
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm_vesting",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_program",
+                "account": "AllowedDammVesting"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_config",
+                "account": "AllowedDammVesting"
+              }
+            ]
+          }
+        },
+        {
+          "name": "damm_program"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "position_nft_mint",
+          "writable": true
+        },
+        {
+          "name": "position_nft_account",
+          "writable": true
+        },
+        {
+          "name": "pool_authority"
+        },
+        {
+          "name": "token_a_vault",
+          "writable": true
+        },
+        {
+          "name": "token_b_vault",
+          "writable": true
+        },
+        {
+          "name": "token_a_mint",
+          "writable": true
+        },
+        {
+          "name": "token_b_mint",
+          "address": "So11111111111111111111111111111111111111112"
+        },
+        {
+          "name": "token_a_account",
+          "writable": true
+        },
+        {
+          "name": "token_b_account",
+          "writable": true
+        },
+        {
+          "name": "burn_vault",
+          "writable": true
+        },
+        {
+          "name": "dividend_vault",
+          "writable": true
+        },
+        {
+          "name": "liq_vault",
+          "writable": true
+        },
+        {
+          "name": "ops_vault",
+          "writable": true
+        },
+        {
+          "name": "dead_pool_notice",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  97,
+                  100,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  110,
+                  111,
+                  116,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "dead_pool_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  97,
+                  100,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_config"
+              }
+            ]
+          }
+        },
+        {
+          "name": "event_authority"
+        },
+        {
+          "name": "token_a_program"
+        },
+        {
+          "name": "token_b_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "retire_old_mother_and_relaunch",
@@ -3482,6 +4867,99 @@
       "args": [
         {
           "name": "active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_damm_vesting_flags",
+      "discriminator": [
+        106,
+        2,
+        146,
+        243,
+        32,
+        243,
+        87,
+        33
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowed_damm_vesting",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  108,
+                  108,
+                  111,
+                  119,
+                  101,
+                  100,
+                  95,
+                  100,
+                  97,
+                  109,
+                  109,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_program",
+                "account": "AllowedDammVesting"
+              },
+              {
+                "kind": "account",
+                "path": "allowed_damm_vesting.dbc_config",
+                "account": "AllowedDammVesting"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "active",
+          "type": "bool"
+        },
+        {
+          "name": "reclaim_active",
           "type": "bool"
         }
       ]
@@ -3981,6 +5459,19 @@
       ]
     },
     {
+      "name": "AllowedDammVesting",
+      "discriminator": [
+        102,
+        175,
+        86,
+        217,
+        142,
+        5,
+        54,
+        96
+      ]
+    },
+    {
       "name": "AllowedExit",
       "discriminator": [
         106,
@@ -4004,6 +5495,45 @@
         250,
         204,
         130
+      ]
+    },
+    {
+      "name": "DeadPoolNotice",
+      "discriminator": [
+        49,
+        186,
+        135,
+        19,
+        10,
+        106,
+        188,
+        38
+      ]
+    },
+    {
+      "name": "DeadPoolReceipt",
+      "discriminator": [
+        250,
+        255,
+        48,
+        209,
+        160,
+        185,
+        244,
+        155
+      ]
+    },
+    {
+      "name": "DeadPoolStreak",
+      "discriminator": [
+        66,
+        87,
+        15,
+        11,
+        102,
+        39,
+        23,
+        224
       ]
     },
     {
@@ -4095,6 +5625,19 @@
         51,
         117,
         101
+      ]
+    },
+    {
+      "name": "VestingBinding",
+      "discriminator": [
+        172,
+        23,
+        2,
+        110,
+        66,
+        50,
+        49,
+        13
       ]
     }
   ],
@@ -4217,6 +5760,110 @@
       ]
     },
     {
+      "name": "DammVestingAllowed",
+      "discriminator": [
+        95,
+        17,
+        156,
+        241,
+        37,
+        95,
+        78,
+        21
+      ]
+    },
+    {
+      "name": "DammVestingToggled",
+      "discriminator": [
+        120,
+        46,
+        5,
+        65,
+        247,
+        118,
+        24,
+        138
+      ]
+    },
+    {
+      "name": "DeadPoolAnnounced",
+      "discriminator": [
+        102,
+        52,
+        93,
+        79,
+        199,
+        108,
+        16,
+        150
+      ]
+    },
+    {
+      "name": "DeadPoolQualified",
+      "discriminator": [
+        74,
+        164,
+        96,
+        200,
+        236,
+        10,
+        19,
+        139
+      ]
+    },
+    {
+      "name": "DeadPoolReclaimed",
+      "discriminator": [
+        241,
+        55,
+        221,
+        70,
+        220,
+        179,
+        129,
+        13
+      ]
+    },
+    {
+      "name": "DeadPoolRewardClaimed",
+      "discriminator": [
+        163,
+        201,
+        156,
+        77,
+        227,
+        238,
+        154,
+        181
+      ]
+    },
+    {
+      "name": "DeadPoolStreakReset",
+      "discriminator": [
+        125,
+        198,
+        141,
+        146,
+        231,
+        204,
+        213,
+        48
+      ]
+    },
+    {
+      "name": "DeadPoolStreakUpdated",
+      "discriminator": [
+        72,
+        43,
+        80,
+        178,
+        66,
+        19,
+        177,
+        170
+      ]
+    },
+    {
       "name": "DevVestingReleased",
       "discriminator": [
         152,
@@ -4331,6 +5978,19 @@
         81,
         35,
         22
+      ]
+    },
+    {
+      "name": "MotherMintPrecommitted",
+      "discriminator": [
+        63,
+        77,
+        48,
+        125,
+        53,
+        211,
+        19,
+        160
       ]
     },
     {
@@ -4779,6 +6439,116 @@
       "code": 6062,
       "name": "ResetRequiresPause",
       "msg": "config must be paused before reset"
+    },
+    {
+      "code": 6063,
+      "name": "MotherMintAlreadyPrecommitted",
+      "msg": "mother mint is already precommitted"
+    },
+    {
+      "code": 6064,
+      "name": "MotherMintMismatch",
+      "msg": "mother mint does not match the precommitted mint"
+    },
+    {
+      "code": 6065,
+      "name": "PlannedMotherMintExists",
+      "msg": "planned mother mint account already exists"
+    },
+    {
+      "code": 6066,
+      "name": "PrecommitAccountOccupied",
+      "msg": "precommit target account is already occupied"
+    },
+    {
+      "code": 6067,
+      "name": "MotherMintCannotBeChild",
+      "msg": "precommitted mother mint cannot be launched as a child"
+    },
+    {
+      "code": 6068,
+      "name": "ChildMintSuffixInvalid",
+      "msg": "child mint must end with VAUL"
+    },
+    {
+      "code": 6069,
+      "name": "MotherMintNotLaunched",
+      "msg": "mother mint is not launched and migrated"
+    },
+    {
+      "code": 6070,
+      "name": "NotVestingPool",
+      "msg": "pool is not a vesting-mode child pool"
+    },
+    {
+      "code": 6071,
+      "name": "MotherNotReclaimable",
+      "msg": "mother token is not reclaimable through this path"
+    },
+    {
+      "code": 6072,
+      "name": "VestingBindingMissing",
+      "msg": "vesting binding is missing or mismatched"
+    },
+    {
+      "code": 6073,
+      "name": "VestingNotMature",
+      "msg": "vesting liquidity is not mature"
+    },
+    {
+      "code": 6074,
+      "name": "DeadPoolStreakMissing",
+      "msg": "dead-pool streak account is missing or mismatched"
+    },
+    {
+      "code": 6075,
+      "name": "DeadPoolNotQualified",
+      "msg": "dead-pool streak has not reached seven days"
+    },
+    {
+      "code": 6076,
+      "name": "DeadPoolNoticeMissing",
+      "msg": "dead-pool notice is missing or mismatched"
+    },
+    {
+      "code": 6077,
+      "name": "DeadPoolExitWindowNotElapsed",
+      "msg": "dead-pool exit window has not elapsed"
+    },
+    {
+      "code": 6078,
+      "name": "DeadPoolReclaimPaused",
+      "msg": "dead-pool reclaim is paused"
+    },
+    {
+      "code": 6079,
+      "name": "DeadPoolAlreadyReclaimed",
+      "msg": "dead-pool LP has already been reclaimed"
+    },
+    {
+      "code": 6080,
+      "name": "RewardAtaMissing",
+      "msg": "reward ATA is missing"
+    },
+    {
+      "code": 6081,
+      "name": "RewardAccountMismatch",
+      "msg": "reward account does not match the pool"
+    },
+    {
+      "code": 6082,
+      "name": "RewardMintConflict",
+      "msg": "reward mint conflicts with base, WSOL or position NFT"
+    },
+    {
+      "code": 6083,
+      "name": "RewardTokenProgramUnsupported",
+      "msg": "reward token program is unsupported or carries unverified extensions"
+    },
+    {
+      "code": 6084,
+      "name": "UnexpectedRemainingAccounts",
+      "msg": "unexpected remaining accounts for reward slots"
     }
   ],
   "types": [
@@ -4977,6 +6747,82 @@
           },
           {
             "name": "disc_claim_fee",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "AllowDammVestingArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "position_unlocked_liq_off",
+            "type": "u16"
+          },
+          {
+            "name": "position_vested_liq_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_reward_infos_off",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_stride",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_count",
+            "type": "u8"
+          },
+          {
+            "name": "reward_info_initialized_off",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_mint_off",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_vault_off",
+            "type": "u16"
+          },
+          {
+            "name": "disc_refresh_vesting",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_remove_all_liquidity",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_close_position",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_claim_reward",
             "type": {
               "array": [
                 "u8",
@@ -5242,6 +7088,114 @@
       }
     },
     {
+      "name": "AllowedDammVesting",
+      "docs": [
+        "Vesting-mode DAMM whitelist for future child pools. Kept separate from",
+        "AllowedDamm because existing rows are seeded by (program, migration_config)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dbc_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "dbc_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "migration_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "position_unlocked_liq_off",
+            "type": "u16"
+          },
+          {
+            "name": "position_vested_liq_off",
+            "type": "u16"
+          },
+          {
+            "name": "pool_reward_infos_off",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_stride",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_count",
+            "type": "u8"
+          },
+          {
+            "name": "reward_info_initialized_off",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_mint_off",
+            "type": "u16"
+          },
+          {
+            "name": "reward_info_vault_off",
+            "type": "u16"
+          },
+          {
+            "name": "disc_refresh_vesting",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_remove_all_liquidity",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_close_position",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "disc_claim_reward",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "reclaim_active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "AllowedExit",
       "docs": [
         "Legacy External-exit registration record.",
@@ -5373,7 +7327,9 @@
           {
             "name": "mother_mint",
             "docs": [
-              "Mother mint, written once by create_mother_mint."
+              "Mother mint. Holds the precommitted planned mint before launch, then the",
+              "launched mother mint; precommit writes it first and create_mother_mint",
+              "requires the passed mint to match it."
             ],
             "type": "pubkey"
           },
@@ -5566,6 +7522,439 @@
           {
             "name": "active",
             "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DammVestingAllowed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dbc_program",
+            "type": "pubkey"
+          },
+          {
+            "name": "dbc_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "program",
+            "type": "pubkey"
+          },
+          {
+            "name": "migration_config",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DammVestingToggled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dbc_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "reclaim_active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolAnnounced",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "qualified_at",
+            "type": "i64"
+          },
+          {
+            "name": "announced_at",
+            "type": "i64"
+          },
+          {
+            "name": "announced_by",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolNotice",
+      "docs": [
+        "Immutable announcement record opening the 7-day exit window."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "graduated_at",
+            "type": "i64"
+          },
+          {
+            "name": "streak_start",
+            "type": "i64"
+          },
+          {
+            "name": "qualified_at",
+            "type": "i64"
+          },
+          {
+            "name": "ratio_bps_at_qualified",
+            "type": "u16"
+          },
+          {
+            "name": "announced_at",
+            "type": "i64"
+          },
+          {
+            "name": "announced_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolQualified",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "streak_start",
+            "type": "i64"
+          },
+          {
+            "name": "qualified_at",
+            "type": "i64"
+          },
+          {
+            "name": "ratio_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolReceipt",
+      "docs": [
+        "Final receipt for protocol-position LP reclaim."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "caller",
+            "type": "pubkey"
+          },
+          {
+            "name": "base_burned",
+            "type": "u64"
+          },
+          {
+            "name": "existing_wsol_fee",
+            "type": "u64"
+          },
+          {
+            "name": "new_fee_wsol",
+            "type": "u64"
+          },
+          {
+            "name": "fee_wsol_total",
+            "type": "u64"
+          },
+          {
+            "name": "fee_creator_share",
+            "type": "u64"
+          },
+          {
+            "name": "fee_burn_share",
+            "type": "u64"
+          },
+          {
+            "name": "fee_liq_share",
+            "type": "u64"
+          },
+          {
+            "name": "lp_principal_wsol",
+            "type": "u64"
+          },
+          {
+            "name": "burn_share",
+            "type": "u64"
+          },
+          {
+            "name": "dividend_share",
+            "type": "u64"
+          },
+          {
+            "name": "liq_share",
+            "type": "u64"
+          },
+          {
+            "name": "ops_share",
+            "type": "u64"
+          },
+          {
+            "name": "rent_to_ops",
+            "type": "u64"
+          },
+          {
+            "name": "reward_slots_claimed",
+            "type": "u8"
+          },
+          {
+            "name": "at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolReclaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "caller",
+            "type": "pubkey"
+          },
+          {
+            "name": "base_burned",
+            "type": "u64"
+          },
+          {
+            "name": "fee_wsol_total",
+            "type": "u64"
+          },
+          {
+            "name": "lp_principal_wsol",
+            "type": "u64"
+          },
+          {
+            "name": "burn_share",
+            "type": "u64"
+          },
+          {
+            "name": "dividend_share",
+            "type": "u64"
+          },
+          {
+            "name": "liq_share",
+            "type": "u64"
+          },
+          {
+            "name": "ops_share",
+            "type": "u64"
+          },
+          {
+            "name": "rent_to_ops",
+            "type": "u64"
+          },
+          {
+            "name": "reward_slots_claimed",
+            "type": "u8"
+          },
+          {
+            "name": "fee_a",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolRewardClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pre_existing",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u64"
+          },
+          {
+            "name": "total_to_ops",
+            "type": "u64"
+          },
+          {
+            "name": "ops_reward_ata",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_index",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolStreak",
+      "docs": [
+        "Permissionless checkpoint record for the 85% / 7-day streak."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "streak_start",
+            "type": "i64"
+          },
+          {
+            "name": "last_checkpoint",
+            "type": "i64"
+          },
+          {
+            "name": "last_ratio_bps",
+            "type": "u16"
+          },
+          {
+            "name": "qualified_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolStreakReset",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "ratio_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DeadPoolStreakUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "streak_start",
+            "type": "i64"
+          },
+          {
+            "name": "last_checkpoint",
+            "type": "i64"
+          },
+          {
+            "name": "ratio_bps",
+            "type": "u16"
           }
         ]
       }
@@ -5966,6 +8355,18 @@
       }
     },
     {
+      "name": "MotherMintPrecommitted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "mint",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "MotherRelaunchReceipt",
       "docs": [
         "One-shot, program-wide mother relaunch receipt. Initialized only by",
@@ -6359,6 +8760,45 @@
           {
             "name": "mint",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VestingBinding",
+      "docs": [
+        "Per-child graduation anchor written once by bind_pool_vesting."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_config",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "position_nft",
+            "type": "pubkey"
+          },
+          {
+            "name": "graduated_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }

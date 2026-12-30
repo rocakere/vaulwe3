@@ -42,6 +42,11 @@ type Payload = {
   reason?: string;
   fairMint: string;
   fairPool: string;
+  plannedMotherMint: string;
+  motherMint: string;
+  motherLaunched: boolean;
+  motherPoolCreated: boolean;
+  motherCurveBound: boolean;
   dbcConfig: string;
   threshold: number;
   pools: Pool[];

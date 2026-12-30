@@ -7,8 +7,18 @@ import { getSolUsd } from '@/lib/sol-usd';
 import { fetchMetadata } from '@/lib/safe-metadata-fetch';
 import { getDammPoolMany, getMetaMany, putDammPoolMany, putMetaMany, type TokenMeta } from '@/lib/pool-cache';
 import { metadataFromMint } from '@/lib/token-meta';
-import { CONFIG_OFF, TOKEN_CONFIG_OFF, MINT_OFF, DIVIDEND_ROUND_OFF } from '@/lib/layout';
+import {
+  CONFIG_OFF, TOKEN_CONFIG_OFF, MINT_OFF, DIVIDEND_ROUND_OFF,
+  DEAD_POOL_RECEIPT_OFF, DEAD_POOL_NOTICE_OFF, DEAD_POOL_STREAK_OFF,
+  SEED_DEAD_POOL_RECEIPT, SEED_DEAD_POOL_NOTICE, SEED_DEAD_POOL_STREAK,
+} from '@/lib/layout';
 import { isRetiredMint, isRetiredPool } from '@/lib/retired-pools';
+import {
+  countLaunchedTokens,
+  readPlannedMotherMint,
+  resolveMotherState,
+  type MotherState,
+} from '@/lib/mother-state';
 
 
 export const maxDuration = 30;
@@ -60,14 +70,37 @@ type PoolCard = {
   whitepaper: string;
   audit: string;
   github: string;
+  /** 协议仓位 LP 是否已回收（仅以链上 DeadPoolReceipt 为准，不推断外部 LP）。 */
+  protocolLpReclaimed: boolean;
+  deadPoolReceipt: {
+    caller: string;
+    baseBurned: number;
+    lpPrincipalWsol: number;
+    feeWsolTotal: number;
+    rewardSlotsClaimed: number;
+    at: number;
+  } | null;
+  deadPoolNoticeAt: number | null;
+  deadPoolQualifiedAt: number | null;
+  /** 协议 LP 已回收后，池内仍有非协议 LP 流动性（至少仍有 WSOL 储备）；不表示“全池已清空”。 */
+  externalLpPresent: boolean;
 };
 
 type PlatformPayload = {
   net: NetworkId;
   ok: boolean;
   reason?: string;
+  /** 兼容旧前端的母币地址别名：仅在母币正式上线后非空 */
   fairMint: string;
+  /** 兼容旧前端的母币池别名：仅在母币正式上线后非空 */
   fairPool: string;
+  /** 已预登记的未来母币 mint（未预登记为空） */
+  plannedMotherMint: string;
+  /** 已正式登记的母币 mint（未上线为空） */
+  motherMint: string;
+  motherLaunched: boolean;
+  motherPoolCreated: boolean;
+  motherCurveBound: boolean;
   dbcConfig: string;
   threshold: number;
   pools: PoolCard[];
@@ -373,6 +406,11 @@ function emptyPayload(net: NetworkId, cfg: NetworkInfo): PlatformPayload {
     reason: cfg.dbcConfig ? undefined : 'no dbc config for this network',
     fairMint: '',
     fairPool: '',
+    plannedMotherMint: '',
+    motherMint: '',
+    motherLaunched: false,
+    motherPoolCreated: false,
+    motherCurveBound: false,
     dbcConfig: cfg.dbcConfig,
     threshold: 0,
     pools: [],
@@ -443,10 +481,28 @@ async function buildPayload(net: NetworkId, cfg: NetworkInfo): Promise<PlatformP
     fairCurveBound: false,
   };
 
+  let plannedMotherMint = '';
+  let motherState: MotherState = {
+    plannedMotherMint: '',
+    motherMint: '',
+    motherLaunched: false,
+    motherPoolCreated: false,
+    motherCurveBound: false,
+    tokenConfigMigrated: false,
+  };
+  let motherMint = '';
+
   if (configInfo) {
     const b = Buffer.from(configInfo.data);
-    fairMint = new PublicKey(b.subarray(CONFIG_OFF.motherMint, CONFIG_OFF.motherMint + 32)).toBase58();
-    if (fairMint === '11111111111111111111111111111111' || isRetiredMint(fairMint)) fairMint = '';
+    const planned = readPlannedMotherMint(b);
+    plannedMotherMint = planned && !isRetiredMint(planned) ? planned : '';
+    const motherPoolCreated = !!plannedMotherMint
+      && motherAccs.some((a) => a.account.poolState.baseMint.toBase58() === plannedMotherMint);
+    motherState = await resolveMotherState(conn, flpId, plannedMotherMint, motherPoolCreated);
+    motherMint = motherState.motherLaunched ? motherState.motherMint : '';
+    // fairMint 仅作为旧前端的兼容别名，母币未正式上线时永远为空。
+    fairMint = motherMint;
+    platform.fairCurveBound = motherState.motherCurveBound;
     platform.totalBurned = 0;
     platform.vaults = { dividend: divPda.toBase58(), ops: opsPda.toBase58(), liq: liqPda.toBase58() };
     platform.vaultLamports = {
@@ -467,29 +523,15 @@ async function buildPayload(net: NetworkId, cfg: NetworkInfo): Promise<PlatformP
     launched = u64(b, 8);
     raisedSol = u64(b, 16) / 1e9;
   } else if (configInfo) {
-    const b = Buffer.from(configInfo.data);
-    const tokenCount =
-      b.length >= CONFIG_OFF.tokenCount + 8 ? Number(b.readBigUInt64LE(CONFIG_OFF.tokenCount)) : 0;
-    launched = Math.max(0, tokenCount - 1);
+    // reset 不清零 token_count，预登记后也不能再拿 token_count - 1 猜子币数。
+    launched = await countLaunchedTokens(conn, flpId);
     raisedSol = null;
-    if (fairMint) {
-      const mintPk = new PublicKey(fairMint);
-      const [motherTc] = PublicKey.findProgramAddressSync(
-        [Buffer.from('token_config'), mintPk.toBuffer()],
-        flpId,
-      );
-      const [tcInfo, mintInfo] = await Promise.all([
-        conn.getAccountInfo(motherTc, 'confirmed'),
-        conn.getAccountInfo(mintPk, 'confirmed'),
-      ]);
-      if (tcInfo) {
-        const tb = Buffer.from(tcInfo.data);
-        platform.fairCurveBound = tb.length > TOKEN_CONFIG_OFF.migrated && tb[TOKEN_CONFIG_OFF.migrated] === 1;
-      }
-      if (mintInfo && mintInfo.data.length >= 44) {
-        const supply = Buffer.from(mintInfo.data).readBigUInt64LE(MINT_OFF.supply);
-        platform.totalBurned = Math.max(0, 1_000_000_000 * 1e6 - Number(supply));
-      }
+  }
+  if (motherState.motherLaunched && motherMint) {
+    const mintInfo = await conn.getAccountInfo(new PublicKey(motherMint), 'confirmed').catch(() => null);
+    if (mintInfo && mintInfo.data.length >= 44) {
+      const supply = Buffer.from(mintInfo.data).readBigUInt64LE(MINT_OFF.supply);
+      platform.totalBurned = Math.max(0, 1_000_000_000 * 1e6 - Number(supply));
     }
   }
 
@@ -570,7 +612,7 @@ async function buildPayload(net: NetworkId, cfg: NetworkInfo): Promise<PlatformP
         : 0,
       isMigrated: migrated,
       activationPoint,
-      isMother: fairMint !== '' && mint === fairMint,
+      isMother: motherState.motherLaunched && !!motherMint && mint === motherMint,
       priceSol,
       priceUsd: null,
       ownerConfig: motherKeys.has(key.toBase58()) ? (cfg.motherDbcConfig || cfg.dbcConfig) : cfg.dbcConfig,
@@ -584,6 +626,11 @@ async function buildPayload(net: NetworkId, cfg: NetworkInfo): Promise<PlatformP
       whitepaper: meta.whitepaper,
       audit: meta.audit,
       github: meta.github,
+      protocolLpReclaimed: false,
+      deadPoolReceipt: null,
+      deadPoolNoticeAt: null,
+      deadPoolQualifiedAt: null,
+      externalLpPresent: false,
     };
   });
 
@@ -591,14 +638,47 @@ async function buildPayload(net: NetworkId, cfg: NetworkInfo): Promise<PlatformP
     const tcPdas = pools.map((p) =>
       PublicKey.findProgramAddressSync([Buffer.from('token_config'), new PublicKey(p.mint).toBuffer()], flpId)[0],
     );
-    const tcInfos = await conn.getMultipleAccountsInfo(tcPdas, 'confirmed');
+    const [receiptPdas, noticePdas, streakPdas] = [0, 1, 2].map((which) => tcPdas.map((tc) => {
+      const seed = which === 0 ? SEED_DEAD_POOL_RECEIPT : which === 1 ? SEED_DEAD_POOL_NOTICE : SEED_DEAD_POOL_STREAK;
+      return PublicKey.findProgramAddressSync([Buffer.from(seed), tc.toBuffer()], flpId)[0];
+    }));
+    const [tcInfos, receiptInfos, noticeInfos, streakInfos] = await Promise.all([
+      conn.getMultipleAccountsInfo(tcPdas, 'confirmed'),
+      conn.getMultipleAccountsInfo(receiptPdas, 'confirmed'),
+      conn.getMultipleAccountsInfo(noticePdas, 'confirmed'),
+      conn.getMultipleAccountsInfo(streakPdas, 'confirmed'),
+    ]);
     pools.forEach((p, i) => {
       const info = tcInfos[i];
-      if (!info || info.data.length < TOKEN_CONFIG_OFF.creator + 32) return;
-      const owner = new PublicKey(
-        Buffer.from(info.data).subarray(TOKEN_CONFIG_OFF.creator, TOKEN_CONFIG_OFF.creator + 32),
-      );
-      if (!owner.equals(PublicKey.default)) p.creator = owner.toBase58();
+      if (info && info.data.length >= TOKEN_CONFIG_OFF.creator + 32) {
+        const owner = new PublicKey(
+          Buffer.from(info.data).subarray(TOKEN_CONFIG_OFF.creator, TOKEN_CONFIG_OFF.creator + 32),
+        );
+        if (!owner.equals(PublicKey.default)) p.creator = owner.toBase58();
+      }
+      // 协议 LP 已回收只认 DeadPoolReceipt（PDA seeds = dead_pool_receipt + token_config）。
+      const ri = receiptInfos[i];
+      if (ri && ri.data.length >= DEAD_POOL_RECEIPT_OFF.size) {
+        const b = Buffer.from(ri.data);
+        p.protocolLpReclaimed = true;
+        p.deadPoolReceipt = {
+          caller: new PublicKey(b.subarray(DEAD_POOL_RECEIPT_OFF.caller, DEAD_POOL_RECEIPT_OFF.caller + 32)).toBase58(),
+          baseBurned: Number(b.readBigUInt64LE(DEAD_POOL_RECEIPT_OFF.baseBurned)),
+          lpPrincipalWsol: Number(b.readBigUInt64LE(DEAD_POOL_RECEIPT_OFF.lpPrincipalWsol)),
+          feeWsolTotal: Number(b.readBigUInt64LE(DEAD_POOL_RECEIPT_OFF.feeWsolTotal)),
+          rewardSlotsClaimed: b[DEAD_POOL_RECEIPT_OFF.rewardSlotsClaimed],
+          at: Number(b.readBigInt64LE(DEAD_POOL_RECEIPT_OFF.at)),
+        };
+      }
+      const ni = noticeInfos[i];
+      if (ni && ni.data.length >= DEAD_POOL_NOTICE_OFF.size) {
+        p.deadPoolNoticeAt = Number(Buffer.from(ni.data).readBigInt64LE(DEAD_POOL_NOTICE_OFF.announcedAt));
+      }
+      const si = streakInfos[i];
+      if (si && si.data.length >= DEAD_POOL_STREAK_OFF.size) {
+        const q = Number(Buffer.from(si.data).readBigInt64LE(DEAD_POOL_STREAK_OFF.qualifiedAt));
+        if (q > 0) p.deadPoolQualifiedAt = q;
+      }
     });
   }
 
@@ -622,21 +702,31 @@ async function buildPayload(net: NetworkId, cfg: NetworkInfo): Promise<PlatformP
       if (!state) return;
       if (state.priceSol > 0) p.priceSol = state.priceSol;
       p.dammQuoteReserve = state.wsol;
+      if (p.protocolLpReclaimed) p.externalLpPresent = state.wsol > 0;
     });
 
     await putDammPoolMany(found);
+  }
+  // 已回收但读不到 DAMM 储备时，不能推断池内为空：保守按“可能有外部 LP”展示。
+  for (const p of pools) {
+    if (p.protocolLpReclaimed && p.dammQuoteReserve == null) p.externalLpPresent = true;
   }
 
   for (const p of pools) p.priceUsd = solUsd && p.priceSol > 0 ? p.priceSol * solUsd : null;
 
   pools.sort((a, b) => b.activationPoint - a.activationPoint);
 
-  const motherPool = pools.find((p) => p.isMother);
+  const motherPool = motherState.motherLaunched ? pools.find((p) => p.mint === motherMint) : undefined;
   return {
     net,
     ok: true,
     fairMint,
     fairPool: motherPool?.pool ?? '',
+    plannedMotherMint: motherState.plannedMotherMint,
+    motherMint,
+    motherLaunched: motherState.motherLaunched,
+    motherPoolCreated: motherState.motherPoolCreated,
+    motherCurveBound: motherState.motherCurveBound,
     dbcConfig: cfg.dbcConfig,
     threshold,
     pools,
