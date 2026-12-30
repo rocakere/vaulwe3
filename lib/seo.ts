@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 export const SITE_URL = 'https://vaul.one';
 export const SITE_NAME = 'VAUL';
-export const OG_IMAGE_EN = '/og/fair-og.png';
-export const OG_IMAGE_ZH = '/og/fair-og-zh.png';
+export const OG_IMAGE_EN = '/og/vaul-og.png';
+export const OG_IMAGE_ZH = '/og/vaul-og-zh.png';
 
 type PageMetaInput = {
   lang: 'en' | 'zh';
