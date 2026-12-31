@@ -50,7 +50,7 @@ const zh = {
     ctaLaunch: '发起代币',
     ctaWhitepaper: '读白皮书',
 
-    statusLabel: '创世发射',
+    statusLabel: '发行状态',
     statusVerified: '链上已校验',
     statusSyncing: '字段同步中',
     stProgram: '协议程序地址',
@@ -352,7 +352,7 @@ const en: typeof zh = {
     ctaLaunch: 'Launch a token',
     ctaWhitepaper: 'Read the whitepaper',
 
-    statusLabel: 'Genesis launch',
+    statusLabel: 'Issuance status',
     statusVerified: 'on-chain verified',
     statusSyncing: 'syncing fields',
     stProgram: 'Program ID',
