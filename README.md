@@ -16,10 +16,10 @@ switcher exposes mainnet only, and the public API routes explicitly reject
 `?net=devnet` instead of silently falling back to mainnet.
 
 The mainnet program has been upgraded to the final Vaul release and reset to the
-child-first model. The legacy mother coin is retired. Child-token issuance is
-open; no new mother mint has been created. The planned mother mint address is
-reserved on-chain for a later launch, which requires the child phase to run for
-at least one week and a separate explicit go-ahead.
+child-first model. Child-token issuance is open; no mother mint has been created
+yet. The planned mother mint address is reserved on-chain for a later launch,
+which requires the child phase to run for at least one week and a separate
+explicit go-ahead.
 
 Mainnet configuration:
 
@@ -93,7 +93,7 @@ Names only — values are configured in the hosting environment and are never co
 - 合约源码与可复现构建：https://github.com/rocakere/vaulhq
 - 官网源码：https://github.com/rocakere/vaulwe3
 
-**当前状态**：官网只运行在 **Solana 主网**，Devnet 已关闭（网络切换只显示主网，公开 API 对 `?net=devnet` 明确拒绝，不再静默回退主网）。主网程序已升级至最终 Vaul 版本并完成重置，旧母币已退役；子币发行已开放，尚未创建新母币。计划母币地址已在链上预留，后续启动母币需至少等子币运行满一周并由用户另行明确同意。
+**当前状态**：官网只运行在 **Solana 主网**，Devnet 已关闭（网络切换只显示主网，公开 API 对 `?net=devnet` 明确拒绝，不再静默回退主网）。主网程序已升级至最终 Vaul 版本并完成重置，子币发行已开放，尚未创建母币。计划母币地址已在链上预留，后续启动母币需至少等子币运行满一周并由用户另行明确同意。
 
 主网配置：
 
@@ -104,7 +104,7 @@ Names only — values are configured in the hosting environment and are never co
 - 发布 ELF SHA-256：`a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04`
 - 对应 IDL SHA-256：`24495d66d255febb08931392aaa0d8cfb131b5e0938f65b3b62e2323a500009f`
 
-**网络**：预设写在 `lib/networks.ts`，当前只开放主网（`NETWORK_ORDER = ['mainnet']`，默认 `mainnet`）；`serverRpcFor` 不再解析 Devnet RPC，`/api/pools`、`/api/stats`、`/api/rpc`、`/api/dividend` 对任何非主网 `net` 参数返回拒绝。旧主网池已退役并隐藏。
+**网络**：预设写在 `lib/networks.ts`，当前只开放主网（`NETWORK_ORDER = ['mainnet']`，默认 `mainnet`）；`serverRpcFor` 不再解析 Devnet RPC，`/api/pools`、`/api/stats`、`/api/rpc`、`/api/dividend` 对任何非主网 `net` 参数返回拒绝。非当前池子会从列表隐藏。
 
 **本地运行**：`npm install` 后 `npm run dev`；环境变量含义见上方英文表格。
 

@@ -94,8 +94,8 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
   const closedDetail =
     network.id === 'devnet'
       ? lang === 'en'
-        ? 'The site is running the frozen mainnet release candidate on Devnet. Issuance is controlled by the server gate; old mainnet mother and child coins are retired.'
-        : '站点当前在 Devnet 运行已冻结的主网发布候选版本；发行状态以服务器闸门为准，旧主网母币与子币均已作废。'
+        ? 'Devnet is closed on this site. Issuance is controlled by the server gate.'
+        : '本站已关闭 Devnet；发行状态以服务器闸门为准。'
       : lang === 'en'
         ? 'Launching requires a DBC partner config for this network.'
         : '发币需要该网络已配置 DBC partner config。';

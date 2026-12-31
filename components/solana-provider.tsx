@@ -116,10 +116,10 @@ export function SolanaProvider({ children }: { children: ReactNode }) {
           <WalletModalProvider>
             {guard === 'tampered' && (
               <div className="sticky top-0 z-[100] border-b-2 border-red-600 bg-red-600 px-4 py-3 text-center text-sm font-bold leading-6 text-white print:hidden">
-                ⚠ 地址校验失败：页面合约地址与链上推导不一致，已停止一切签名交互。请勿签名，并到审计页核对 Arweave 带外锚。
+                ⚠ 地址校验失败：页面合约地址与链上推导不一致，已停止一切签名交互。请勿签名，并到审计页核对当前程序 ID 与 verification PDA。
                 <div className="mt-1 break-all font-mono text-xs font-normal text-red-100">{guardDetail}</div>
                 <div className="mt-1 text-xs font-normal text-red-100">
-                  Address verification failed: on-chain derivation does not match this page. All signing is disabled. Check the out-of-band anchor on the Audit page.
+                  Address verification failed: on-chain derivation does not match this page. All signing is disabled. Check the current program ID and verification PDA on the Audit page.
                 </div>
               </div>
             )}

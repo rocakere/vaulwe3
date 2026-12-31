@@ -14,7 +14,7 @@ const ZH_CHECKS: Row[] = [
   ['A08', 'solana-verify PDA 8wrR3jDHrqMP61QPRGC9YwwtL9Kq8nQc3FLwMYQNevFR 已存在，Deployed Slot = 488,007,635', 'PASS'],
   ['A09', 'verification commit = 55ce0729d428a883136876d23902fac4395f771d；repo = rocakere/vaulhq；args = --library-name fair_core --arch v3', 'PASS'],
   ['A10', 'config PDA x9wxnEnEGQvJ6whyivu1nqViNfM7TP1SexjzQuaG4gc 存在，paused = false', 'PASS'],
-  ['A11', '旧母币 65Gfc7sUzok8d9CLaYBB7s1zEULbWrVQqRUzzxRRfair 已退役；计划母币 VAULww9TpG5YBAbCSCFfE7AKdQDh5AsynKb6PaDpLgq 已预登记、mint 尚未创建', 'PASS'],
+  ['A11', '计划母币 VAULww9TpG5YBAbCSCFfE7AKdQDh5AsynKb6PaDpLgq 已预登记、mint 尚未创建（先子后母）', 'PASS'],
   ['A12', '子币白名单 AllowedCurve GsDBDsTbH4hsmBMW1DA1yWoqnUFMexHYoVzMzNbnsm1V 为 active', 'PASS'],
   ['A13', '主网 ALT 5wYu1gsT2L5fRF9YFTtuPQwc8ySvBrgABcRqw4ZUXNzF：7 个地址、authority = null、已冻结；剩余 249 / 256 槽', 'PASS'],
   ['A14', '主网无首买最坏交易：模拟 err = null（120,445 CU）；Phantom 签后 848 B（上限 1232 B）', 'PASS'],
@@ -32,7 +32,7 @@ const EN_CHECKS: Row[] = [
   ['A08', 'solana-verify PDA 8wrR3jDHrqMP61QPRGC9YwwtL9Kq8nQc3FLwMYQNevFR exists; Deployed Slot = 488,007,635', 'PASS'],
   ['A09', 'verification commit = 55ce0729d428a883136876d23902fac4395f771d; repo = rocakere/vaulhq; args = --library-name fair_core --arch v3', 'PASS'],
   ['A10', 'config PDA x9wxnEnEGQvJ6whyivu1nqViNfM7TP1SexjzQuaG4gc exists; paused = false', 'PASS'],
-  ['A11', 'old mother 65Gfc7sUzok8d9CLaYBB7s1zEULbWrVQqRUzzxRRfair is retired; planned mother VAULww9TpG5YBAbCSCFfE7AKdQDh5AsynKb6PaDpLgq is precommitted and its mint account does not exist yet', 'PASS'],
+  ['A11', 'planned mother VAULww9TpG5YBAbCSCFfE7AKdQDh5AsynKb6PaDpLgq is precommitted and its mint account does not exist yet (child-first)', 'PASS'],
   ['A12', 'child whitelist AllowedCurve GsDBDsTbH4hsmBMW1DA1yWoqnUFMexHYoVzMzNbnsm1V is active', 'PASS'],
   ['A13', 'mainnet ALT 5wYu1gsT2L5fRF9YFTtuPQwc8ySvBrgABcRqw4ZUXNzF: 7 addresses, authority = null, frozen; 249 / 256 slots free', 'PASS'],
   ['A14', 'mainnet no-buy worst-case tx: simulation err = null (120,445 CU); 848 B after Phantom signature (limit 1232 B)', 'PASS'],
@@ -46,7 +46,7 @@ const ZH_LIMITS: Array<[string, string]> = [
   ['5% 开发方受益人是硬编码的', 'dev_beneficiary 写在合约里，没有 setter，部署后不可更改。它不是可变参数，但也不是“零特权”。'],
   ['分红不是自动转账', '持币分红是 claim-based（先积累、持有人/执行者再领取），不是每笔交易自动转 SOL；ops 只能绑定、回购、加池，不能动 LP 本金。'],
   ['薄流动性、MEV 与合约风险', '曲线阶段没有池子，迁移初期深度很薄；三明治/套利不可消除；未经第三方审计的合约可能仍有未知漏洞。'],
-  ['母币尚未发行', '本轮主网发布遵循“先子后母”：旧母币已退役，计划母币已预登记但 mint 尚未创建；当前只开放子币发射。'],
+  ['母币尚未发行', '本轮主网发布遵循“先子后母”：计划母币已预登记但 mint 尚未创建；当前只开放子币发射。'],
 ];
 
 const EN_LIMITS: Array<[string, string]> = [
@@ -56,7 +56,7 @@ const EN_LIMITS: Array<[string, string]> = [
   ['The 5% dev beneficiary is hard-coded', 'dev_beneficiary is written into the contract with no setter and cannot be changed after deployment. It is not a mutable parameter, but it is also not a zero-privilege role.'],
   ['Dividends are claim-based', 'Holder dividends accrue first and are claimed later by holders/executors; they are not pushed automatically per trade. Ops can only bind, buy back, and add liquidity; it cannot pull LP principal.'],
   ['Thin liquidity, MEV and contract risk', 'There is no pool during the curve, and depth is thin right after migration; sandwiching/arbitrage cannot be eliminated; an unaudited contract may still contain unknown bugs.'],
-  ['Mother token is not launched yet', 'This mainnet release follows child-first: the old mother is retired, the planned mother is precommitted but its mint account does not exist yet; only child launches are open.'],
+  ['Mother token is not launched yet', 'This mainnet release follows child-first: the planned mother is precommitted but its mint account does not exist yet; only child launches are open.'],
 ];
 
 function Dot() {
@@ -112,10 +112,10 @@ function AuditBody({ lang }: { lang: Lang }) {
         <a className="font-medium text-purple-700 underline underline-offset-2" href={`${REPO_SITE}#readme`} target="_blank" rel="noreferrer">
           {zh ? '源码仓库 ↗' : 'Source repository ↗'}
         </a>
-        <a className="font-medium text-purple-700 underline underline-offset-2" href="https://vaul.one/audit.pdf?v=20261231" target="_blank" rel="noreferrer">
+        <a className="font-medium text-purple-700 underline underline-offset-2" href="https://vaul.one/audit.pdf?v=20261231b" target="_blank" rel="noreferrer">
           {zh ? '下载本页 PDF（中文）' : 'Download this page PDF (ZH)'}
         </a>
-        <a className="font-medium text-purple-700 underline underline-offset-2" href="https://vaul.one/audit-en.pdf?v=20261231" target="_blank" rel="noreferrer">
+        <a className="font-medium text-purple-700 underline underline-offset-2" href="https://vaul.one/audit-en.pdf?v=20261231b" target="_blank" rel="noreferrer">
           {zh ? 'Download PDF (EN)' : '下载英文 PDF'}
         </a>
       </div>
@@ -166,6 +166,11 @@ function AuditBody({ lang }: { lang: Lang }) {
           : 'The results below were read directly from mainnet RPC on 2026-12-31; no transaction was sent and no on-chain state was changed.'}
       </p>
       <CheckTable rows={checks} />
+      <p className="mt-3 text-xs leading-6 text-black/55">
+        {zh
+          ? '核验口径：A01–A15 均为 2026-12-31 对主网账户与交易的只读检查，不涉及签名或状态修改。ELF 逐字节回读、ProgramData 账户头与 solana-verify PDA 的 Deployed Slot 三者一致；交易模拟以最坏参数 32/10/uri48 覆盖无首买与 0.01 SOL 首买两条路径，并以 Phantom 实际签名后的字节数作为体积门槛；ALT 余量按链上 256 槽与已用地址核对。'
+          : 'Scope: A01–A15 are read-only checks of mainnet accounts and transactions made on 2026-12-31; they do not sign or change state. The byte-for-byte ELF readback, the ProgramData header, and the solana-verify PDA deployed slot agree. Simulations use the worst-case 32/10/uri48 parameters for both the no-buy and the 0.01 SOL first-buy paths, and transaction-size acceptance uses the actual post-signature bytes from Phantom. ALT headroom is checked against the on-chain 256-slot table and used addresses.'}
+      </p>
 
       <h2 className="mt-10 text-xl font-bold text-black">{zh ? '2. 可验证构建与 solana-verify' : '2. Verifiable build and solana-verify'}</h2>
       <div className="mt-3 rounded-2xl border border-black/10 bg-white px-4 py-2">
@@ -181,8 +186,8 @@ function AuditBody({ lang }: { lang: Lang }) {
       </div>
       <p className="mt-3 text-xs leading-6 text-black/55">
         {zh
-          ? '旧部署的验证记录（例如旧主网 verify PDA 与旧 Arweave 清单）仍然是历史证据，但不代表本次 55ce0729 构建。本次核验以 ProgramData 当前字节、当前 slot 与上述 verification PDA 为准。'
-          : 'Verification records from earlier deployments (for example the old mainnet verify PDA and old Arweave manifest) remain historical evidence but do not describe this 55ce0729 build. This verification is anchored to the current ProgramData bytes, current slot, and the verification PDA above.'}
+          ? '本次核验只以当前 ProgramData 字节、当前 slot 与上述 verification PDA 为准；升级权限仍在冷钱包 1，任何后续升级都会使当前验证记录失效并需要重新核验。'
+          : 'This verification relies only on the current ProgramData bytes, current slot, and the verification PDA above; the upgrade authority is still held by cold wallet 1, so any future upgrade invalidates the current record and requires re-verification.'}
       </p>
 
       <h2 className="mt-10 text-xl font-bold text-black">{zh ? '3. 主网交易模拟、钱包字节与 ALT 余量' : '3. Mainnet simulation, wallet bytes and ALT headroom'}</h2>
@@ -223,7 +228,6 @@ function AuditBody({ lang }: { lang: Lang }) {
 
       <h2 className="mt-10 text-xl font-bold text-black">{zh ? '4. 主网发行配置' : '4. Mainnet issuance configuration'}</h2>
       <div className="mt-3 rounded-2xl border border-black/10 bg-white px-4 py-2">
-        <KeyValue k={zh ? '旧母币（已退役）' : 'Old mother (retired)'} v="65Gfc7sUzok8d9CLaYBB7s1zEULbWrVQqRUzzxRRfair" />
         <KeyValue k={zh ? '计划母币（未创建 mint）' : 'Planned mother (mint not created)'} v="VAULww9TpG5YBAbCSCFfE7AKdQDh5AsynKb6PaDpLgq" />
         <KeyValue k={zh ? '新 DBC 子币表' : 'New DBC child config'} v="6v18WTF5tm1FVYTFcJNthm9FJ8k7fSUJvvoJLdzy7CTn" />
         <KeyValue k={zh ? '新 DBC 母币表（预留）' : 'New DBC mother config (reserved)'} v="GzoBaziUnDZrBtVcDU2XFqTYSKDuEWaZUxr8ntGTaEke" />
@@ -276,11 +280,11 @@ function AuditBody({ lang }: { lang: Lang }) {
       </div>
 
       <div className="mt-6 rounded-2xl border border-black/10 bg-white p-4">
-        <div className="text-sm font-semibold text-black">{zh ? '带外时间戳与历史锚点' : 'Out-of-band timestamps and historical anchors'}</div>
+        <div className="text-sm font-semibold text-black">{zh ? '核验边界说明' : 'Verification boundary'}</div>
         <p className="mt-2 text-xs leading-6 text-black/60">
           {zh
-            ? '旧的 Arweave 锚点对应更早的 FAIR / 上一版部署，作为历史记录保留；它们不是本次 Vaul 主网发布版的锚点。本次核验以 Solana 链上 ProgramData 与 solana-verify PDA 为准；升级权限仍在冷钱包 1 手里，因此当前状态不是“永久不可变”的终点。'
-            : 'Earlier Arweave anchors describe the previous FAIR deployment and remain as historical records; they are not anchors for this Vaul mainnet release. This verification is anchored to Solana ProgramData and the solana-verify PDA; the upgrade authority is still held by cold wallet 1, so the current state is not a permanently immutable end state.'}
+            ? '本次发布核验以 Solana 链上 ProgramData 与当前 verification PDA 为准，不依赖任何历史离线锚点作为当前证据。升级权限仍在冷钱包 1 手里，因此当前状态不是“永久不可变”的终点；任何后续升级都会使当前验证记录失效并需要重新核验。'
+            : 'This release verification is based on Solana ProgramData and the current verification PDA and does not rely on any historical off-chain anchor as current evidence. The upgrade authority is still held by cold wallet 1, so the current state is not a permanently immutable end state; any future upgrade invalidates the current record and requires re-verification.'}
         </p>
       </div>
     </>

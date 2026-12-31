@@ -148,7 +148,7 @@ const zh = {
     faqEyebrow: '常见问题',
     faqTitle: '那些不太好回答的问题',
     faqs: [
-      { q: '有没有第三方审计？', a: '没有。首发不做第三方审计：目前是内部评审加本地/Devnet 链上回归，本地 123 项断言通过、0 项失败。审计页逐条写清了这一点，而不是包装成"已审计"。' },
+      { q: '有没有第三方审计？', a: '没有。首发不做第三方审计：目前是内部评审加本地回归与主网只读核验，审计页逐条写清了核验项与边界，而不是包装成"已审计"。' },
       { q: '团队能把 LP 抽走吗？', a: '不能。LP 由程序 PDA 持有，合约里没有解锁指令，也没有 migrate 指令。' },
       { q: '分红什么时候真的到手？', a: '每轮由分红签名方在链上发布 Merkle root 后开放，你在本站提交证明即可领取；小额持仓可能因为租金不划算，这是明示的取舍。' },
       { q: '团队还能改什么？', a: '只有三处，且都要 admin 签名：三个收款地址（运营 / 分红签名 / 执行人）、曲线与迁移白名单的登记与启停、以及全局暂停开关——暂停只能停、改不了任何参数。比例、迁移门槛、释放曲线都改不了。' },
@@ -275,7 +275,7 @@ const zh = {
       },
       {
         q: '代币什么时候上线？',
-        a: '当前官网运行在 Solana 主网。旧主网母币与旧子币已全部作废、不再使用，旧合约地址不要继续交易或对接。\n\n主网合约已升级至 Vaul 发布版，子币发行已开放；新母币尚未发射，后续时间以官方公告为准。主网程序 ID 为 fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f，程序 SHA-256 为 a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04（1,183,576 B，39 条指令）。\n\n站点内买卖、曲线进度、销毁与分红数据全部从主网链上实时读取。旧版 Devnet 仅保留为历史测试记录，已关闭，不再对外提供服务。',
+        a: '当前官网运行在 Solana 主网，主网合约已升级至 Vaul 发布版，子币发行已开放；新母币尚未发射，后续时间以官方公告为准。主网程序 ID 为 fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f，程序 SHA-256 为 a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04（1,183,576 B，39 条指令）。\n\n站点内买卖、曲线进度、销毁与分红数据全部从主网链上实时读取。',
       },
     ],
     contactTitle: '还有别的问题？',
@@ -450,7 +450,7 @@ const en: typeof zh = {
     faqEyebrow: 'FAQ',
     faqTitle: 'The uncomfortable questions',
     faqs: [
-      { q: 'Has this been audited by a third party?', a: 'No. There is no third-party audit at launch: internal review plus a local/Devnet on-chain regression: 123 local assertions passed, 0 failed. The audit page states exactly that instead of dressing it up.' },
+      { q: 'Has this been audited by a third party?', a: 'No. There is no third-party audit at launch: this is an internal review plus local regression and read-only mainnet verification. The audit page lists every check and its boundary instead of dressing it up as an audit.' },
       { q: 'Can the team pull liquidity?', a: 'No. LP is a program-owned PDA with no unlock instruction and no migrate instruction.' },
       { q: 'When do I actually get dividends?', a: 'Each round opens once the dividend authority posts a Merkle root on chain. You submit a proof here to claim; very small holdings may be uneconomic after rent — a trade-off we disclose.' },
       { q: 'What can the team still change?', a: 'Two trigger thresholds, three receiving addresses, and one-shot pins. Ratios and vault destinations cannot change.' },
@@ -577,7 +577,7 @@ const en: typeof zh = {
       },
       {
         q: 'When does the token launch?',
-        a: 'This site now runs on Solana mainnet. The previous mainnet mother coin and child coins are retired — do not trade or integrate the old addresses.\n\nThe mainnet program has been upgraded to the Vaul release and child-token issuance is open; the new mother coin has not launched yet — timing will be announced officially. The mainnet program ID is fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f, and the program SHA-256 is a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04 (1,183,576 B, 39 instructions).\n\nEvery buy/sell, curve progress, burn and dividend figure on this site is read live from mainnet. The old Devnet environment is kept only as historical test evidence and is closed to the public.',
+        a: 'This site runs on Solana mainnet. The mainnet program has been upgraded to the Vaul release and child-token issuance is open; the new mother coin has not launched yet — timing will be announced officially. The mainnet program ID is fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f, and the program SHA-256 is a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04 (1,183,576 B, 39 instructions).\n\nEvery buy/sell, curve progress, burn and dividend figure on this site is read live from mainnet.',
       },
     ],
     contactTitle: 'Still have questions?',

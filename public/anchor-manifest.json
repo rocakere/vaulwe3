@@ -1,6 +1,6 @@
 {
   "schema": "vaul-mainnet-anchor/v2",
-  "project": "Vaul (formerly FAIR)",
+  "project": "Vaul",
   "domain": "https://vaul.one",
   "network": "mainnet",
   "status": "vaul-mainnet-2026-12-31-child-launch-open-mother-precommitted",
@@ -12,8 +12,6 @@
   "pending_admin": null,
   "paused": false,
   "instruction_count": 39,
-  "old_mother_mint": "65Gfc7sUzok8d9CLaYBB7s1zEULbWrVQqRUzzxRRfair",
-  "old_mother_status": "retired in the 2026-12-31 mainnet reset",
   "planned_mother_mint": "VAULww9TpG5YBAbCSCFfE7AKdQDh5AsynKb6PaDpLgq",
   "planned_mother_status": "precommitted in MotherRelaunchReceipt; the mint account has NOT been created (child-first release)",
   "mother_relaunch_receipt": "7tPvsEfPx1Ry1hi1m87tP7G3cvktyWyf1bFxKenajpb",
@@ -44,5 +42,5 @@
   "source_repo": "https://github.com/rocakere/vaulhq",
   "site_repo": "https://github.com/rocakere/vaulwe3",
   "published_at": "2026-12-31T03:50:00Z",
-  "usage": "This manifest describes the Vaul mainnet release checked on 2026-12-31. Before signing, compare the program ID in your wallet with program_id above; if they differ, stop. The executable hash is the solana-verify hash of the on-chain program, while build_sha256 is the SHA-256 of the raw 1,183,576-byte ELF read back from ProgramData. The deployed slot and verification PDA deployed slot both equal 488007635 (commit 55ce0729d428a883136876d23902fac4395f771d). Child launches are open; the planned mother mint is precommitted but its mint account does not exist yet. The upgrade authority and config.admin are still the single cold wallet 9G94KPpvS297Fk9DgH8oi1aif2hbBkdEqutWiV6HnoCb; an upgrade would invalidate this verification record until re-verified. Older Arweave anchors and the old verification PDA describe earlier FAIR deployments and are historical only."
+  "usage": "This manifest describes the Vaul mainnet release checked on 2026-12-31. Before signing, compare the program ID in your wallet with program_id above; if they differ, stop. The executable hash is the solana-verify hash of the on-chain program, while build_sha256 is the SHA-256 of the raw 1,183,576-byte ELF read back from ProgramData. The deployed slot and verification PDA deployed slot both equal 488007635 (commit 55ce0729d428a883136876d23902fac4395f771d). Child launches are open; the planned mother mint is precommitted but its mint account does not exist yet. The upgrade authority and config.admin are still the single cold wallet 9G94KPpvS297Fk9DgH8oi1aif2hbBkdEqutWiV6HnoCb; an upgrade would invalidate this verification record until re-verified."
 }

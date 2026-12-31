@@ -1,7 +1,7 @@
 {
   "production_url": "https://vaul.one/anchor-manifest.json",
-  "bytes": 3354,
-  "sha256": "357a0335040f2fed9a868ca733955e88298de94c18d64aaf5d69412794f1883c",
+  "bytes": 3093,
+  "sha256": "5021079b6d66a1ce9b03af79c5802079ad7665e6d2319785600d9c8797674c32",
   "newline": "LF",
   "updated_at": "2026-12-31"
 }

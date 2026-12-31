@@ -1,9 +1,7 @@
 export const AUDIT = {
-  assertions: 24,
-  instructions: 25,
-  programHash: '55f4ac5f997d4b49f9543af62a030f2de4f8213241858d907b0aadef43e9c284',
-  sourceCommit: '6e8947f',
-  programBytes: 739280,
-  manifest: 'https://arweave.net/8kKv5HDEn774EQQyUmsf1FY_O-AHE-RpSh9XwRfMT2o',
-  anchor: 'https://arweave.net/gDTaMV2EBDcWSofFHEPaxwGzkzFO9H4fFFlFb1jLpyU',
+  assertions: 15,
+  instructions: 39,
+  programHash: '877b3fdaebaae2f00e939a0db28ba39a4d40897dd869b816fe0efbbea9c5ce80',
+  sourceCommit: '55ce072',
+  programBytes: 1183576,
 } as const;
