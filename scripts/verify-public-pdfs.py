@@ -11,14 +11,19 @@ BANNED = [
     '42815b1dfcc37813d1b982bfe70af89c449994100b472753862a0850fa41f513',
     'cUamVQt74qrCFee7dkTKYsl-LN5PKdCSUmQcUnkFqg8',
     '5491d31ad787a5b72f4b1afeec3c42cd9a749a8ce80620bff6ade751169f88e8',
+    'fairbackers.com',
+    'Fs9heSEr49F2LBB3AenptQc2aZguucsxzrteVmAzhyLi',
 ]
 AUDIT_REQUIRED = [
-    'UuGbNMgUhCDny9JKRnhcdA9gLEEBFCHR12oFQvmq3i4',
-    '5aaf48c8ee1dd053e0297befbe04267682b1723f0a63359519005975394a5320',
-    '482,633,638', '482,677,425',
-    'Fs9heSEr49F2LBB3AenptQc2aZguucsxzrteVmAzhyLi',
-    'QZbJJkCKxK3esfVmkuSfctMNimkBvhSJ7tDUcLjqewUTwxn4q8s4afvwLwVJDnNNyc1fcMuX5pE6BzqR6jkPke2',
-    '0eV5z4TUiM9l48VbCngHpp5dlFkdEMyuFhafkaYMEnA',
+    '8wrR3jDHrqMP61QPRGC9YwwtL9Kq8nQc3FLwMYQNevFR',
+    'a34e2056…bb04',
+    '488,007,635',
+    '1,183,576',
+    '877b3fdaebaae2f00e939a0db28ba39a4d40897dd869b816fe0efbbea9c5ce80',
+    '55ce0729d428a883136876d23902fac4395f771d',
+    '33RaxxTcPpXtfnH3bErUdqSgBaQ1gQ8yiaAWT7yFt1uPd8Nh9KZmiMcCBT7MBUShg5XBwNTaSA6UziFwuzEmtbhY',
+    '5wYu1gsT2L5fRF9YFTtuPQwc8ySvBrgABcRqw4ZUXNzF',
+    'VAULww9TpG5YBAbCSCFfE7AKdQDh5AsynKb6PaDpLgq',
 ]
 
 fails = 0
@@ -47,9 +52,9 @@ for name in FILES:
         fails += 1
     if name.startswith('audit'):
         miss = [s for s in AUDIT_REQUIRED if s not in text and re.sub(r'\s+', '', s) not in flat]
-        manifest_urls = [u for u in urls if u.rstrip('/') == 'https://fairbackers.com/anchor-manifest.json']
-        print(f'  audit_required_missing={miss} manifest_abs_links={len(manifest_urls)}')
-        if miss or not manifest_urls:
+        repo_urls = [u for u in urls if u.startswith('https://github.com/rocakere/vaul')]
+        print(f'  audit_required_missing={miss} repo_abs_links={len(repo_urls)}')
+        if miss or not repo_urls:
             fails += 1
 
 if fails:

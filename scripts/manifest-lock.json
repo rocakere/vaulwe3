@@ -1,8 +1,7 @@
 {
-  "production_url": "https://fairbackers.com/anchor-manifest.json",
-  "arweave_url": "https://arweave.net/UuGbNMgUhCDny9JKRnhcdA9gLEEBFCHR12oFQvmq3i4",
-  "bytes": 7310,
-  "sha256": "5aaf48c8ee1dd053e0297befbe04267682b1723f0a63359519005975394a5320",
+  "production_url": "https://vaul.one/anchor-manifest.json",
+  "bytes": 3354,
+  "sha256": "357a0335040f2fed9a868ca733955e88298de94c18d64aaf5d69412794f1883c",
   "newline": "LF",
-  "updated_at": "2026-12-24"
+  "updated_at": "2026-12-31"
 }

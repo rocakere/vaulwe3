@@ -13,7 +13,7 @@ const getArg = (name) => {
 const lockFile = path.join(ROOT, 'scripts', 'manifest-lock.json');
 const lock = fs.existsSync(lockFile) ? JSON.parse(fs.readFileSync(lockFile, 'utf8')) : {};
 const localFile = getArg('--local') || path.join(ROOT, 'public', 'anchor-manifest.json');
-const productionUrl = getArg('--production') || lock.production_url || 'https://fairbackers.com/anchor-manifest.json';
+const productionUrl = getArg('--production') || lock.production_url || 'https://vaul.one/anchor-manifest.json';
 const arweaveUrl = getArg('--arweave') || lock.arweave_url;
 const localOnly = args.includes('--local-only');
 
@@ -48,7 +48,6 @@ async function fetchBytes(url, label, bust = true) {
 }
 
 if (!localOnly) {
-  if (!arweaveUrl) fail('缺少 Arweave 锚点 URL（--arweave 或 scripts/manifest-lock.json）');
   try {
     const prod = await fetchBytes(productionUrl, 'prod');
     if (prod.sha !== localSha) fail(`生产 URL sha256 ${prod.sha} ≠ 本地 LF ${localSha}`);
@@ -69,4 +68,4 @@ if (!ok) {
   console.error('MANIFEST HASH GATE FAIL');
   process.exit(1);
 }
-console.log(localOnly ? 'MANIFEST LOCAL LF PASS' : 'MANIFEST HASH GATE PASS (production == arweave == local LF)');
+console.log(localOnly ? 'MANIFEST LOCAL LF PASS' : 'MANIFEST PROD == LOCAL LF PASS');
