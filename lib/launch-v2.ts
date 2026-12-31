@@ -136,7 +136,7 @@ export function launchV2Enabled(networkId: string): boolean {
 const ALT_BY_NETWORK: Record<string, string | undefined> = {
   localnet: process.env.NEXT_PUBLIC_ALT_LOCALNET,
   devnet: process.env.NEXT_PUBLIC_ALT_DEVNET,
-  mainnet: process.env.NEXT_PUBLIC_ALT_MAINNET,
+  mainnet: process.env.NEXT_PUBLIC_ALT_MAINNET || '5wYu1gsT2L5fRF9YFTtuPQwc8ySvBrgABcRqw4ZUXNzF',
 };
 
 // The table never changes (it is frozen, authority = None), so one read per

@@ -37,10 +37,9 @@ A Next.js application plus the API routes that back the launch flow:
 
 ## Networks
 
-Network presets live in `lib/networks.ts`. The public site exposes **Devnet only**:
-`NETWORK_ORDER = ['devnet']` and `DEFAULT_NETWORK = 'devnet'`. Mainnet is intentionally not selectable until the
-frozen release candidate is upgraded and the new mainnet launch is executed. The Devnet preset points at the
-current Devnet config, mother mint, DBC configs and DAMM config.
+Network presets live in `lib/networks.ts`. The public site exposes **Mainnet only**:
+`NETWORK_ORDER = ['mainnet']` and `DEFAULT_NETWORK = 'mainnet'`. The mainnet preset points at the final
+Vaul program, mother/child DBC configs and DAMM config; legacy pools are retired and hidden.
 
 ## Local development
 
@@ -59,8 +58,10 @@ Names only — values are configured in the hosting environment and are never co
 | Name | Purpose |
 | --- | --- |
 | `SOLANA_RPC_DEVNET` / `HELIUS_DEVNET_KEY` | Devnet RPC endpoint for server-side API routes |
+| `SOLANA_RPC_MAINNET` / `HELIUS_MAINNET_KEY` | Mainnet RPC endpoint for server-side API routes |
 | `NEXT_PUBLIC_ALT_DEVNET` | Devnet address lookup table for single-transaction launches |
-| `NEXT_PUBLIC_LAUNCH_V2_NETWORKS` | networks enabled for the single-transaction launcher (set to `devnet`) |
+| `NEXT_PUBLIC_ALT_MAINNET` | Mainnet address lookup table for single-transaction launches |
+| `NEXT_PUBLIC_LAUNCH_V2_NETWORKS` | networks enabled for the single-transaction launcher |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | mint key pool and rate limiting |
 | `BLOB_READ_WRITE_TOKEN` | artwork and token metadata storage |
 | `MINT_POOL_ENC_KEY` | encryption key for the pre-generated mint key pool |
@@ -84,7 +85,7 @@ Names only — values are configured in the hosting environment and are never co
 
 **当前状态**：官网运行在 Solana Devnet，等冻结的主网发布候选完成升级。旧主网母币与旧子币已全部作废，不再使用。冻结 RC 为 `fair_core.so`（858,704 B），SHA-256 `bd424153e38499b19c91082dc967d3073158dc794bc93c68b866b8c3d895bcb9`，32 条指令；对应 IDL SHA-256 `0855d248c781df98bf89ab9c2f9ec25a3b9cfe10cd065e0daaaf5dea71c15619`。本地 100 SOL / 30 秒释放回归 `123 PASS / 0 FAIL`。主网参数：100 SOL 迁移门槛，母币供给 70/25/5，子币供给 74/26/0。
 
-**网络**：预设写在 `lib/networks.ts`，当前只开放 Devnet（`NETWORK_ORDER = ['devnet']`，默认 `devnet`），主网不可选；主网升级与新母币发射后再切换。
+**网络**：预设写在 `lib/networks.ts`，当前只开放主网（`NETWORK_ORDER = ['mainnet']`，默认 `mainnet`）；旧主网池已退役并隐藏。
 
 **本地运行**：`npm install` 后 `npm run dev`；环境变量含义见上方英文表格。
 

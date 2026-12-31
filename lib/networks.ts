@@ -43,23 +43,23 @@ export const NETWORKS: Record<NetworkId, NetworkInfo> = {
   mainnet: {
     id: 'mainnet',
     label: 'Mainnet',
-    rpc: process.env.SOLANA_RPC_MAINNET || '',
-    programId:
-      process.env.NEXT_PUBLIC_PROGRAM_ID_MAINNET ||
-      'fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f',
-    motherMint: process.env.NEXT_PUBLIC_FAIR_MINT_MAINNET || '',
-    statsPda: process.env.NEXT_PUBLIC_STATS_MAINNET || '',
-    dbcConfig: process.env.NEXT_PUBLIC_DBC_CONFIG_MAINNET || '',
-    motherDbcConfig: process.env.NEXT_PUBLIC_DBC_MOTHER_CONFIG_MAINNET || '',
-    dammConfig: process.env.NEXT_PUBLIC_DAMM_CONFIG_MAINNET || '',
+    rpc: process.env.SOLANA_RPC_MAINNET || 'https://api.mainnet-beta.solana.com',
+    // Frozen mainnet release addresses. Keep these pinned so stale environment
+    // variables cannot point the public site at retired pools.
+    programId: 'fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f',
+    motherMint: '',
+    statsPda: '',
+    dbcConfig: '6v18WTF5tm1FVYTFcJNthm9FJ8k7fSUJvvoJLdzy7CTn',
+    motherDbcConfig: 'GzoBaziUnDZrBtVcDU2XFqTYSKDuEWaZUxr8ntGTaEke',
+    dammConfig: 'A8gMrEPJkacWkcb3DGwtJwTe16HktSEfvwtuDh2MCtck',
   },
 };
 
-// The public site runs on Devnet only until the frozen mainnet RC is upgraded.
-// Mainnet is deliberately not selectable: stale localStorage values are ignored.
-export const NETWORK_ORDER: NetworkId[] = ['devnet'];
+// The public site now runs on mainnet. The final launch tables are empty until
+// the RC upgrade and reset complete, so no legacy pools are displayed.
+export const NETWORK_ORDER: NetworkId[] = ['mainnet'];
 
-export const DEFAULT_NETWORK: NetworkId = 'devnet';
+export const DEFAULT_NETWORK: NetworkId = 'mainnet';
 
 export const isNetworkId = (v: string): v is NetworkId => NETWORK_ORDER.includes(v as NetworkId);
 
@@ -71,7 +71,7 @@ export function serverRpcFor(id: NetworkId): string {
     const key = process.env[`HELIUS_${net}_KEY`] || process.env.HELIUS_API_KEY || '';
     if (key) return `https://${net === 'MAINNET' ? 'mainnet' : 'devnet'}.helius-rpc.com/?api-key=${key}`;
   }
-  const configured = process.env[`SOLANA_RPC_${net}`] || process.env.SOLANA_RPC || '';
+  const configured = process.env[`SOLANA_RPC_${net}`] || (net === 'DEVNET' ? process.env.SOLANA_RPC || '' : '');
   if (configured) return configured;
   if (id === 'devnet') return 'https://api.devnet.solana.com';
   if (id === 'mainnet') return 'https://api.mainnet-beta.solana.com';
