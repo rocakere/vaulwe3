@@ -6,6 +6,9 @@ import { countLaunchedTokens } from '@/lib/mother-state';
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const raw = url.searchParams.get('net') ?? '';
+  if (raw && !isNetworkId(raw)) {
+    return NextResponse.json({ error: 'network_disabled', net: raw }, { status: 400 });
+  }
   const net = isNetworkId(raw) ? raw : DEFAULT_NETWORK;
   const cfg = NETWORKS[net];
   const empty = { launched: null, raisedSol: null, net };

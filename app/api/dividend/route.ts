@@ -41,7 +41,10 @@ export async function GET(req: NextRequest) {
   await connection();
   const wallet = req.nextUrl.searchParams.get("wallet") ?? "";
   const netParam = req.nextUrl.searchParams.get("net") ?? DEFAULT_NETWORK;
-  const netId = isNetworkId(netParam) ? netParam : DEFAULT_NETWORK;
+  if (!isNetworkId(netParam)) {
+    return NextResponse.json({ ok: false, claims: [], error: "network_disabled", net: netParam }, { status: 400 });
+  }
+  const netId = netParam;
   const network = getNetwork(netId);
   // Invalid wallet is a client error, not a server fault.
   let owner: PublicKey;

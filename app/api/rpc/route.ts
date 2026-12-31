@@ -60,10 +60,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ jsonrpc: '2.0', id: null, error: { code: -32601, message: `method not allowed: ${String(m)}` } }, { status: 403 });
     }
   }
-  // 网络必须来自 NETWORK_ORDER：否则前端隐藏了 devnet 入口，这条代理仍能被
-  // 直接构造 ?net=devnet 用来打 devnet（等同留了一条后门）。
+  // 网络必须来自 NETWORK_ORDER；未知或已关闭的网络（包括 devnet）直接拒绝，
+  // 不能静默回退到主网，也不能成为打 devnet 的后门。
   const rawNet = new URL(req.url).searchParams.get('net') || DEFAULT_NETWORK;
-  const net = (isNetworkId(rawNet) ? rawNet : DEFAULT_NETWORK) as NetworkId;
+  if (!isNetworkId(rawNet)) {
+    return NextResponse.json(
+      { jsonrpc: '2.0', id: null, error: { code: -32000, message: `network disabled: ${rawNet}` } },
+      { status: 403 },
+    );
+  }
+  const net = rawNet as NetworkId;
   const primary = serverRpcFor(net);
   if (!primary) {
     return NextResponse.json(

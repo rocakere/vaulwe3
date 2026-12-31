@@ -122,10 +122,13 @@ type WalletSigner = <T extends Transaction | VersionedTransaction>(tx: T) => Pro
 
 /** v2 is only exposed on networks whose deployed program actually has the instruction. */
 export function launchV2Enabled(networkId: string): boolean {
+  const id = networkId.trim().toLowerCase();
+  if (id === 'devnet') return false;
+  if (id !== 'mainnet') return false;
   const raw = (process.env.NEXT_PUBLIC_LAUNCH_V2_NETWORKS || '').trim().toLowerCase();
   if (!raw) return false;
   const list = raw.split(',').map((s) => s.trim()).filter(Boolean);
-  return list.includes('all') || list.includes(networkId.toLowerCase());
+  return list.includes('all') || list.includes(id);
 }
 
 

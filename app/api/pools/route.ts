@@ -345,6 +345,12 @@ async function readDammState(cpamm: CpAmm, pool: string, baseDecimals: number): 
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const raw = url.searchParams.get('net') ?? '';
+  if (raw && !isNetworkId(raw)) {
+    return NextResponse.json(
+      { ok: false, error: 'network_disabled', net: raw },
+      { status: 400, headers: { 'Cache-Control': NO_STORE } },
+    );
+  }
   const net: NetworkId = isNetworkId(raw) ? raw : DEFAULT_NETWORK;
   const cfg = NETWORKS[net];
 

@@ -66,14 +66,16 @@ export const isNetworkId = (v: string): v is NetworkId => NETWORK_ORDER.includes
 export const getNetwork = (id: NetworkId): NetworkInfo => NETWORKS[id];
 
 export function serverRpcFor(id: NetworkId): string {
+  // Devnet is closed on the public site. Returning no endpoint here is a second
+  // layer of defence behind the API route guards that reject ?net=devnet.
+  if (id === 'devnet') return '';
   const net = id.toUpperCase();
-  if (net === 'DEVNET' || net === 'MAINNET') {
-    const key = process.env[`HELIUS_${net}_KEY`] || process.env.HELIUS_API_KEY || '';
-    if (key) return `https://${net === 'MAINNET' ? 'mainnet' : 'devnet'}.helius-rpc.com/?api-key=${key}`;
+  if (net === 'MAINNET') {
+    const key = process.env.HELIUS_MAINNET_KEY || process.env.HELIUS_API_KEY || '';
+    if (key) return `https://mainnet.helius-rpc.com/?api-key=${key}`;
   }
-  const configured = process.env[`SOLANA_RPC_${net}`] || (net === 'DEVNET' ? process.env.SOLANA_RPC || '' : '');
+  const configured = process.env[`SOLANA_RPC_${net}`] || (id === 'localnet' ? process.env.SOLANA_RPC || '' : '');
   if (configured) return configured;
-  if (id === 'devnet') return 'https://api.devnet.solana.com';
   if (id === 'mainnet') return 'https://api.mainnet-beta.solana.com';
   return '';
 }
