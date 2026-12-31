@@ -7,16 +7,16 @@ export const LAUNCH_UTC = Date.parse('2027-01-01T00:00:00Z');
 
 const COPY = {
   zh: {
-    label: 'VAUL Devnet 状态',
+    label: 'VAUL 主网状态',
     units: ['天', '时', '分', '秒'],
-    done: 'Devnet 运行中',
-    hint: '官网当前运行在 Devnet；旧主网母币与子币已作废。主网 RC 已冻结（fair_core.so，858,704 B，SHA-256 bd424153…5bcb9），待主网升级后切换。',
+    done: '主网运行中',
+    hint: '官网运行在 Solana 主网；子币发行已开放，新母币尚未发射。旧主网母币与旧子币已全部作废。',
   },
   en: {
-    label: 'VAUL Devnet status',
+    label: 'VAUL mainnet status',
     units: ['days', 'hrs', 'min', 'sec'],
-    done: 'Devnet is live',
-    hint: 'This site runs on Devnet; the previous mainnet mother and child coins are retired. The mainnet release candidate is frozen (fair_core.so, 858,704 B, SHA-256 bd424153…5bcb9) and will go live after the program upgrade.',
+    done: 'Mainnet is live',
+    hint: 'This site runs on Solana mainnet. Child-token issuance is open and the new mother coin has not launched yet. The previous mainnet mother and child coins are retired.',
   },
 } as const;
 

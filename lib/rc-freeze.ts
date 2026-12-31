@@ -1,11 +1,11 @@
 export const RC_FREEZE = {
-  version: '2026-12-29-rc',
+  version: '2026-12-31-mainnet',
   programId: 'fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f',
-  network: 'devnet',
+  network: 'mainnet',
   elfFile: 'fair_core.so',
-  elfSize: 858704,
-  elfSha256: 'bd424153e38499b19c91082dc967d3073158dc794bc93c68b866b8c3d895bcb9',
-  idlSha256: '0855d248c781df98bf89ab9c2f9ec25a3b9cfe10cd065e0daaaf5dea71c15619',
-  instructionCount: 32,
-  localRegression: '123 PASS / 0 FAIL',
+  elfSize: 1183576,
+  elfSha256: 'a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04',
+  idlSha256: '24495d66d255febb08931392aaa0d8cfb131b5e0938f65b3b62e2323a500009f',
+  instructionCount: 39,
+  localRegression: 'see audit report',
 } as const;

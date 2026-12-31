@@ -37,7 +37,7 @@ function ZhBody() {
         <span className="block sm:ml-2 sm:inline">白皮书</span>
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Solana 上的公平发射协议 · 设计说明 v3.4（Devnet 冻结版，2026-12-29）
+        Solana 上的公平发射协议 · 设计说明 v3.4（主网发布版，2026-12-31）
       </p>
       <div className="mt-6 print:hidden">
         <a
@@ -67,8 +67,8 @@ function ZhBody() {
       </div>
 
       <div className="mt-6 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs leading-6 text-emerald-900">
-        <span className="font-semibold">发行状态（2026-12-29 更新）：</span>
-        官网当前运行在 Solana Devnet，旧主网母币与旧子币已全部作废，不再使用。Devnet 母币 mint <span className="font-mono text-[11px] break-all">FGScuEzHGnC4mHMKHW34Cu8EAwH3iCM85mnkso9xV3vs</span>（Token-2022，总量 10 亿枚，按 70 / 25 / 5 切分），DBC 曲线池配置 <span className="font-mono text-[11px] break-all">2tAvt58CzTidjRL7YuhxNckgs9ybGT4tEaMACQxJMydA</span>。主网升级尚未执行；主网发布候选已冻结为 <span className="font-mono text-[11px]">fair_core.so</span>（858,704 B，SHA-256 <span className="font-mono text-[11px] break-all">bd424153e38499b19c91082dc967d3073158dc794bc93c68b866b8c3d895bcb9</span>，32 条指令）。待主网升级完成后再切换回主网并公布新的主网地址。
+        <span className="font-semibold">发行状态（2026-12-31 更新）：</span>
+        官网运行在 Solana 主网，旧主网母币与旧子币已全部作废，不再使用。主网合约已升级至 Vaul 发布版 <span className="font-mono text-[11px]">fair_core.so</span>（1,183,576 B，SHA-256 <span className="font-mono text-[11px] break-all">a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04</span>，39 条指令），子币发行已开放；新母币尚未发射，后续时间以官方公告为准。旧版 Devnet 已关闭，仅保留为历史测试记录。
       </div>
 
       <div className="wp-card anim-fade-up mt-8 p-6 text-sm leading-7 text-gray-600">
@@ -282,7 +282,7 @@ function ZhBody() {
         首发走链上曲线（bonding curve），而不是自建公募、也不是一次性把全部供应砸进池子。原因是流动性深度只取决于池子里的 SOL 一侧：供应全倒进池子只会把单价压到极低，一个大额买单就能吃掉几个百分点。曲线把定价过程公开化，也让筹措到的 SOL 直接成为池子的深度。
       </p>
       <p className="mt-3 text-sm leading-7 text-black/70">
-        这套机制当前已在 <span className="font-semibold text-black">Devnet</span> 按冻结的发布候选版本部署运行；旧主网发行（2026-12-25）已整体作废。下方参数按冻结 RC 的实测与设计值列出：曲线毕业门槛 100 SOL，起始价约 0.0000000510204 SOL/枚，迁移价约 0.0000004 SOL/枚；Devnet 曲线进度以站内链上实时读取为准。
+        这套机制当前已在 <span className="font-semibold text-black">Solana 主网</span> 部署运行；旧主网发行（2026-12-25）已整体作废。下方参数按主网发布版的设计值列出：曲线毕业门槛 100 SOL，起始价约 0.0000000510204 SOL/枚，迁移价约 0.0000004 SOL/枚；主网曲线进度以站内链上实时读取为准。
       </p>
       <div className="mt-3 overflow-x-auto wp-card">
         <table className="w-full text-sm">
@@ -334,7 +334,7 @@ function ZhBody() {
       <h2 className="mt-12 text-xl font-bold text-black">四、可验证性与审计</h2>
       <ul className="mt-4 space-y-1.5 pl-5 text-sm leading-7 text-black/70">
         <li className="list-disc">合约源码开源，使用 Solana 可验证构建，构建结果与链上字节一致</li>
-        <li className="list-disc">首发不做第三方审计（明确披露，不包装成「已审计」）：本版经过内部评审与本地/Devnet 全流程回归（记录见审计页）；主网升级前将再执行一次干净回归。审计作为上线后的独立事项推进，完成后公开机构名称、报告全文与发现的问题（含未修复项），不选择性披露</li>
+        <li className="list-disc">首发不做第三方审计（明确披露，不包装成「已审计」）：本版经过内部评审与本地/Devnet 全流程回归（记录见审计页），主网升级已完成。审计作为上线后的独立事项推进，完成后公开机构名称、报告全文与发现的问题（含未修复项），不选择性披露</li>
         <li className="list-disc">所有权限放弃动作在发射交易中完成，任何人可在浏览器回溯该笔交易</li>
         <li className="list-disc">
           不可变性清单（第 4 条）：核心规则以编译期常量写死——母币税 40 / 30 / 20 / 10、子币税 85 / 10 / 5、曲线 1.5% 与迁移后 0.5%、母子币供给切分 70 / 25 / 5 与 74 / 26 / 0、100 SOL 迁移门槛（链上按表逐字核对）、母币 5% 预留与 180 天 cliff + 10 期月度释放、发币费 0.01 SOL、加池每次恰好 5 SOL、回购单笔上限 5 SOL、分红轮 20–200 SOL；mint / freeze / 元数据 update authority 在发射时全部置空。全程序只有 7 条 <span className="font-mono text-xs">set_*</span>，全部是 admin-only：<span className="font-mono text-xs">set_ops_owner</span>（运营收款）、<span className="font-mono text-xs">set_dividend_authority</span>（分红签名）、<span className="font-mono text-xs">set_ops</span>（回购与日常执行人）、<span className="font-mono text-xs">set_paused</span>（全局急停，只能停不能改参数）、以及白名单启停 <span className="font-mono text-xs">set_curve_active</span> / <span className="font-mono text-xs">set_damm_active</span>（只影响新登记，存量币照常跑）、以及 <span className="font-mono text-xs">set_exit_active</span>（第三出口开关）。admin 本身两步移交（<span className="font-mono text-xs">propose_admin</span> → 新 admin 自己签 <span className="font-mono text-xs">accept_admin</span>），不存在一笔交易直接换人。合约里不存在 set_params、close、migrate、set_upgrade_authority，也没有任何调整税率、分账比例、迁移门槛的入口。运营收款地址为 <span className="font-semibold text-black">2/3 多签</span>（Squads v4）：支出须 3 个签名人中 2 人同意；上线时若多签尚未就绪，先由单签承接，再经 admin 的 <span className="font-mono text-xs">set_ops_owner</span> 轮换过去——轮换须 admin 签名，现任持有者不能自签。升级权在主网发射时仍保留（灰度期单签，运行稳定后移交多签），弃权是之后单独一步，弃权后链上显示 <span className="font-mono text-xs">Upgrade Authority: none</span>。
@@ -350,7 +350,7 @@ function ZhBody() {
       <ol className="mt-4 space-y-2 text-sm leading-7 text-black/70">
         <li>阶段一　合约开发与内部测试，白皮书定稿（已完成）</li>
         <li>阶段二　devnet 全流程演练与内部复核（已完成；首发不做第三方审计，审计放到上线后的独立事项）</li>
-        <li>阶段三　Devnet 冻结版上线与回归（已完成）；主网升级、新母币发射与首轮分红待主网 RC 升级后推进</li>
+        <li>阶段三　主网升级、链上源码验证与子币发行开放（已完成）；新母币发射与首轮分红待后续推进</li>
         <li>阶段四　多代币仪表盘、税收参数模板库（进行中）</li>
       </ol>
       <p className="mt-3 text-xs text-black/40">已完成的阶段标注实际完成日期，未完成的阶段不写具体时间点——写死日期而延期，比不写更伤信任。</p>
@@ -415,7 +415,7 @@ function EnBody() {
         <span className="block sm:ml-2 sm:inline">Whitepaper</span>
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        A fair launch protocol on Solana · design v3.4 (Devnet freeze, 2026-12-29)
+        A fair launch protocol on Solana · design v3.4 (Mainnet release, 2026-12-31)
       </p>
       <div className="mt-6 print:hidden">
         <a
@@ -445,8 +445,8 @@ function EnBody() {
       </div>
 
       <div className="mt-6 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs leading-6 text-emerald-900">
-        <span className="font-semibold">Launch status (updated 2026-12-29):</span>
-        This site currently runs on Solana Devnet; the previous mainnet mother and child coins are retired and must not be used. The Devnet mother mint is <span className="font-mono text-[11px] break-all">FGScuEzHGnC4mHMKHW34Cu8EAwH3iCM85mnkso9xV3vs</span> (Token-2022, supply 1,000,000,000, split 70 / 25 / 5), with DBC curve config <span className="font-mono text-[11px] break-all">2tAvt58CzTidjRL7YuhxNckgs9ybGT4tEaMACQxJMydA</span>. The mainnet upgrade has not been executed; the frozen mainnet release candidate is <span className="font-mono text-[11px]">fair_core.so</span> (858,704 B, SHA-256 <span className="font-mono text-[11px] break-all">bd424153e38499b19c91082dc967d3073158dc794bc93c68b866b8c3d895bcb9</span>, 32 instructions). The site will switch back to mainnet and publish the new mainnet addresses only after the upgrade.
+        <span className="font-semibold">Launch status (updated 2026-12-31):</span>
+        This site now runs on Solana mainnet; the previous mainnet mother and child coins are retired and must not be used. The mainnet contract has been upgraded to the Vaul release <span className="font-mono text-[11px]">fair_core.so</span> (1,183,576 B, SHA-256 <span className="font-mono text-[11px] break-all">a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04</span>, 39 instructions). Child-token issuance is open; the new mother coin has not launched yet — timing will be announced officially. The old Devnet environment is closed and kept only as historical test evidence.
       </div>
 
       <div className="wp-card anim-fade-up mt-8 p-6 text-sm leading-7 text-gray-600">
@@ -665,7 +665,7 @@ function EnBody() {
         The launch runs through an on-chain bonding curve — not a self-hosted public sale, and not dumping all supply into a pool at once. The reason is that pool depth depends only on the SOL side: pouring in all the supply just pushes the unit price to a very low level, where a single large buy takes several percent of supply. A curve makes pricing public and turns the SOL it raises directly into pool depth.
       </p>
       <p className="mt-3 text-sm leading-7 text-black/70">
-        This mechanism is now deployed and running on <span className="font-semibold text-black">Devnet</span> with the frozen release candidate; the previous mainnet launch (2026-12-25) is retired in full. The parameters below reflect the frozen RC's measured and design values: the graduation threshold is 100 SOL, the start price is about 0.0000000510204 SOL per token, and the migration price is about 0.0000004 SOL per token. Live Devnet curve progress is read on-chain on the site.
+        This mechanism is now deployed and running on <span className="font-semibold text-black">Solana mainnet</span>; the previous mainnet launch (2026-12-25) is retired in full. The parameters below reflect the mainnet release design values: the graduation threshold is 100 SOL, the start price is about 0.0000000510204 SOL per token, and the migration price is about 0.0000004 SOL per token. Live mainnet curve progress is read on-chain on the site.
       </p>
       <div className="mt-3 overflow-x-auto wp-card">
         <table className="w-full text-sm">
@@ -717,7 +717,7 @@ function EnBody() {
       <h2 className="mt-12 text-xl font-bold text-black">4. Verifiability and Audit</h2>
       <ul className="mt-4 space-y-1.5 pl-5 text-sm leading-7 text-black/70">
         <li className="list-disc">Contract source is open, built with Solana&apos;s verifiable build so the artifact matches the on-chain bytes</li>
-        <li className="list-disc">No third-party audit is performed for this launch (stated plainly, not dressed up as “audited”): this release is covered by internal review and a full local/Devnet on-chain regression (records on the audit page); a final clean regression will run before the mainnet upgrade. Auditing is a separate post-launch track; once done, the auditor, the full report and every finding (including unresolved ones) will be published with no selective disclosure</li>
+        <li className="list-disc">No third-party audit is performed for this launch (stated plainly, not dressed up as “audited”): this release is covered by internal review and a full local/Devnet on-chain regression record (on the audit page); the mainnet upgrade is complete. Auditing is a separate post-launch track; once done, the auditor, the full report and every finding (including unresolved ones) will be published with no selective disclosure</li>
         <li className="list-disc">All authority revocations happen inside the launch transaction and can be traced by anyone in a block explorer</li>
         <li className="list-disc">
           Immutability clause (item 4): the core rules are compile-time constants — VAUL tax 40 / 30 / 20 / 10, launch tax 85 / 10 / 5, the 1.5% curve and 0.5% post-migration fees, the supply splits 70 / 25 / 5 and 74 / 26 / 0, the 100 SOL migration threshold (checked verbatim against the table on chain), the mother coin&apos;s 5% allocation with a 180-day cliff plus ten monthly releases, the 0.01 SOL launch fee, exactly 5 SOL per liquidity top-up, the 5 SOL buyback cap and the 20–200 SOL dividend round; mint, freeze and metadata update authorities are all revoked at launch. The whole program has exactly 7 <span className="font-mono text-xs">set_*</span> instructions, all admin-only: <span className="font-mono text-xs">set_ops_owner</span> (operations receiver), <span className="font-mono text-xs">set_dividend_authority</span> (dividend signer), <span className="font-mono text-xs">set_ops</span> (buyback / routine executor), <span className="font-mono text-xs">set_paused</span> (global stop — it can only halt, never change a parameter), the whitelist toggles <span className="font-mono text-xs">set_curve_active</span> / <span className="font-mono text-xs">set_damm_active</span> (new registrations only; live tokens keep running), and <span className="font-mono text-xs">set_exit_active</span> (third-exit switch). Admin itself moves in two steps (<span className="font-mono text-xs">propose_admin</span> → the new admin signs <span className="font-mono text-xs">accept_admin</span>), never in one transaction. There is no set_params, close, migrate or set_upgrade_authority, and no entry point that adjusts fees, splits or the migration threshold. The operations receiver is a <span className="font-semibold text-black">2-of-3 multisig</span> (Squads v4) — spending needs 2 of 3; if the multisig is not ready at launch, a single key holds the slot first and is rotated over through the admin&apos;s <span className="font-mono text-xs">set_ops_owner</span>. Rotation always takes the admin signature, never the current holder&apos;s self-sign. The upgrade authority is held by the deploy key at mainnet launch (single key during the grey period, moved to a multisig once stable); renouncing is a separate step afterwards, after which the chain shows <span className="font-mono text-xs">Upgrade Authority: none</span>.
@@ -733,7 +733,7 @@ function EnBody() {
       <ol className="mt-4 space-y-2 text-sm leading-7 text-black/70">
         <li>Phase 1　Contract development and internal testing, whitepaper finalized (done)</li>
         <li>Phase 2　Full end-to-end rehearsal on devnet plus internal review (done; no third-party audit at launch, auditing is a separate post-launch track)</li>
-        <li>Phase 3　Devnet freeze and regression (complete); mainnet upgrade, new mother launch and first dividend settlement follow after the mainnet RC upgrade</li>
+        <li>Phase 3　Mainnet upgrade, on-chain source verification and child-token issuance open (complete); new mother launch and first dividend settlement to follow later</li>
         <li>Phase 4　Multi-token dashboard, tax parameter template library (in progress)</li>
       </ol>
       <p className="mt-3 text-xs text-black/40">Completed phases carry their actual completion date; open phases carry no date — promising a date and missing it damages trust more than promising nothing.</p>

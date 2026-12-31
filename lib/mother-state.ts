@@ -1,5 +1,6 @@
 import { Connection, PublicKey } from '@solana/web3.js';
 import { CONFIG_OFF, TOKEN_CONFIG_OFF } from '@/lib/layout';
+import { isRetiredMint } from '@/lib/retired-pools';
 
 export const DEFAULT_PUBKEY = '11111111111111111111111111111111';
 export const TOKEN_CONFIG_SIZE = 550;
@@ -132,6 +133,11 @@ export async function countLaunchedTokens(
       if (d.length < TOKEN_CONFIG_OFF.exitProgram + 32) continue;
       if (isPlaceholderTokenConfig(d)) continue;
       if (isTokenConfigRetired(d)) continue;
+      const mint = new PublicKey(
+        d.subarray(TOKEN_CONFIG_OFF.mint, TOKEN_CONFIG_OFF.mint + 32),
+      ).toBase58();
+      // 旧主网 FAIR 的 TokenConfig 仍留在链上，不能算进当前已发币数。
+      if (isRetiredMint(mint)) continue;
       count += 1;
     }
     return count;
