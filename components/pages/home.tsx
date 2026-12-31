@@ -126,7 +126,7 @@ export default function HomeContent({ lang }: { lang: Lang }) {
   }, [network.id]);
 
   const mother = p?.pools.find((x) => x.isMother);
-  const live = !!p && (p.pools?.length ?? 0) > 0;
+  const live = !!p?.ok;
   const cluster = network.id === 'mainnet' ? '' : '?cluster=devnet';
   const programId = guard === 'ok' ? network.programId || '' : '';
   const fairMint = p?.motherLaunched ? p.motherMint : '';
