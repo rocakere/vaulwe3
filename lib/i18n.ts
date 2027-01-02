@@ -1,6 +1,13 @@
-export type Lang = 'zh' | 'en';
+import type { Lang } from './locales';
+import zhHant from './locale-dict/zh-Hant.json';
+import ja from './locale-dict/ja.json';
+import ko from './locale-dict/ko.json';
+import pt from './locale-dict/pt.json';
 
-const zh = {
+export * from './locales';
+export type { Lang };
+
+export const zh = {
   nav: {
     home: '首页',
     core: '核心理念',
@@ -302,7 +309,7 @@ const zh = {
   },
 };
 
-const en: typeof zh = {
+export const en: typeof zh = {
   nav: {
     home: 'Home',
     core: 'Core',
@@ -604,13 +611,11 @@ const en: typeof zh = {
   },
 };
 
-export const dict = { zh, en };
-
-export function langFromPath(pathname: string | null | undefined): Lang {
-  return pathname && pathname.startsWith('/zh') ? 'zh' : 'en';
-}
-
-export function pathFor(lang: Lang, path = '/'): string {
-  if (lang === 'zh') return path === '/' ? '/zh' : `/zh${path}`;
-  return path;
-}
+export const dict: Record<Lang, typeof zh> = {
+  zh,
+  en,
+  'zh-Hant': zhHant as typeof zh,
+  ja: ja as typeof zh,
+  ko: ko as typeof zh,
+  pt: pt as typeof zh,
+};

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { dict, pathFor, type Lang } from '@/lib/i18n';
+import { tf, tx } from '@/lib/tx';
 import { VAULTS } from '@/lib/addresses';
 import { fmtUsd } from '@/lib/usd';
 import { useNetwork } from '@/components/solana-provider';
@@ -236,12 +237,14 @@ export default function HomeContent({ lang }: { lang: Lang }) {
                     <span className="font-semibold tabular-nums text-white">{launched ?? '—'}</span>
                     {launched === 1 ? 'token launched' : 'tokens launched'}
                   </>
-                ) : (
+                ) : lang === 'zh' ? (
                   <>
                     已发币
                     <span className="font-semibold tabular-nums text-white">{launched ?? '—'}</span>
                     枚
                   </>
+                ) : (
+                  tf(lang, '{count} tokens launched', { count: launched ?? '—' })
                 )}
               </span>
             </div>
@@ -345,7 +348,7 @@ export default function HomeContent({ lang }: { lang: Lang }) {
               </Row>
 
               {mother && mother.priceUsd ? (
-                <Row k={lang === 'en' ? 'Price' : '价格'}>
+                <Row k={tx(lang, 'Price', '价格')}>
                   <span className="tabular-nums">{fmtUsd(mother.priceUsd)}</span>
                 </Row>
               ) : null}
@@ -549,9 +552,9 @@ export default function HomeContent({ lang }: { lang: Lang }) {
                     {wide && (
                       <div className="mt-4 flex flex-wrap gap-2">
                         {[
-                          lang === 'en' ? 'No unlock instruction' : '无解锁指令',
-                          lang === 'en' ? 'No migrate instruction' : '无迁移指令',
-                          lang === 'en' ? 'Locked NFT owned by Token-2022' : '锁定 NFT 归 Token-2022 持有',
+                          tx(lang, 'No unlock instruction', '无解锁指令'),
+                          tx(lang, 'No migrate instruction', '无迁移指令'),
+                          tx(lang, 'Locked NFT owned by Token-2022', '锁定 NFT 归 Token-2022 持有'),
                         ].map((chip) => (
                           <span
                             key={chip}
@@ -688,7 +691,7 @@ export default function HomeContent({ lang }: { lang: Lang }) {
                     }`}
                   >
                     <span className={`h-1 w-1 rounded-full ${v.tag ? 'bg-[#00C2FF]' : 'bg-[#14F195]'}`} />
-                    {v.tag ?? (lang === 'en' ? 'live' : '实时')}
+                    {v.tag ?? tx(lang, 'live', '实时')}
                   </span>
                 </div>
 
@@ -796,7 +799,7 @@ export default function HomeContent({ lang }: { lang: Lang }) {
                       {pool.symbol || pool.name || '—'}
                     </span>
                     <span className="block truncate text-[11px] text-white/35">
-                      {pool.isMother ? (lang === 'en' ? 'Genesis · mother' : '创世 · 母币') : lang === 'en' ? 'Sub-token' : '子币'}
+                      {pool.isMother ? tx(lang, 'Genesis · mother', '创世 · 母币') : tx(lang, 'Sub-token', '子币')}
                     </span>
                   </span>
                   {pool.isMigrated && (

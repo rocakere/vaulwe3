@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
 import { dict, pathFor, type Lang } from '@/lib/i18n';
+import { tf, tx } from '@/lib/tx';
 import { useNetwork } from '@/components/solana-provider';
 import { isHiddenPool } from '@/lib/hidden-pools';
 import TradePanel from '@/components/trade-panel';
@@ -65,17 +66,17 @@ function fmtCompact(v: number | null | undefined): string {
   return `$${v.toFixed(v < 10 ? 2 : 0)}`;
 }
 
-function timeAgo(ap: number, nowSlot: number | null, en: boolean): string {
+function timeAgo(ap: number, nowSlot: number | null, lang: Lang): string {
   if (!ap) return '—';
   let createdSec: number | null = null;
   if (ap > 1.5e9) createdSec = ap;
   else if (nowSlot != null) createdSec = Math.floor(Date.now() / 1000 - (nowSlot - ap) * 0.4);
   if (createdSec == null) return '—';
   const d = Math.max(0, Math.floor(Date.now() / 1000) - createdSec);
-  if (d < 60) return en ? 'just now' : '刚刚';
-  if (d < 3600) return en ? `${Math.floor(d / 60)}m ago` : `${Math.floor(d / 60)} 分钟前`;
-  if (d < 86400) return en ? `${Math.floor(d / 3600)}h ago` : `${Math.floor(d / 3600)} 小时前`;
-  return en ? `${Math.floor(d / 86400)}d ago` : `${Math.floor(d / 86400)} 天前`;
+  if (d < 60) return tx(lang, 'just now', '刚刚');
+  if (d < 3600) return tf(lang, '{n}m ago', { n: Math.floor(d / 60) }, `${Math.floor(d / 60)} 分钟前`);
+  if (d < 86400) return tf(lang, '{n}h ago', { n: Math.floor(d / 3600) }, `${Math.floor(d / 3600)} 小时前`);
+  return tf(lang, '{n}d ago', { n: Math.floor(d / 86400) }, `${Math.floor(d / 86400)} 天前`);
 }
 
 const TOKEN_2022 = new PublicKey('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb');
@@ -95,7 +96,16 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
   const [toast, setToast] = useState('');
   const [nowSlot, setNowSlot] = useState<number | null>(null);
   const [copied, setCopied] = useState('');
-  const tabs = en ? TABS_EN : TABS;
+  const tabs = lang === 'en'
+    ? TABS_EN
+    : lang === 'zh'
+      ? TABS
+      : [
+          tx(lang, 'Newest', '最新发射'),
+          tx(lang, 'Graduating', '即将毕业'),
+          tx(lang, 'Migrated', '已迁移'),
+          tx(lang, 'My Holdings', '我的持仓'),
+        ];
   // Mainnet curve trading is live; a graduated token without an indexed DAMM pool has no on-site venue.
   const venueOf = (p: Pool): 'curve' | 'damm' | null => (p.isMigrated ? (p.dammPool ? 'damm' : null) : 'curve');
 
@@ -157,9 +167,23 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
     setTimeout(() => setCopied(''), 1500);
   };
 
-  const labels = en
+  const labels = lang === 'en'
     ? { mc: 'MC', liq: 'Liquidity', migrated: 'Migrated', live: 'Live', mother: 'Mother', none: 'Nothing here yet.', copy: 'Copy', copied: 'Copied', page: 'Page', buy: 'Buy / Sell', tokens: 'launched' }
-    : { mc: '市值', liq: '流动性', migrated: '已迁移', live: '曲线中', mother: '母币', none: '这里还空着。', copy: '复制', copied: '已复制', page: '页', buy: '买入 / 卖出', tokens: '个发射' };
+    : lang === 'zh'
+      ? { mc: '市值', liq: '流动性', migrated: '已迁移', live: '曲线中', mother: '母币', none: '这里还空着。', copy: '复制', copied: '已复制', page: '页', buy: '买入 / 卖出', tokens: '个发射' }
+      : {
+          mc: tx(lang, 'MC'),
+          liq: tx(lang, 'Liquidity'),
+          migrated: tx(lang, 'Migrated'),
+          live: tx(lang, 'Live'),
+          mother: tx(lang, 'Mother'),
+          none: tx(lang, 'Nothing here yet.'),
+          copy: tx(lang, 'Copy'),
+          copied: tx(lang, 'Copied'),
+          page: tx(lang, 'Page'),
+          buy: tx(lang, 'Buy / Sell'),
+          tokens: tx(lang, 'launched'),
+        };
 
   const marketCap = (p: Pool) => {
     if (p.priceUsd == null || !p.supply) return null;
@@ -173,7 +197,7 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-black/50">
         <span>
-          {en ? 'Network' : '网络'}：<b className="text-black/70">{network.label}</b>
+          {tx(lang, 'Network', '网络')}：<b className="text-black/70">{network.label}</b>
         </span>
         {data?.stats.poolCount != null && (
           <span>
@@ -182,7 +206,7 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
         )}
         {data?.threshold ? (
           <span>
-            {en ? 'Graduation cap' : '毕业阈值'}：<b className="text-black/70">{sol(data.threshold, 2)} SOL</b>
+            {tx(lang, 'Graduation cap', '毕业阈值')}：<b className="text-black/70">{sol(data.threshold, 2)} SOL</b>
           </span>
         ) : null}
         {data && !data.ok && data.reason ? <span className="text-amber-600">{data.reason}</span> : null}
@@ -204,10 +228,10 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
       </div>
 
       {loading && !data ? (
-        <div className="mt-8 text-sm text-black/50">{en ? 'Reading chain…' : '正在读取链上数据…'}</div>
+        <div className="mt-8 text-sm text-black/50">{tx(lang, 'Reading chain…', '正在读取链上数据…')}</div>
       ) : shown.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-black/15 bg-white/50 p-10 text-center text-sm text-black/50">
-          {active === 3 && !publicKey ? (en ? 'Connect a wallet to see your holdings.' : '连上钱包才能看到持仓。') : labels.none}
+          {active === 3 && !publicKey ? tx(lang, 'Connect a wallet to see your holdings.', '连上钱包才能看到持仓。') : labels.none}
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
@@ -278,7 +302,7 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
                       >
                         {copied === p.mint ? labels.copied : `${p.mint.slice(0, 4)}…${p.mint.slice(-4)}`}
                       </button>
-                      <span className="flex-none">{timeAgo(p.activationPoint, nowSlot, en)}</span>
+                      <span className="flex-none">{timeAgo(p.activationPoint, nowSlot, lang)}</span>
                     </div>
                   </div>
                 </Link>
@@ -324,9 +348,9 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
       )}
 
       <div className="mt-8 flex items-center justify-between text-xs text-black/45">
-        <span>{data ? `${en ? 'Updated' : '更新于'} ${new Date(data.fetchedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false })} UTC` : ''}</span>
+        <span>{data ? `${tx(lang, 'Updated', '更新于')} ${new Date(data.fetchedAt).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false })} UTC` : ''}</span>
         <Link href={pathFor(lang, '/launch')} className="font-semibold text-purple-700 underline">
-          {en ? 'Launch a token →' : '去发一个 →'}
+          {tx(lang, 'Launch a token →', '去发一个 →')}
         </Link>
       </div>
 
@@ -345,11 +369,11 @@ export default function ExplorePage({ lang }: { lang: Lang }) {
           priceUsd={trade.priceUsd ?? null}
           name={trade.name}
           symbol={trade.symbol}
-          lang={lang === 'en' ? 'en' : 'zh'}
+          lang={lang}
           onClose={() => setTrade(null)}
           onDone={(sig) => {
             setTrade(null);
-            setToast(en ? `Swap confirmed: ${sig.slice(0, 10)}…` : `交易已确认：${sig.slice(0, 10)}…`);
+            setToast(tf(lang, 'Swap confirmed: {sig}…', { sig: sig.slice(0, 10) }, `交易已确认：${sig.slice(0, 10)}…`));
             setTimeout(() => setToast(''), 8000);
             load();
           }}

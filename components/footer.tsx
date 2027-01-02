@@ -53,7 +53,7 @@ export default function Footer() {
   const pathname = usePathname() || '/';
   const lang = langFromPath(pathname);
   const t = dict[lang].footer;
-  const docsHref = lang === 'zh' ? '/zh/whitepaper' : '/whitepaper';
+  const docsHref = pathFor(lang, '/whitepaper');
   const dark: boolean = true;
 
   if (!dark) {
@@ -176,7 +176,7 @@ export default function Footer() {
               href={REPO_CONTRACT}
               target="_blank"
               rel="noopener noreferrer"
-              title={`${REPO_CONTRACT} · commit ${AUDIT.sourceCommit}（源码镜像 commit）`}
+              title={`${REPO_CONTRACT} · commit ${AUDIT.sourceCommit}`}
               className="transition-colors hover:text-white"
             >
               {t.buildLabel} <span className="text-white/70">{AUDIT.sourceCommit}</span>

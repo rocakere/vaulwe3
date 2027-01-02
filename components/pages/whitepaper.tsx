@@ -1,8 +1,11 @@
 import type { Lang } from '@/lib/i18n';
 import { REPO_CONTRACT, REPO_SITE } from '@/lib/repo';
+import Localized from '@/components/localized';
 
 export default function WhitepaperPage({ lang }: { lang: Lang }) {
-  return lang === 'en' ? <EnBody /> : <ZhBody />;
+  if (lang === 'en') return <EnBody />;
+  if (lang === 'zh') return <ZhBody />;
+  return <Localized lang={lang}>{EnBody()}</Localized>;
 }
 
 function ZhBody() {

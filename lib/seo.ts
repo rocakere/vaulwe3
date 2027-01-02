@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { LANGS, LOCALE_INFO, pathFor, stripLocale, type Lang } from './locales';
 
 export const SITE_URL = 'https://vaul.one';
 export const SITE_NAME = 'VAUL';
@@ -6,12 +7,11 @@ export const OG_IMAGE_EN = '/og/vaul-og.png';
 export const OG_IMAGE_ZH = '/og/vaul-og-zh.png';
 
 type PageMetaInput = {
-  lang: 'en' | 'zh';
+  lang: Lang;
   title: string;
   description: string;
+  /** Path with or without a locale prefix; it is normalized for the given lang. */
   path: string;
-  altPath?: string;
-  altLang?: 'en' | 'zh';
   image?: string | null;
   noindex?: boolean;
 };
@@ -21,36 +21,37 @@ export function pageMetadata({
   title,
   description,
   path,
-  altPath,
-  altLang,
   image,
   noindex,
 }: PageMetaInput): Metadata {
   const img = image === undefined ? (lang === 'zh' ? OG_IMAGE_ZH : OG_IMAGE_EN) : image;
+  const basePath = stripLocale(path);
+  const canonical = pathFor(lang, basePath);
+
   const languages: Record<string, string> = {};
-  if (altPath && altLang) {
-    languages[altLang === 'zh' ? 'zh-CN' : 'en-US'] = altPath;
-    languages[lang === 'zh' ? 'zh-CN' : 'en-US'] = path;
+  for (const locale of LANGS) {
+    languages[LOCALE_INFO[locale].hreflang] = pathFor(locale, basePath);
   }
-  languages['x-default'] = lang === 'zh' ? altPath ?? path : path;
+  languages['x-default'] = pathFor('en', basePath);
 
   const images = img ? [{ url: img, width: 1200, height: 630, alt: SITE_NAME }] : undefined;
+  const alternateLocale = LANGS.filter((locale) => locale !== lang).map((locale) => LOCALE_INFO[locale].ogLocale);
 
   return {
     title: { absolute: title },
     description,
     alternates: {
-      canonical: path,
-      ...(altPath ? { languages } : {}),
+      canonical,
+      languages,
     },
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
       title,
       description,
-      url: path,
-      locale: lang === 'zh' ? 'zh_CN' : 'en_US',
-      ...(altPath ? { alternateLocale: [lang === 'zh' ? 'en_US' : 'zh_CN'] } : {}),
+      url: canonical,
+      locale: LOCALE_INFO[lang].ogLocale,
+      alternateLocale,
       ...(images ? { images } : {}),
     },
     twitter: {

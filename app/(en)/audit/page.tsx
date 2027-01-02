@@ -1,0 +1,15 @@
+import type { Metadata } from 'next';
+import AuditPage from '@/components/pages/audit';
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
+  lang: 'en',
+  title: 'Security Review | VAUL',
+  description:
+    'Internal security review and on-chain regression for the VAUL protocol. Not a third-party audit.',
+  path: '/audit',
+});
+
+export default function Page() {
+  return <AuditPage lang="en" />;
+}

@@ -1,0 +1,380 @@
+{
+  "nav": {
+    "home": "Home",
+    "core": "Core",
+    "whitepaper": "Whitepaper",
+    "audit": "Audit",
+    "explore": "Explore",
+    "help": "Help",
+    "launch": "토큰 출시",
+    "launchShort": "Launch",
+    "menu": "Menu",
+    "connect": "지갑 연결",
+    "langZh": "中文",
+    "langEn": "English",
+    "soon": "soon",
+    "auditTip": "감사 보고서 진행 중 - 아직 제공되지 않음",
+    "exploreTip": "개발 중인 토큰 탐색기 — 아직 사용할 수 없음"
+  },
+  "footer": {
+    "tagline": "Vaul・Solana 공정 출시 토큰 표준",
+    "docs": "Documentation",
+    "x": "X (트위터)",
+    "telegram": "Telegram",
+    "contractRepo": "계약 출처(GitHub)",
+    "siteRepo": "웹사이트 출처(GitHub)",
+    "dev": "개발사: Vaul 팀",
+    "contact": "문의 : @rocake118 (Telegram)",
+    "risk": "⚠️ 암호화폐는 위험성이 높습니다. DYOR. 투자 조언이 아닙니다.",
+    "brandDesc": "Vaul — 불변의 경제성과 영구적으로 잠긴 LP를 갖춘 Solana 출시 표준입니다.",
+    "colProtocol": "Protocol",
+    "colEcosystem": "Ecosystem",
+    "colTools": "Tools",
+    "overview": "Overview",
+    "securityReview": "보안 검토",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "copyright": "© 2026 바울",
+    "buildLabel": "source"
+  },
+  "home": {
+    "badge": "MAINNET · 체인 데이터 동기화",
+    "badgeLive": "MAINNET · 온체인에서 실행",
+    "title1": "계약서에 하드코딩된 규칙",
+    "title2": "Solana-네이티브 런치패드",
+    "titleGrad": "한 번의 클릭으로 토큰을 실행하세요",
+    "subtitle": "수수료 라우팅, 자동 소각, 보유자에 대한 수수료 공유 및 LP 잠금이 컴파일 타임 상수인 Solana 출시 표준 — Telegram의 약속이 아닙니다.",
+    "chips": [
+      "소스 검증 가능한 빌드",
+      "민트 없음 · 동결 없음",
+      "LP 잠김 PDA"
+    ],
+    "ctaLaunch": "토큰 출시",
+    "ctaWhitepaper": "백서 읽기",
+    "statusLabel": "발급현황",
+    "statusVerified": "온체인 검증됨",
+    "statusSyncing": "필드 동기화",
+    "stProgram": "프로그램 ID",
+    "stFairMint": "VAUL 민트",
+    "stSupply": "총 공급량",
+    "stBurned": "Burned",
+    "stTotalDividends": "배당총액",
+    "stLp": "LP 상태",
+    "stLpLocked": "잠김 · 영구",
+    "stLpPending": "수영장을 기다리고 있다",
+    "liveFrom": "라이브 출처",
+    "motherPool": "마더 코인 곡선",
+    "details": "Details",
+    "trustLabel": "내장 및 통합",
+    "howEyebrow": "작동 원리",
+    "howTitle": "4단계, 재량권 없음",
+    "howSub": "아래의 모든 단계는 운영자 작업이 아닌 프로그램 지침입니다.",
+    "steps": [
+      {
+        "t": "Create",
+        "d": "한 번의 클릭으로 핀 공급, 곡선 및 풀이 제공됩니다. 동일한 원자 거래로 토지를 생성하고 처음 구매합니다."
+      },
+      {
+        "t": "수수료 분할",
+        "d": "세금은 40/30/20/10 소각, 보유 수수료 공유, 유동성 및 운영을 위해 코드별로 전달됩니다."
+      },
+      {
+        "t": "재구매 및 소각",
+        "d": "Timed burns at a fixed ratio keep deflation predictable and provable on chain."
+      },
+      {
+        "t": "수수료 분담",
+        "d": "Merkle 나무는 소유물에서 만들어집니다. 보유자는 이 사이트에서 직접 SOL를 주장합니다."
+      }
+    ],
+    "tokEyebrow": "Tokenomics",
+    "tokTitle": "수수료 라우팅 분석",
+    "tokMotherTag": "마더 코인 · VAUL",
+    "tokCenter": "40/30/20/10",
+    "tokCenterSub": "수수료 라우팅",
+    "tokLegend": [
+      {
+        "t": "환매 및 소각",
+        "d": "계약이 다시 구매되고 자동으로 소각됩니다.",
+        "p": "40%"
+      },
+      {
+        "t": "보유자에게 수수료 공유",
+        "d": "Merkle 청구권, 보유 지분으로 지급",
+        "p": "30%"
+      },
+      {
+        "t": "Liquidity",
+        "d": "유동성 풀에 주입되어 영구적으로 잠김",
+        "p": "20%"
+      },
+      {
+        "t": "Operations",
+        "d": "2-3 다중 서명(Squads v4), 회전 가능",
+        "p": "10%"
+      }
+    ],
+    "tokNoteMother": "출시 후에는 비율을 변경할 수 없습니다. 온체인 설정자가 없습니다.",
+    "tokSubTag": "하위 토큰 · 출시 때마다",
+    "tokSubCenter": "85/10/5",
+    "tokSubCenterSub": "수수료 분할",
+    "tokLegendSub": [
+      {
+        "t": "Creator",
+        "d": "출시 시 선택: 크리에이터 지갑 / VAUL 유동성 금고 / 자체 프로그램 계정",
+        "p": "85%"
+      },
+      {
+        "t": "환매 및 소각",
+        "d": "계약이 다시 구매되어 소각됩니다 VAUL",
+        "p": "10%"
+      },
+      {
+        "t": "Liquidity",
+        "d": "VAUL 유동성 풀에 주입되어 영구적으로 잠김",
+        "p": "5%"
+      }
+    ],
+    "tokNoteSub": "85 / 10 / 5 분할은 출시 후에 변경할 수 없습니다. 온체인 설정자가 없습니다.",
+    "advEyebrow": "핵심 장점",
+    "advTitle": "계약의 내용",
+    "cards": [
+      {
+        "t": "수수료 재활용",
+        "d": "징수된 세금은 유동성, 보유자 수수료 공유 및 운영으로 자동으로 분할됩니다. 수동 출금 경로가 존재하지 않습니다.",
+        "m": "분할 테이블 보기"
+      },
+      {
+        "t": "자동 굽기",
+        "d": "Timed burns at a fixed ratio, executed by the program. Supply shrinks on a schedule you can predict.",
+        "m": "화상 기록 보기"
+      },
+      {
+        "t": "보유자에게 수수료 공유",
+        "d": "Merkle 청구 테이블은 VAUL 보유물(여기서 보유자 청구 SOL)로부터 생성됩니다.",
+        "m": "내 청구서를 확인하세요"
+      },
+      {
+        "t": "LP가 영구적으로 잠겼습니다.",
+        "d": "Liquidity from the initial pool and every later top-up is locked in a program PDA. There is no unlock instruction, no migrate instruction, no reprice entry. The single most common rug vector is removed by construction.",
+        "m": "잠금 증명 보기"
+      }
+    ],
+    "secEyebrow": "Security",
+    "secTitle1": "검증 가능,",
+    "secTitle2": "아직 하지 못한 부분도 포함해서",
+    "secKpi": [
+      {
+        "v": "모두 합격",
+        "l": "온체인 읽기 전용"
+      },
+      {
+        "v": "Match",
+        "l": "빌드 = 온체인"
+      },
+      {
+        "v": "39",
+        "l": "Instructions"
+      }
+    ],
+    "secHashLabel": "프로그램 해시(메인넷 출시)",
+    "secNoAudit": "아직 제3자 감사가 없습니다. 이는 OtterSec/Neodyme 계층 감사가 아닌 내부 검토와 메인넷 읽기 전용 확인 기록입니다. 달리 암시하는 대신 그렇게 표시합니다.",
+    "secReview": "전체 리뷰 읽기",
+    "secSource": "계약 소스",
+    "secBoundary": "권한 경계",
+    "secBoundaryLead": "경제적 매개변수는 불변입니다. 세 개의 표면만 이동되며 각각 관리자가 서명합니다.",
+    "secBoundaryItems": [
+      "3개의 회전 가능한 주소(운영/환매 운영자/배당 서명자)",
+      "화이트리스트 등록 및 토글",
+      "글로벌 일시정지 스위치"
+    ],
+    "secBoundaryWho": [
+      "admin",
+      "admin",
+      "admin"
+    ],
+    "treEyebrow": "Treasury",
+    "treTitle": "공공 잔액, 공공 흐름",
+    "treDividend": "배당금 금고",
+    "treOps": "운영 금고",
+    "treOpsTag": "10% 공유",
+    "treOpsWallet": "작업 수신기(2-of-3 다중 서명 · Squads v4)",
+    "treThreshold": "배당 기준액",
+    "treShare": "두 금고 중",
+    "treTba": "TBA · 배포 후 게시됨",
+    "treCopy": "copy",
+    "treView": "Solscan",
+    "treHidden": "유동성에는 별도의 저장소가 없습니다. 졸업 시 원자적으로 주입되고 영구적으로 잠겨 있습니다.",
+    "expEyebrow": "Explore",
+    "expTitle": "Vaul에서 출시됨",
+    "expAll": "모든 토큰",
+    "expEmpty": "풀이 생성되는 순간 다음 실행이 여기에 나타납니다.",
+    "expCurve": "Curve",
+    "expMigrated": "Migrated",
+    "faqEyebrow": "FAQ",
+    "faqTitle": "불편한 질문들",
+    "faqs": [
+      {
+        "q": "제3자에 의해 감사를 받았나요?",
+        "a": "아니요. 출시 시에는 제3자 감사가 없습니다. 이는 내부 검토와 로컬 회귀 및 읽기 전용 메인넷 검증입니다. 감사 페이지에는 감사로 위장하는 대신 모든 점검과 그 경계가 나열됩니다."
+      },
+      {
+        "q": "팀이 유동성을 끌어낼 수 있나요?",
+        "a": "아니요. LP는 잠금 해제 지침이나 마이그레이션 지침이 없는 프로그램 소유 PDA입니다."
+      },
+      {
+        "q": "실제로 배당금은 언제 받나요?",
+        "a": "배당 기관이 체인에 Merkle 루트를 게시하면 각 라운드가 열립니다. 청구하려면 여기에 증거를 제출하세요. 아주 작은 자산은 임대 후 비경제적일 수 있습니다. 이에 대한 절충안을 공개합니다."
+      },
+      {
+        "q": "팀은 여전히 무엇을 바꿀 수 있나요?",
+        "a": "2개의 트리거 임계값, 3개의 수신 주소 및 원샷 핀. 비율과 보관 대상은 변경할 수 없습니다."
+      }
+    ],
+    "risk": "암호화폐 자산은 위험도가 높습니다. 이 사이트의 어떤 내용도 투자 조언이 아닙니다. DYOR.",
+    "ctaTitle1": "다음과 같은 토큰을 배송하세요.",
+    "ctaTitle2": "강렬할 수 없습니다.",
+    "ctaSub": "동일한 프로그램, 동일한 상수, 모든 출시. 배포하기 전에 사양을 읽어보세요.",
+    "copy": "copy"
+  },
+  "launch": {
+    "title": "토큰 출시",
+    "sub": "Deploy a Solana token with fixed fees, an 85 / 10 / 5 split and auto-liquidity",
+    "notice": "This launch really creates a Token-2022 token: 6 decimals, 1 billion supply, fixed fees (1.5% on the curve, 0.5% in the post-migration pool, both settled in SOL at fill time — wallet-to-wallet transfers are free). Fees, migration threshold and supply split are fixed by the protocol template and cannot be edited here. You choose the name/symbol/URI and the 85% exit, which is written once in the launch transaction and can never change afterwards. Launching also costs a flat 0.01 SOL fee (into the operations vault); account rent and network fees are paid by your wallet. Pool creation and the first buy run atomically in one transaction.",
+    "fName": "토큰 이름",
+    "phName": "예를 들어 바울 토큰",
+    "fSymbol": "토큰 심볼",
+    "phSymbol": "예를 들어 VAUL",
+    "fPreview": "미리보기 표시(티커 및 세부정보 페이지: 먼저 굵은 기호, 뒤에 회색 이름)",
+    "fSupply": "총 공급량(고정, 편집 불가)",
+    "fDecimals": "소수(고정)",
+    "fDev": "첫 구매(선택사항, SOL)",
+    "phDev": "비워두기 = 구매 불가",
+    "devHint": "풀 생성 및 첫 번째 구매는 동일한 트랜잭션에서 원자적으로 실행됩니다. 구매는 풀이 생성된 경우에만 실행되고, 실패하면 전체 트랜잭션이 롤백되며, 한 트랜잭션 내에 아무것도 삽입될 수 없으므로 개시 가격이 샌드위치에 포함될 수 없습니다. 금액 한도 없음 — SOL가 곡선으로 곧바로 이동하고 토큰이 지갑으로 이동합니다.",
+    "alertDevBuy": "첫 구매 금액이 잘못되었습니다.",
+    "poolAddr": "본딩 커브 풀",
+    "buySig": "생성+첫 구매 서명",
+    "poolSkipped": "DBC 파트너 구성이 구성되지 않았습니다. 풀 생성 및 첫 구매를 건너뛰었습니다(토큰만 해당).",
+    "fImage": "토큰 이미지",
+    "uploadPick": "업로드할 이미지를 클릭하거나 드롭하세요.",
+    "uploadHint": "PNG / JPG - 512x512, 최대 100KB로 자동 압축됨",
+    "uploadChange": "이미지 변경",
+    "uploadRemove": "Remove",
+    "fDesc": "Description",
+    "fWeb": "웹사이트(선택사항)",
+    "fX": "X / 트위터(선택사항)",
+    "fTg": "Telegram (선택사항)",
+    "taxTitle": "거래 수수료: 1.5% 곡선에서, 0.5% 마이그레이션 후 - 편집 불가능",
+    "taxLine": "The curve charges 1.5%, the DAMM v2 pool charges 0.5% after graduation — both on the SOL side only, split 85 / 10 / 5 automatically: 85% to the exit chosen at launch, 10% to buy back and burn VAUL, 5% into the VAUL liquidity vault (once the vault clears the 5 SOL tier, one 5 SOL top-up fires). Plain wallet transfers, OTC deals and CEX deposits cost nothing.",
+    "fDir": "납세 대상자(85% 구간 수령인)",
+    "dirCreator": "크리에이터 지갑(기본)",
+    "dirVault": "VAUL 유동성 금고(공익 프로젝트용)",
+    "dirProgram": "Creator program account (third exit, fixed at launch)",
+    "dirHint": "VAUL 유동성 금고를 선택하면 85% 레그가 생성자 지갑 대신 프로토콜 금고로 전송되어 전반적인 유동성이 심화됩니다.",
+    "dirProgramHint": "세 번째 출구: 85% 구간을 귀하가 지정한 프로그램 보유 계정(예: 자체 구축 배당금/소각 계약)으로 라우팅하여 출시된 토큰이 자체 가치를 확보하도록 합니다. 관리자 사전 등록 및 AllowedExit 화이트리스트가 필요하지 않습니다. 종료는 실행 트랜잭션 내부에 기록됩니다. 실행 후 바인딩, 설정자, 대체가 없습니다. 체인은 출시 시 네 가지 조건을 확인합니다. 대상이 시스템 프로그램에 의해 소유되지 않고(일반 지갑이 거부됨) 실행 가능한 프로그램 계정이 아니며 이 프로토콜의 자체 PDA 중 하나가 아니며 임대료가 면제됩니다. 자금이 들어오면 해당 프로그램의 논리에 따라 자금이 관리되며 플랫폼은 나중에 자금을 예약하지 않습니다.",
+    "dirProgramConfirm": "일단 출시되면 취소할 수 없습니다. 85% 레그는 해당 프로그램 계정으로 영원히 흘러갑니다. 플랫폼이나 제작자 모두 이를 리디렉션할 수 없습니다. 잘못된 주소는 출시 트랜잭션에 실패하고 모든 것을 롤백하므로 라우팅된 것처럼 보이지만 비용을 지불하는 토큰으로 끝나지 않습니다. 틱하기 전에 주소를 문자별로 확인하세요.",
+    "fRouteAddr": "프로그램 소유 대상 주소(dest)",
+    "walletNotice": "With a first buy, Phantom may show the red \"This dApp may be malicious\" block: the first buy and pool creation are one atomic bundle, so nobody can front-run the open. The first buy adds 6 instructions and 3 accounts (about 187 bytes) to the same transaction and makes it larger, so Phantom may show the red block — offering only \"Close\" and \"Continue anyway (unsafe)\", with no transaction details. vaul.one is not flagged as malicious. After checking that the address and amount in the wallet are correct, click \"Continue anyway (unsafe)\" to launch normally: it is one transaction, it cannot charge twice, and the 0.01 SOL platform fee is taken once. You can cancel too: closing the dialog cancels the launch and nothing is charged. With no first buy (amount 0), the red block does not appear.",
+    "slowHint": "아직도 지갑을 기다리고 있습니다. 서명 프롬프트가 나타나지 않거나 이미 닫혀 있으면 아무 것도 서명되지 않은 것입니다. \"토큰 실행\"을 다시 누르십시오. 자금이 사용되지 않으며 민트 예약이 재사용됩니다.",
+    "btnConnect": "지갑을 먼저 연결하세요",
+    "btnCheck": "구성 검증",
+    "btnLaunch": "토큰 출시",
+    "btnBusy": "실행 중…",
+    "launched": "출시 성공 — 토큰 주소:",
+    "alertFail": "실행 실패",
+    "resumeHint": "이 탭에서 완료되지 않은 실행이 발견되었습니다. 동일한 민트가 재사용됩니다:",
+    "alertNoProgram": "프로그램이 아직 {net}에 배포되지 않았습니다. 배포된 네트워크로 전환하세요.",
+    "stepPrepare": "준비 중…",
+    "stepUpload": "이미지 및 메타데이터 업로드 중…",
+    "stepMint": "1단계: 지갑에서 토큰 생성 거래를 확인합니다(메타데이터가 포함될 수 있음).",
+    "stepRegister": "",
+    "stepPool": "이 단일 거래에서 전체 출시를 확인하세요. 풀 + 첫 구매 + 작성자 전송 + 프로토콜 등록 + 0.01 SOL 수수료 — 하나의 원자 트랜잭션, 하나의 서명",
+    "stepSingle": "단일 출시 트랜잭션 확인: 풀 + 첫 구매 + 크리에이터 전송 + 등록, 모두 하나로",
+    "alertNameBytes": "토큰 이름은 32 UTF-8 바이트(약 10 CJK 문자)로 제한됩니다.",
+    "alertSymbolBytes": "토큰 기호는 10 UTF-8 바이트로 제한됩니다.",
+    "stepHint": "팝업이 나타나지 않으면 지갑 앱을 확인하세요. 팝업을 닫으면 취소되며 요금이 청구되지 않습니다.",
+    "errTitle": "출시가 진행되지 않았습니다.",
+    "errHint": "이전 서명을 이미 승인한 경우 해당 거래는 체인에 있을 수 있습니다. 다시 제출하기 전에 탐색기에서 민트를 확인하세요.",
+    "netLine": "네트워크: {net}",
+    "alertConnect": "먼저 지갑을 연결해주세요",
+    "alertName": "토큰 이름과 기호를 입력하세요.",
+    "alertImage": "토큰 이미지를 업로드해주세요",
+    "alertRouteEmpty": "세 번째 출구에는 프로그램 소유의 대상 주소가 필요합니다.",
+    "alertRouteBad": "잘못된 프로그램 소유 대상 주소",
+    "alertImageType": "이미지 파일만(PNG/JPG)",
+    "alertImageSize": "이미지를 100KB 미만으로 압축할 수 없습니다. 다른 크기로 압축해 보세요.",
+    "alertLinkBad": "{field}은 유효한 URL이 아닙니다 — \"{value}\". 도메인이 포함된 전체 링크를 사용하거나(예: https://x.com/yourname),) 비워 두세요.",
+    "alertDone": "구성이 검증되었습니다. 온체인 출시는 아직 개발 중입니다. 실제로 토큰이 생성되지는 않습니다."
+  },
+  "help": {
+    "title": "도움말 센터",
+    "lead": "VAUL 프로토콜, 토큰 매개변수 및 지갑 연결에 대한 일반적인 질문은 여기에 수집됩니다.",
+    "faqs": [
+      {
+        "q": "'지갑 연결'을 클릭해도 아무 일도 일어나지 않습니다. 어떻게 해야 하나요?",
+        "a": "대화 상자에는 브라우저에 실제로 설치된 지갑 확장 프로그램만 나열됩니다. 목록이 비어 있으면 Phantom, OKX Web3 또는 Backpack와 같은 Solana 지갑을 설치한 후 페이지를 새로 고치고 다시 시도하세요."
+      },
+      {
+        "q": "새로운 토큰은 어떻게 출시되나요? 먼저 구매해야 하나요?",
+        "a": "Through an on-chain bonding curve first: the issuer never funds the pool upfront, and there is no presale, allowlist, cap or insider price, nor any early-buy channel. Total supply is fixed at 1,000,000,000 — no minting more, no adjustment.\n\nVAUL is the platform token. To cover audit, frontend hosting and early development, 5% of the 1B is reserved for the developer: fully locked for the first 180 days, then 10% of total released every 30 days across 10 periods, finishing in month 16. The total splits 70/25/5 into curve, migration and reserve (700M curve, 250M migration pool, 50M reserve). Child tokens launched by the platform also total 1B with zero reserve, splitting 74%/26% (740M curve / 260M migration pool)."
+      },
+      {
+        "q": "거래수수료는 어떻게 청구되고 할당되나요?",
+        "a": "Both fee regimes settle on the SOL side at the moment of the trade; wallet-to-wallet transfers are free (no transfer tax).\n\nChild tokens: curve stage 1.5%, of which 20% (0.3%) goes to Meteora/DBC and 80% (1.2%) is protocol revenue split 85/10/5. After migration to the DAMM pool: 0.5%, of which 20% (0.1%) goes to Meteora and 80% (0.4%) is protocol revenue, again split 85/10/5.\n\nVAUL: curve stage 1.5%, of which 20% (0.3%) goes to Meteora/DBC and 80% (1.2%) is protocol revenue split 4:3:2:1. After migration: 0.5%, of which 20% (0.1%) goes to Meteora and 80% (0.4%) is protocol revenue, again split 4/3/2/1.\n\nThat is 1.5% one-way (3% round trip) on the curve and 0.5% one-way (1% round trip) after migration, plus normal slippage."
+      },
+      {
+        "q": "토큰을 출시하는 데 드는 비용은 얼마이며, 제작자는 무엇을 얻나요?",
+        "a": "Launching costs a flat 0.01 SOL: inside create_child_token the contract moves 0.01 SOL from the launcher wallet straight into the operations vault, and a failed launch rolls the whole transaction back without charging it. On top of that you pay account rent (mint, DBC pool, two token accounts, token_config registration — roughly 0.005 SOL in total) and network fees; rent stays locked in your accounts and is not taken by the platform. So a bit over 0.02 SOL in the wallet is enough to launch; an optional first buy at launch is charged on top at whatever amount you choose.\n\nCreator earnings are below (in SOL, default channel, 85% settled to the creator wallet). \"Net inflow\" is buys minus sells; \"est. volume\" converts it at 50% churn (sells ÷ buys) — volume runs larger than net inflow because the same SOL gets traded more than once, and fees are charged on volume.\n\n| Stage | Net inflow | Est. volume (50% churn) | Fees | Meteora | Protocol | Creator | Cumulative |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Curve (to migration) | 100 | 305 | 4.57 | 0.91 | 3.65 | 3.11 | 3.11 |\n| After migration | 1,000 | 3,015 | 15.08 | 3.02 | 12.06 | 10.25 | 22.68 |\n| After migration | 5,000 | 15,075 | 75.38 | 15.08 | 60.30 | 51.26 | 73.94 |\n| After migration | 10,000 | 30,151 | 150.75 | 30.15 | 120.60 | 102.51 | 176.45 |\n| After migration | 50,000 | 150,754 | 753.77 | 150.75 | 603.02 | 512.56 | 689.01 |\n\nConversion: volume = net inflow ÷ [(1 − fee rate) × (1 − churn)] × (1 + churn), with a 1.5% curve fee and 0.5% after migration, both charged on the SOL side at trade time. The 100 SOL on the curve row is the migration threshold: at zero churn that is 101.5 SOL of volume and 1.04 SOL to the creator; at 20% / 35% / 80% churn the creator holds 1.55 / 2.15 / 9.32 SOL at graduation. Higher churn means more volume and more payout for the same net inflow, but a slower graduation. On the post-migration rows, \"net inflow\" means net buying in the pool (buys minus sells) and is used only for this conversion, not as pool funding."
+      },
+      {
+        "q": "수수료는 언제 판매되나요?",
+        "a": "It never has to be sold. The fee settles in SOL the instant a trade fills, so what lands in the treasury is already SOL; dividends and operations are plain SOL transfers, while burn and liquidity top-up use SOL to BUY VAUL inside the pool (buy-only, never sell). The protocol never sells any token for SOL, so there is no dump point to front-run and no TWAP-style order splitting."
+      },
+      {
+        "q": "하위 토큰의 85/10/5 수수료 공유는 어디로 가나요?",
+        "a": "프로토콜을 통해 출시된 하위 토큰의 경우 수수료는 실시간으로 SOL에 정산되고 85/10/5. 분할됩니다. 85%(창작자 지분)은 출시 시 불변 및 취소 불가능한 두 가지 옵션, 즉 제작자 지갑(기본값) 또는 VAUL 유동성 금고(공익 프로젝트) 중에서 선택됩니다. VAUL 전반적인 유동성. 세 번째 출구(자녀가 자신의 가치를 포착할 수 있도록 프로그램 소유 계정(예: 자체 구축한 배당금/소각 계약))는 출시 직후 제작자의 서명으로 한 번 바인딩될 수 있으며 되돌릴 수 없습니다. 해당 바인딩이 실패하면 85%는 작성자 지갑으로 돌아갑니다. 이 종료의 경우 플랫폼은 대상이 프로그램 소유 계정(프로그램 소유, 개인 키 없음, 계약 제어)인지 확인합니다. 일반 지갑은 거부되며, 일단 자금이 들어오면 해당 프로그램의 논리가 더 이상의 플랫폼 예약 없이 지갑을 관리합니다. 10% 재구매 및 소각 VAUL; 5%는 VAUL 유동성 금고로 들어갑니다. 어린이 요금은 운영 금고에 들어가지 않습니다. 10% 및 5% 수신자는 프로토콜 전역 구성이며 모든 하위 항목에 걸쳐 균일하며 발급자가 변경할 수 없습니다."
+      },
+      {
+        "q": "VAUL의 4/3/2/1 수수료 공유는 어디로 가나요?",
+        "a": "VAUL&apos;s trading fee settles in SOL in real time and splits 40% / 30% / 20% / 10%, all entering protocol vaults before execution: 40% burns VAUL, reducing circulating supply so every holder benefits pro-rata; 30% dividends, returned pro-rata to eligible VAUL holding addresses based on a holdings snapshot; 20% liquidity top-up, deepening VAUL liquidity and price support; 10% operations, covering ongoing development, audit and operations costs."
+      },
+      {
+        "q": "How are VAUL&apos;s burn, dividends and liquidity top-up implemented?",
+        "a": "Burn: the contract buys VAUL back at market price in the DAMM pool and burns only the amount bought in that call, triggered only by the buyback operator recorded in config.ops (the dedicated keeper hot key; capped at 5 SOL per call, fill no worse than 90% of the pool quote, and the keeper only fires once the vault clears the 5 SOL tier — the contract itself accepts any amount from 1 lamport up to 5 SOL, always buy-and-burn), so outsiders cannot pick the timing; circulating supply is visible on-chain in real time and the site shows total supply and burn figures live.\n\nDividends: once the dividend vault reaches its threshold, the dividend signing authority posts a Merkle root of the holdings snapshot on-chain to open a round (capped at 20–200 SOL per round; the tree is built level by level, one proof per holder, and every proof is folded back to the root before the round opens — any failure refuses the round, so there is no two-holder limit); holders claim on the site themselves, shares computed by snapshot ratio, no staking required; unclaimed shares stay in the vault and roll into the next round — never voided, never claimable twice. Any address whose share for a round is below 0.01 SOL is left out of that round&apos;s table and the dust stays in the vault for later rounds (it is not credited to anyone).\n\nLiquidity top-up: once the liquidity vault reaches its threshold, only the executor recorded in config.ops (the keeper hot key) can sign add_liquidity_vault once the vault clears the 5 SOL step, and the call accepts exactly 5 SOL — not one lamport more or less. The SOL side must be fully used and the VAUL side must pair at least 90% of what this call bought, or the whole transaction reverts; the keeper re-checks the residue afterwards and fails above one tenth, and its expected output comes from cp-amm’s official quote including base and dynamic fees. Half the SOL buys VAUL, half stays SOL, forming a VAUL+SOL pair injected into DAMM, then permanent-lock is called so that liquidity can never be withdrawn; fees earned by the locked position are claimed back into the liquidity vault to recycle. There is no cumulative VAUL top-up cap and no post-cap sweep; qualifying top-ups continue under the same rules and are permanently locked."
+      },
+      {
+        "q": "계약 허가란 무엇입니까? 안전한가요? 안심하고 구매할 수 있나요?",
+        "a": "No minting, no freeze, no transfer tax. Fee rates, split ratios, auto-burn, auto liquidity top-up, permanent LP lock, the 5% reserve and its vesting curve are compile-time constants with no on-chain modification entry; the mutable surface is seven parameter-less admin setters (set_ops_owner / set_dividend_authority / set_ops / set_paused / set_curve_active / set_damm_active / set_exit_active) plus a two-step admin handover, all admin-signed; none of them can change a fee rate, a ratio, an amount or a vault destination. Three rotatable addresses (operations / buyback operator / dividend signer) can only be changed by the admin.\n\nThe operations receiving address is a 2-of-3 multisig (Squads v4): spending needs 2 of the 3 signers. If the multisig is not ready at launch a single key holds the slot first and is rotated over through set_ops_owner signed by the admin (rotation always takes the admin signature). Anyone may push the vault balance to that address — the destination is pinned in on-chain config, so the caller cannot redirect it. The 5% developer allocation beneficiary is written once at initialization and can never be changed.\n\nAfter mainnet deployment we first run on-chain source verification: recompiling from the published source in a pinned build environment and matching byte-for-byte, so Solscan shows the green \"Verified\" badge — there is no \"one code open-sourced, another on-chain\". Once the badge appears and initialization plus regression are complete, the upgrade authority is moved to a 2-of-3 multisig (Squads v4) after a stable grey period with a single key; renouncing it (setting it to none) is a separate later step, and until that actually happens this site keeps disclosing it as \"upgrade authority not revoked\" rather than claiming it is gone.\n\nNo third-party audit is performed for this launch (stated plainly, not dressed up as audited); auditing is a separate post-launch track, and the full report and auditor name will be published here once it is."
+      },
+      {
+        "q": "플랫폼에서 출시된 토큰을 어떻게 인식하나요?",
+        "a": "Every child token launched by the platform carries the VAUL suffix in its contract address (it ends in …VAUL). That means: supply fixed at 1,000,000,000 with no minting; clean permissions (mint and freeze authority revoked at launch, no withdraw backdoor and no mint entry; the only admin switch is a global set_paused emergency stop, which halts trades and claims but cannot change a fee rate or move a single vault); fee rates locked as compile-time constants with no on-chain modification entry; and LP locked permanently, so the pool can never be pulled.\n\nSee a contract address ending in …VAUL and match it against the address listed in the site’s Token Explorer, and you have confirmed a platform launch."
+      },
+      {
+        "q": "토큰은 언제 출시되나요?",
+        "a": "This site runs on Solana mainnet. The mainnet program has been upgraded to the Vaul release and child-token issuance is open; the new mother coin has not launched yet — timing will be announced officially. The mainnet program ID is fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f, and the program SHA-256 is a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04 (1,183,576 B, 39 instructions).\n\nEvery buy/sell, curve progress, burn and dividend figure on this site is read live from mainnet."
+      }
+    ],
+    "contactTitle": "아직도 질문이 있으신가요?",
+    "contactDesc": "X(Twitter) 또는 Telegram로 연락하세요. 전체 매개변수와 위험 공개는 백서에 나와 있습니다."
+  },
+  "note": {
+    "audit": {
+      "title": "감사 보고서",
+      "status": "제3자 감사 보류 중 · 버그 현상금 개시",
+      "lead": "아직 제3자 감사가 의뢰되지 않았습니다. 전체 보고서와 감사자 이름은 일단 여기에 게시됩니다. 그때까지는 온체인 데이터와 소스코드가 유일한 검증 기반입니다.",
+      "detail": "오늘 직접 확인할 수 있는 세 가지 사항은 모든 토큰의 발행 권한과 동결 권한이 출시 시 취소되고 체인에서 볼 수 있다는 것입니다. 프로토콜에는 민트 또는 철회 백도어가 없습니다. 긴급 일시 중지는 시간 제한이 있고 경제성을 변경할 수 없습니다. 모든 39 지침의 권한 경계는 소스 및 감사 페이지에 있습니다. 커브 풀과 잠긴 LP는 프로그램에 의해 파생되므로 호출자가 이를 리디렉션할 수 없습니다. 버그 현상금이 열려 있습니다. @rocake118(Telegram)을 통해 보안 문제를 보고하세요. 확인 후 심각도에 따라 지급됩니다."
+    },
+    "explore": {
+      "title": "토큰 탐색기",
+      "desc": "곡선 진행 및 볼륨별로 프로토콜에서 출시된 모든 토큰을 찾아보세요. 모든 수치는 체인에서 직접 읽습니다.",
+      "lead": "VAUL 프로토콜을 통해 출시된 토큰은 여기에 나열되어 있습니다. 몇몇 어린이들은 이미 자신만의 방식으로 거래하고 있습니다.",
+      "detail": "각 목록에는 계약 주소, 세금 구조, 소각 진행 상황 및 배당금 데이터가 모두 체인에서 직접 읽혀 표시됩니다."
+    },
+    "account": {
+      "title": "내 계정",
+      "lead": "보유, 배당금 및 출시를 보려면 지갑을 연결하세요.",
+      "detail": "잔액, 청구된 배당금, 보류 중인 배당금 및 거래 내역 — 모두 메인넷에서 실시간으로 읽혀집니다."
+    }
+  }
+}

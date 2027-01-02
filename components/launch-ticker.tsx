@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { fmtUsd } from '@/lib/usd';
 import { pathFor, type Lang } from '@/lib/i18n';
+import { tx } from '@/lib/tx';
 
 export type TickerPool = {
   mint: string;
@@ -19,7 +20,7 @@ export default function LaunchTicker({
   pools: TickerPool[];
   lang: Lang;
 }) {
-  const label = lang === 'en' ? 'LAUNCHED' : '已发币';
+  const label = tx(lang, 'LAUNCHED', '已发币');
 
   const chip = (p: TickerPool) => {
     const sym = p.symbol && p.symbol !== '—' ? p.symbol : p.name && p.name !== '—' ? p.name : p.mint.slice(0, 4);
@@ -35,9 +36,7 @@ export default function LaunchTicker({
             ? fmtUsd(p.priceUsd)
             : p.priceSol > 0
               ? `${p.priceSol < 1e-6 ? p.priceSol.toPrecision(4) : p.priceSol.toFixed(9)} SOL`
-              : lang === 'en'
-                ? 'no trades'
-                : '未开盘'}
+              : tx(lang, 'no trades', '未开盘')}
         </span>
       </Link>
     );
@@ -53,7 +52,7 @@ export default function LaunchTicker({
 
         {pools.length === 0 ? (
           <span className="text-[12px] text-white/35">
-            {lang === 'en' ? 'No token launched yet' : '暂无可展示的代币'}
+            {tx(lang, 'No token launched yet', '暂无可展示的代币')}
           </span>
         ) : (
           <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent_0,#000_3%,#000_92%,transparent_100%)]">

@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * English is the default and lives at the root (`/`); Chinese lives under `/zh`.
- * No cookie and no redirect on the root: every visitor lands on English unless they
- * explicitly navigate to /zh (navbar language switch).
+ * English is the default and lives at the root (`/`); Chinese is under `/zh`,
+ * Traditional Chinese under `/zh-Hant`, Japanese under `/ja`, Korean under `/ko`,
+ * and Portuguese (pt-BR) under `/pt`. No cookie and no redirect on the root:
+ * every visitor lands on English unless they explicitly navigate to a locale prefix
+ * (navbar language switch).
  *
  * Legacy `/en/*` URLs (from before the flip) are permanently redirected to the root
  * equivalent so old shares / bookmarks keep working.

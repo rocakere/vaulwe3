@@ -8,6 +8,8 @@ import { executeDammSwap, quoteDammSwap } from '@/lib/damm-trade';
 import { usdcEnabled, swapUsdcToSol } from '@/lib/jupiter-swap';
 import { fmtUsdAmount, lamportsToUsd, tokensToUsd } from '@/lib/usd';
 import { useNetwork } from '@/components/solana-provider';
+import type { Lang } from '@/lib/i18n';
+import { tf, tx } from '@/lib/tx';
 
 type Props = {
   pool: string;
@@ -15,7 +17,7 @@ type Props = {
   dbcConfig: string;
   name: string;
   symbol: string;
-  lang: 'zh' | 'en';
+  lang: Lang;
   kind?: 'curve' | 'damm';
   dammPool?: string;
   solUsd?: number | null;
@@ -39,7 +41,6 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
   const [usdcInput, setUsdcInput] = useState('');
   const [usdcBusy, setUsdcBusy] = useState(false);
 
-  const zh = lang === 'zh';
 
   // A first buy also creates the Token-2022 account, and every swap pays a signature fee out of
   // the same wallet, so both must stay in the wallet — otherwise the transaction dies with
@@ -117,11 +118,11 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
 
   const submit = async () => {
     setMsg('');
-    if (guard !== 'ok') return setMsg(`地址校验未通过（${guard}），已停止签名 / address verification required: ${guardDetail}`);
-    if (!connected || !publicKey || !signTransaction) return setMsg(zh ? '请先连接钱包' : 'Connect a wallet first');
+    if (guard !== 'ok') return setMsg(tf(lang, 'Address verification failed ({guard}); signing stopped: {detail}', { guard, detail: guardDetail }, `地址校验未通过（${guard}），已停止签名 / address verification required: ${guardDetail}`));
+    if (!connected || !publicKey || !signTransaction) return setMsg(tx(lang, 'Connect a wallet first', '请先连接钱包'));
     const v = Number(input);
-    if (!Number.isFinite(v) || v <= 0) return setMsg(zh ? '请输入数量' : 'Enter an amount');
-    if (!quote) return setMsg(zh ? '报价还没回来' : 'Wait for the quote');
+    if (!Number.isFinite(v) || v <= 0) return setMsg(tx(lang, 'Enter an amount', '请输入数量'));
+    if (!quote) return setMsg(tx(lang, 'Wait for the quote', '报价还没回来'));
     setBusy(true);
     try {
       const amountIn = amountInFor(v);
@@ -145,11 +146,11 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
               amountIn,
               minOut: quote.min,
               onSent: (s) =>
-                setMsg(zh ? `已发送：${s.slice(0, 8)}… 等待确认` : `Sent: ${s.slice(0, 8)}… waiting for confirmation`),
+                setMsg(tf(lang, 'Sent: {sig}… waiting for confirmation', { sig: s.slice(0, 8) }, `已发送：${s.slice(0, 8)}… 等待确认`)),
             });
       onDone(sig);
       await loadBalance();
-      setMsg(zh ? `成功：${sig.slice(0, 8)}…` : `Done: ${sig.slice(0, 8)}…`);
+      setMsg(tf(lang, 'Done: {sig}…', { sig: sig.slice(0, 8) }, `成功：${sig.slice(0, 8)}…`));
     } catch (e) {
       setMsg((e as Error).message);
     } finally {
@@ -158,10 +159,10 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
   };
 
   const convertUsdc = async () => {
-    if (guard !== 'ok') return setMsg(`地址校验未通过（${guard}），已停止签名 / address verification required: ${guardDetail}`);
-    if (!connected || !publicKey || !signTransaction) return setMsg(zh ? '请先连接钱包' : 'Connect a wallet first');
+    if (guard !== 'ok') return setMsg(tf(lang, 'Address verification failed ({guard}); signing stopped: {detail}', { guard, detail: guardDetail }, `地址校验未通过（${guard}），已停止签名 / address verification required: ${guardDetail}`));
+    if (!connected || !publicKey || !signTransaction) return setMsg(tx(lang, 'Connect a wallet first', '请先连接钱包'));
     const v = Number(usdcInput);
-    if (!Number.isFinite(v) || v <= 0) return setMsg(zh ? '请输入 USDC 数量' : 'Enter a USDC amount');
+    if (!Number.isFinite(v) || v <= 0) return setMsg(tx(lang, 'Enter a USDC amount', '请输入 USDC 数量'));
     setUsdcBusy(true);
     setMsg('');
     try {
@@ -175,7 +176,7 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
       });
       await loadBalance();
       setUsdcInput('');
-      setMsg(zh ? `USDC→SOL 成功：${sig.slice(0, 8)}…，现在可用 SOL 买入` : `USDC→SOL done: ${sig.slice(0, 8)}… — now buy with SOL`);
+      setMsg(tf(lang, 'USDC→SOL done: {sig}… — now buy with SOL', { sig: sig.slice(0, 8) }, `USDC→SOL 成功：${sig.slice(0, 8)}…，现在可用 SOL 买入`));
     } catch (e) {
       setMsg((e as Error).message);
     } finally {
@@ -206,7 +207,7 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
             {name} <span className="text-xs text-black/40">${symbol}</span>
             {kind === 'damm' && (
               <div className="mt-0.5 text-[10px] font-normal text-emerald-700">
-                {zh ? '已毕业 · DAMM v2 池交易' : 'Graduated · trading on the DAMM v2 pool'}
+                {tx(lang, 'Graduated · trading on the DAMM v2 pool', '已毕业 · DAMM v2 池交易')}
               </div>
             )}
           </div>
@@ -225,13 +226,13 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
               }}
               className={`flex-1 rounded-full py-1.5 transition ${dir === d ? 'bg-purple-700 text-white' : 'text-black/55'}`}
             >
-              {d === 'buy' ? (zh ? '买入' : 'Buy') : zh ? '卖出' : 'Sell'}
+              {d === 'buy' ? tx(lang, 'Buy', '买入') : tx(lang, 'Sell', '卖出')}
             </button>
           ))}
         </div>
 
         <label className="mt-4 block text-xs text-black/50">
-          {dir === 'buy' ? (zh ? '支付 SOL' : 'Pay SOL') : zh ? `卖出 ${symbol}` : `Sell ${symbol}`}
+          {dir === 'buy' ? tx(lang, 'Pay SOL', '支付 SOL') : tf(lang, 'Sell {symbol}', { symbol }, `卖出 ${symbol}`)}
         </label>
         <div className="mt-1 flex items-center gap-2 rounded-xl border border-black/15 px-3 py-2">
           <input
@@ -267,18 +268,16 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
           <span className="text-xs text-black/40">{dir === 'buy' ? 'SOL' : symbol}</span>
         </div>
         <div className="mt-1 text-[10px] text-black/35">
-          {zh ? '余额' : 'Balance'}：{balance.sol.toFixed(4)} SOL · {balance.token.toLocaleString(undefined, { maximumFractionDigits: 2 })} {symbol}
+          {tx(lang, 'Balance', '余额')}：{balance.sol.toFixed(4)} SOL · {balance.token.toLocaleString(undefined, { maximumFractionDigits: 2 })} {symbol}
         </div>
         {dir === 'buy' && connected && (
           <div className="mt-1 text-[10px] text-black/35">
-            {zh
-              ? `可买上限 ${maxBuySol.toFixed(4)} SOL（已预留 ${needsAta ? '0.0020 账户租金 + ' : ''}0.001 手续费）`
-              : `Max ${maxBuySol.toFixed(4)} SOL (reserving ${needsAta ? '0.0020 account rent + ' : ''}0.001 fee)`}
+            {tf(lang, 'Max {max} SOL (reserving {rent}0.001 fee)', { max: maxBuySol.toFixed(4), rent: needsAta ? '0.0020 account rent + ' : '' }, `可买上限 ${maxBuySol.toFixed(4)} SOL（已预留 ${needsAta ? '0.0020 账户租金 + ' : ''}0.001 手续费）`)}
           </div>
         )}
 
         <div className="mt-4 flex items-center gap-2 text-xs text-black/50">
-          <span>{zh ? '滑点' : 'Slippage'}</span>
+          <span>{tx(lang, 'Slippage', '滑点')}</span>
           {[50, 100, 300].map((b) => (
             <button
               key={b}
@@ -292,12 +291,12 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
 
         <div className="mt-4 rounded-xl bg-black/[0.03] p-3 text-xs text-black/60">
           <div className="flex justify-between">
-            <span>{zh ? '预计到手' : 'You receive'}</span>
+            <span>{tx(lang, 'You receive', '预计到手')}</span>
             <b className="text-black/80">{quoting ? '…' : outText}</b>
           </div>
           {quote && (
             <div className="mt-1 flex justify-between text-[10px] text-black/45">
-              <span>{zh ? '最少到手（含滑点）' : 'Min received'}</span>
+              <span>{tx(lang, 'Min received', '最少到手（含滑点）')}</span>
               <span>
                 {dir === 'buy'
                   ? `${(Number(quote.min) / 1e6).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${symbol}`
@@ -314,15 +313,15 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
           disabled={busy || quoting}
           className="mt-4 w-full rounded-xl bg-purple-700 py-3 text-sm font-semibold text-white transition disabled:opacity-40"
         >
-          {busy ? (zh ? '处理中…' : 'Working…') : dir === 'buy' ? (zh ? '确认买入' : 'Confirm buy') : zh ? '确认卖出' : 'Confirm sell'}
+          {busy ? tx(lang, 'Working…', '处理中…') : dir === 'buy' ? tx(lang, 'Confirm buy', '确认买入') : tx(lang, 'Confirm sell', '确认卖出')}
         </button>
         <p className="mt-2 text-center text-[10px] text-black/35">
-          {zh ? '交易由你的钱包签名，平台不代签、不抽成' : 'Signed by your wallet — the platform never signs or takes a cut'}
+          {tx(lang, 'Signed by your wallet — the platform never signs or takes a cut', '交易由你的钱包签名，平台不代签、不抽成')}
         </p>
 
         {usdcEnabled() && dir === 'buy' && (
           <div className="mt-4 rounded-xl border border-purple-200 bg-purple-50/50 p-3">
-            <div className="text-xs font-semibold text-purple-700">{zh ? '用 USDC 充值 SOL（Jupiter）' : 'Top up SOL with USDC (Jupiter)'}</div>
+            <div className="text-xs font-semibold text-purple-700">{tx(lang, 'Top up SOL with USDC (Jupiter)', '用 USDC 充值 SOL（Jupiter）')}</div>
             <div className="mt-2 flex items-center gap-2 rounded-lg border border-black/15 bg-white px-3 py-2">
               <input
                 value={usdcInput}
@@ -337,10 +336,10 @@ export default function TradePanel({ pool, mint, dbcConfig, name, symbol, lang, 
               disabled={usdcBusy}
               className="mt-2 w-full rounded-lg bg-purple-600 py-2 text-xs font-semibold text-white transition disabled:opacity-40"
             >
-              {usdcBusy ? (zh ? '兑换中…' : 'Swapping…') : zh ? '兑换为 SOL' : 'Swap to SOL'}
+              {usdcBusy ? tx(lang, 'Swapping…', '兑换中…') : tx(lang, 'Swap to SOL', '兑换为 SOL')}
             </button>
             <p className="mt-1 text-[10px] text-black/40">
-              {zh ? '主网功能：先把 USDC 换成 SOL，再用 SOL 买入；合约税逻辑不变。' : 'Mainnet: convert USDC to SOL first, then buy with SOL; contract tax unchanged.'}
+              {tx(lang, 'Mainnet: convert USDC to SOL first, then buy with SOL; contract tax unchanged.', '主网功能：先把 USDC 换成 SOL，再用 SOL 买入；合约税逻辑不变。')}
             </p>
           </div>
         )}

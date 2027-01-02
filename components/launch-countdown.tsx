@@ -1,6 +1,7 @@
 'use client';
 
 import type { Lang } from '@/lib/i18n';
+import { tx } from '@/lib/tx';
 
 const COPY = {
   zh: {
@@ -22,7 +23,16 @@ export default function LaunchCountdown({
   lang: Lang;
   variant?: 'default' | 'card';
 }) {
-  const t = COPY[lang] ?? COPY.zh;
+  const t =
+    lang === 'zh'
+      ? COPY.zh
+      : lang === 'en'
+        ? COPY.en
+        : {
+            mother: tx(lang, COPY.en.mother, COPY.zh.mother),
+            child: tx(lang, COPY.en.child, COPY.zh.child),
+            hint: tx(lang, COPY.en.hint, COPY.zh.hint),
+          };
 
   if (variant === 'card') {
     return (

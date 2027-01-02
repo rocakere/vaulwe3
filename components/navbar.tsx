@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-import { dict, langFromPath, pathFor, type Lang } from '@/lib/i18n';
+import { dict, langFromPath, LOCALE_INFO, LANGS, pathFor, switchLangPath, type Lang } from '@/lib/i18n';
 import { useNetwork } from '@/components/solana-provider';
 import { NETWORK_ORDER, NETWORKS, type NetworkId } from '@/lib/networks';
 
@@ -26,9 +26,7 @@ export default function Navbar() {
   const switchLang = (next: string) => {
     const nextLang = next as Lang;
     if (nextLang === lang) return;
-    // English lives at the root; Chinese under /zh. No cookie: root is always English.
-    const base = pathname.replace(/^\/zh/, '') || '/';
-    router.push(nextLang === 'zh' ? (base === '/' ? '/zh' : `/zh${base}`) : base);
+    router.push(switchLangPath(pathname, nextLang));
   };
 
   const links = [
@@ -107,12 +105,11 @@ export default function Navbar() {
                 aria-label="language"
                 className={selectCls}
               >
-                <option value="zh" className="bg-white text-black">
-                  {t.langZh}
-                </option>
-                <option value="en" className="bg-white text-black">
-                  {t.langEn}
-                </option>
+                {LANGS.map((locale) => (
+                  <option key={locale} value={locale} className="bg-white text-black">
+                    {LOCALE_INFO[locale].label}
+                  </option>
+                ))}
               </select>
             </span>
           </div>
@@ -201,12 +198,11 @@ export default function Navbar() {
                 aria-label="language"
                 className={selectCls}
               >
-                <option value="zh" className="bg-white text-black">
-                  {t.langZh}
-                </option>
-                <option value="en" className="bg-white text-black">
-                  {t.langEn}
-                </option>
+                {LANGS.map((locale) => (
+                  <option key={locale} value={locale} className="bg-white text-black">
+                    {LOCALE_INFO[locale].label}
+                  </option>
+                ))}
               </select>
             </span>
             <Link

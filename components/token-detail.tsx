@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
-import { type Lang } from '@/lib/i18n';
+import { pathFor, type Lang } from '@/lib/i18n';
+import { tf, tx } from '@/lib/tx';
 import { fmtUsd, fmtUsdAmount } from '@/lib/usd';
 import { useNetwork } from '@/components/solana-provider';
 import TradePanel from '@/components/trade-panel';
@@ -101,20 +102,34 @@ export default function TokenDetail({ mint, lang }: { mint: string; lang: Lang }
   const L = lang === 'en'
     ? { price: 'Price', cap: 'Market cap', liq: 'Liquidity', supply: 'Supply', poolSupply: 'Pool supply', progress: 'Curve progress', raised: 'Raised', buy: 'Buy / Sell', migrated: 'Migrated', live: 'Live', mother: 'Mother', copy: 'Copy', copied: 'Copied', back: '← Explore', creator: 'Creator', contract: 'Contract', poolAddr: 'Curve pool', note: 'This token has graduated, but its DAMM pool is not indexed yet — refresh in a moment, or trade it on an external DEX.', info: 'Token info',
       protocolLpReclaimed: 'Protocol LP reclaimed', protocolLpReclaimedNote: 'The protocol position LP has been reclaimed. This does not mean the pool has no liquidity left: third-party LP may still exist, and liquidity shown is the pool’s actual reserve.', externalLpNote: 'External LP is still present in this pool.', deadPoolReady: 'The 85% exit window has opened. Anyone can trigger the protocol LP reclaim; transactions use v0 + a fresh ALT.', deadPoolReclaim: 'Reclaim protocol LP (v0 + ALT)', deadPoolBusy: 'Reclaiming…', deadPoolConnect: 'Connect a wallet first', deadPoolDone: 'Protocol LP reclaimed; receipt written on-chain.', deadPoolStats: (sol: string, rewards: number) => `LP principal ${sol} SOL · reward slots ${rewards}` }
-    : { price: '价格', cap: '市值', liq: '流动性', supply: '总量', poolSupply: '池内供应', progress: '曲线进度', raised: '已募', buy: '买入 / 卖出', migrated: '已迁移', live: '曲线中', mother: '母币', copy: '复制', copied: '已复制', back: '← 代币广场', creator: '创建者', contract: '合约地址', poolAddr: '曲线池', note: '该币已毕业，但 DAMM 池地址还没同步到本站——稍后刷新，或先用 DEX 聚合器交易。', info: '代币资料',
-      protocolLpReclaimed: '协议 LP 已回收', protocolLpReclaimedNote: '协议仓位 LP 已回收。这不代表池内已无流动性：第三方 LP 仍可能存在，流动性按池内实际储备显示。', externalLpNote: '池内仍有外部 LP 流动性，并未清空。', deadPoolReady: '85% 退出窗口已开启，任何人可触发协议 LP 回收；回收交易统一使用 v0＋临时 ALT。', deadPoolReclaim: '回收协议 LP（v0＋ALT）', deadPoolBusy: '正在回收…', deadPoolConnect: '请先连接钱包', deadPoolDone: '协议 LP 已回收，链上已写入回执。', deadPoolStats: (sol: string, rewards: number) => `LP 本金 ${sol} SOL · reward 槽 ${rewards}` };
+    : lang === 'zh'
+      ? { price: '价格', cap: '市值', liq: '流动性', supply: '总量', poolSupply: '池内供应', progress: '曲线进度', raised: '已募', buy: '买入 / 卖出', migrated: '已迁移', live: '曲线中', mother: '母币', copy: '复制', copied: '已复制', back: '← 代币广场', creator: '创建者', contract: '合约地址', poolAddr: '曲线池', note: '该币已毕业，但 DAMM 池地址还没同步到本站——稍后刷新，或先用 DEX 聚合器交易。', info: '代币资料',
+        protocolLpReclaimed: '协议 LP 已回收', protocolLpReclaimedNote: '协议仓位 LP 已回收。这不代表池内已无流动性：第三方 LP 仍可能存在，流动性按池内实际储备显示。', externalLpNote: '池内仍有外部 LP 流动性，并未清空。', deadPoolReady: '85% 退出窗口已开启，任何人可触发协议 LP 回收；回收交易统一使用 v0＋临时 ALT。', deadPoolReclaim: '回收协议 LP（v0＋ALT）', deadPoolBusy: '正在回收…', deadPoolConnect: '请先连接钱包', deadPoolDone: '协议 LP 已回收，链上已写入回执。', deadPoolStats: (sol: string, rewards: number) => `LP 本金 ${sol} SOL · reward 槽 ${rewards}` }
+      : {
+          price: tx(lang, 'Price'), cap: tx(lang, 'Market cap'), liq: tx(lang, 'Liquidity'), supply: tx(lang, 'Supply'), poolSupply: tx(lang, 'Pool supply'), progress: tx(lang, 'Curve progress'), raised: tx(lang, 'Raised'), buy: tx(lang, 'Buy / Sell'), migrated: tx(lang, 'Migrated'), live: tx(lang, 'Live'), mother: tx(lang, 'Mother'), copy: tx(lang, 'Copy'), copied: tx(lang, 'Copied'), back: `← ${tx(lang, 'Explore')}`, creator: tx(lang, 'Creator'), contract: tx(lang, 'Contract'), poolAddr: tx(lang, 'Curve pool'), info: tx(lang, 'Token info'),
+          note: tx(lang, 'This token has graduated, but its DAMM pool is not indexed yet — refresh in a moment, or trade it on an external DEX.'),
+          protocolLpReclaimed: tx(lang, 'Protocol LP reclaimed'),
+          protocolLpReclaimedNote: tx(lang, 'The protocol position LP has been reclaimed. This does not mean the pool has no liquidity left: third-party LP may still exist, and liquidity shown is the pool’s actual reserve.'),
+          externalLpNote: tx(lang, 'External LP is still present in this pool.'),
+          deadPoolReady: tx(lang, 'The 85% exit window has opened. Anyone can trigger the protocol LP reclaim; transactions use v0 + a fresh ALT.'),
+          deadPoolReclaim: tx(lang, 'Reclaim protocol LP (v0 + ALT)'),
+          deadPoolBusy: tx(lang, 'Reclaiming…'),
+          deadPoolConnect: tx(lang, 'Connect a wallet first'),
+          deadPoolDone: tx(lang, 'Protocol LP reclaimed; receipt written on-chain.'),
+          deadPoolStats: (sol: string, rewards: number) => tf(lang, 'LP principal {sol} SOL · reward slots {rewards}', { sol, rewards }),
+        };
 
   if (!pool) {
     return (
       <main className="mx-auto max-w-5xl px-6 py-14">
-        <div className="text-sm text-black/50">{lang === 'en' ? 'Reading chain…' : '正在读取链上数据…'}</div>
+        <div className="text-sm text-black/50">{tx(lang, 'Reading chain…', '正在读取链上数据…')}</div>
       </main>
     );
   }
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <a href={lang === 'en' ? '/en/explore' : '/explore'} className="text-xs font-semibold text-purple-700 underline">{L.back}</a>
+      <a href={pathFor(lang, '/explore')} className="text-xs font-semibold text-purple-700 underline">{L.back}</a>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {pool.image ? (
@@ -186,11 +201,11 @@ export default function TokenDetail({ mint, lang }: { mint: string; lang: Lang }
             </div>
             {(socials.website || socials.twitter || socials.telegram || socials.whitepaper || socials.audit || socials.github) && (
               <div className="flex items-start justify-between gap-4">
-                <dt className="flex-none text-black/45">{lang === 'en' ? 'Links' : '官方链接'}</dt>
+                <dt className="flex-none text-black/45">{tx(lang, 'Links', '官方链接')}</dt>
                 <dd className="flex flex-wrap items-center justify-end gap-2">
-                  {socials.website && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.website}>{lang === 'en' ? 'Website' : '官网'}</a>}
-                  {socials.whitepaper && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.whitepaper}>{lang === 'en' ? 'Whitepaper' : '白皮书'}</a>}
-                  {socials.audit && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.audit}>{lang === 'en' ? 'Audit' : '审计'}</a>}
+                  {socials.website && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.website}>{tx(lang, 'Website', '官网')}</a>}
+                  {socials.whitepaper && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.whitepaper}>{tx(lang, 'Whitepaper', '白皮书')}</a>}
+                  {socials.audit && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.audit}>{tx(lang, 'Audit', '审计')}</a>}
                   {socials.github && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.github}>GitHub</a>}
                   {socials.twitter && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.twitter}>X</a>}
                   {socials.telegram && <a className="rounded border border-black/15 px-1.5 py-0.5 text-[10px] text-purple-700 underline hover:bg-black/5" target="_blank" rel="noreferrer" href={socials.telegram}>Telegram</a>}
@@ -251,7 +266,7 @@ export default function TokenDetail({ mint, lang }: { mint: string; lang: Lang }
           pool={pool.pool} mint={pool.mint} dbcConfig={pool.ownerConfig || data.dbcConfig}
           kind={tradeKind ?? 'curve'} dammPool={pool.dammPool}
           solUsd={data.solUsd ?? null} priceUsd={pool.priceUsd ?? null} name={pool.name} symbol={pool.symbol}
-          lang={lang === 'en' ? 'en' : 'zh'} onClose={() => setTrade(false)} onDone={() => { setTrade(false); load(); }}
+          lang={lang} onClose={() => setTrade(false)} onDone={() => { setTrade(false); load(); }}
         />
       )}
     </main>

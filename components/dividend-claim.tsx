@@ -4,6 +4,7 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey, Transaction, TransactionInstruction, SystemProgram } from '@solana/web3.js';
 import { createHash } from 'crypto';
 import type { Lang } from '@/lib/i18n';
+import { tf, tx } from '@/lib/tx';
 import { useNetwork } from '@/components/solana-provider';
 import {
   DIVIDEND_ROUND_OFF,
@@ -44,7 +45,10 @@ export default function DividendClaim({ lang, dark = false, totalDividends }: { 
   }, [load]);
 
   const claim = async (info: ClaimInfo) => {
-    if (guard !== 'ok') { setMsg(`链上地址未通过校验（${guard}），已停止签名: ${guardDetail}`); return; }
+    if (guard !== 'ok') {
+      setMsg(tf(lang, 'On-chain address verification failed ({guard}); signing stopped: {detail}', { guard, detail: guardDetail }, `链上地址未通过校验（${guard}），已停止签名: ${guardDetail}`));
+      return;
+    }
     if (!publicKey || !network.programId || info.claimed) return;
     setBusyRound(info.round); setMsg('');
     try {
@@ -54,7 +58,7 @@ export default function DividendClaim({ lang, dark = false, totalDividends }: { 
       const roundState = pda([Buffer.from(SEED_DIVIDEND_ROUND), roundLe]);
       const onchain = await connection.getAccountInfo(roundState, 'confirmed');
       if (!onchain || !onchain.owner.equals(programId) || onchain.data.length < DIVIDEND_ROUND_OFF.bump + 1) {
-        throw new Error('链上分红轮次不存在');
+        throw new Error(tx(lang, 'On-chain dividend round does not exist', '链上分红轮次不存在'));
       }
       const onchainRoot = Buffer.from(
         onchain.data.subarray(DIVIDEND_ROUND_OFF.root, DIVIDEND_ROUND_OFF.root + 32),
@@ -64,7 +68,7 @@ export default function DividendClaim({ lang, dark = false, totalDividends }: { 
         onchain.data.readBigUInt64LE(DIVIDEND_ROUND_OFF.id) !== BigInt(info.round) ||
         BigInt(info.amount) > onchain.data.readBigUInt64LE(DIVIDEND_ROUND_OFF.totalLamports)
       ) {
-        throw new Error('链上 root / 轮次 / 金额校验失败');
+        throw new Error(tx(lang, 'On-chain root / round / amount verification failed', '链上 root / 轮次 / 金额校验失败'));
       }
       const proofBufs = info.proof.map((h) => Buffer.from(h, 'hex'));
       const ix = new TransactionInstruction({
@@ -92,7 +96,7 @@ export default function DividendClaim({ lang, dark = false, totalDividends }: { 
         'confirmed',
       );
       setClaims((all) => all.map((c) => c.round === info.round ? { ...c, claimed: true } : c));
-      setMsg(lang === 'en' ? `Claimed round ${info.round} (tx ${sig.slice(0, 8)}…)` : `第 ${info.round} 轮已申领（tx ${sig.slice(0, 8)}…）`);
+      setMsg(tf(lang, 'Claimed round {round} (tx {sig}…)', { round: info.round, sig: sig.slice(0, 8) }, `第 ${info.round} 轮已申领（tx ${sig.slice(0, 8)}…）`));
     } catch (e) {
       await load();
       const fresh = await fetch(`/api/dividend?wallet=${publicKey.toBase58()}&net=${network.id}`, { cache: 'no-store' })
@@ -100,8 +104,8 @@ export default function DividendClaim({ lang, dark = false, totalDividends }: { 
         .catch(() => ({ claims: [] as ClaimInfo[] }));
       const landed = (fresh.claims ?? []).some((c) => c.round === info.round && c.claimed);
       setMsg(landed
-        ? (lang === 'en' ? `Round ${info.round} already landed on-chain — claimed` : `第 ${info.round} 轮链上已落链申领成功，勿重复提交`)
-        : ((e as Error).message?.slice(0, 180) || 'claim failed'));
+        ? tf(lang, 'Round {round} already landed on-chain — claimed', { round: info.round }, `第 ${info.round} 轮链上已落链申领成功，勿重复提交`)
+        : ((e as Error).message?.slice(0, 180) || tx(lang, 'claim failed', '申领失败')));
     } finally {
       setBusyRound(null);
     }
@@ -111,31 +115,33 @@ export default function DividendClaim({ lang, dark = false, totalDividends }: { 
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className={`text-sm font-semibold ${dark ? 'text-white' : 'text-black'}`}>
-          {lang === 'en' ? 'Dividend claims' : '分红申领'}
+          {tx(lang, 'Dividend claims', '分红申领')}
           <span className={`ml-2 text-xs font-normal ${dark ? 'text-white/45' : 'text-black/45'}`}>
-            {!publicKey ? (lang === 'en' ? 'connect wallet to check all rounds' : '连接钱包查询全部历史轮次') : `${claims.length} ${lang === 'en' ? 'rounds' : '轮记录'}`}
+            {!publicKey
+              ? tx(lang, 'connect wallet to check all rounds', '连接钱包查询全部历史轮次')
+              : tf(lang, '{count} rounds', { count: claims.length }, `${claims.length} 轮记录`)}
           </span>
         </div>
         <div className={`text-center text-xs ${dark ? 'text-white/55' : 'text-black/55'}`}>
-          {lang === 'en' ? 'Total dividends' : '合计分红'}{' '}
+          {tx(lang, 'Total dividends', '合计分红')}{' '}
           <span className={`font-semibold tabular-nums ${dark ? 'text-white' : 'text-black'}`}>{totalDividends ?? '—'}</span>
         </div>
         <span aria-hidden />
       </div>
       {claims.map((info) => (
         <div key={info.round} className={`flex items-center justify-between gap-3 text-xs ${dark ? 'text-white/70' : ''}`}>
-          <span>Round {info.round} · {(info.amount / 1e9).toFixed(6)} SOL</span>
+          <span>{tf(lang, 'Round {round} · {amount} SOL', { round: info.round, amount: (info.amount / 1e9).toFixed(6) }, `第 ${info.round} 轮 · ${(info.amount / 1e9).toFixed(6)} SOL`)}</span>
           <button
             onClick={() => claim(info)}
             disabled={busyRound !== null || !publicKey || info.claimed || guard !== 'ok'}
-            title={info.claimed ? (lang === 'en' ? 'Already claimed on-chain — do not resubmit' : '链上已申领到账，请勿重复提交') : undefined}
+            title={info.claimed ? tx(lang, 'Already claimed on-chain — do not resubmit', '链上已申领到账，请勿重复提交') : undefined}
             className={
               dark
                 ? 'rounded border border-[#9945FF]/40 bg-[#9945FF]/15 px-3 py-1 text-[11px] text-[#D9C8FF] hover:bg-[#9945FF]/25 disabled:opacity-40'
                 : 'rounded border border-purple-300 bg-purple-50 px-3 py-1 text-[11px] text-purple-700 hover:bg-purple-100 disabled:opacity-40'
             }
           >
-            {busyRound === info.round ? '…' : info.claimed ? (lang === 'en' ? 'Claimed' : '已申领') : (lang === 'en' ? 'Claim' : '申领')}
+            {busyRound === info.round ? '…' : info.claimed ? tx(lang, 'Claimed', '已申领') : tx(lang, 'Claim', '申领')}
           </button>
         </div>
       ))}

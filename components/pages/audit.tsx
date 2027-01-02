@@ -1,5 +1,6 @@
 import { REPO_SITE } from '@/lib/repo';
 import type { Lang } from '@/lib/i18n';
+import Localized from '@/components/localized';
 
 type CheckDetail = {
   id: string;
@@ -654,7 +655,7 @@ function AuditBody({ lang }: { lang: Lang }) {
           {zh ? '下载本页 PDF（中文）' : 'Download this page PDF (ZH)'}
         </a>
         <a className="font-medium text-purple-700 underline underline-offset-2" href="https://vaul.one/audit-en.pdf?v=20261231c" target="_blank" rel="noreferrer">
-          {zh ? 'Download PDF (EN)' : '下载英文 PDF'}
+          {zh ? '下载英文 PDF' : 'Download PDF (EN)'}
         </a>
       </div>
 
@@ -956,7 +957,11 @@ function AuditBody({ lang }: { lang: Lang }) {
 export default function Audit({ lang }: { lang: Lang }) {
   return (
     <main className="mx-auto max-w-5xl px-5 py-14 sm:px-8">
-      <AuditBody lang={lang} />
+      {lang === 'en' || lang === 'zh' ? (
+        <AuditBody lang={lang} />
+      ) : (
+        <Localized lang={lang}>{AuditBody({ lang: 'en' })}</Localized>
+      )}
     </main>
   );
 }

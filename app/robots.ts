@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
+import { LANGS, pathFor } from '@/lib/locales';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/account', '/zh/account'],
+        disallow: ['/api/', ...LANGS.map((locale) => pathFor(locale, '/account'))],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

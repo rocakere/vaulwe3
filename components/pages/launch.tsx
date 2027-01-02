@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey } from '@solana/web3.js';
 import { dict, type Lang } from '@/lib/i18n';
+import { tf, tx } from '@/lib/tx';
 import { launchToken, probeLaunch, type LaunchStep } from '@/lib/launch';
 import { launchTokenV2, launchV2Enabled } from '@/lib/launch-v2';
 import { useNetwork } from '@/components/solana-provider';
@@ -85,20 +86,12 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
   const launchClosed = !network.dbcConfig || (!issuancePending && issuanceMode !== 'open');
   const closedMessage =
     network.id === 'devnet'
-      ? lang === 'en'
-        ? 'Devnet is running, but issuance is closed on this server'
-        : 'Devnet 运行中，但本服务器当前未开放发行'
-      : lang === 'en'
-        ? 'Token launches are not configured on this network'
-        : '当前网络尚未配置发币参数';
+      ? tx(lang, 'Devnet is running, but issuance is closed on this server', 'Devnet 运行中，但本服务器当前未开放发行')
+      : tx(lang, 'Token launches are not configured on this network', '当前网络尚未配置发币参数');
   const closedDetail =
     network.id === 'devnet'
-      ? lang === 'en'
-        ? 'Devnet is closed on this site. Issuance is controlled by the server gate.'
-        : '本站已关闭 Devnet；发行状态以服务器闸门为准。'
-      : lang === 'en'
-        ? 'Launching requires a DBC partner config for this network.'
-        : '发币需要该网络已配置 DBC partner config。';
+      ? tx(lang, 'Devnet is closed on this site. Issuance is controlled by the server gate.', '本站已关闭 Devnet；发行状态以服务器闸门为准。')
+      : tx(lang, 'Launching requires a DBC partner config for this network.', '发币需要该网络已配置 DBC partner config。');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -171,10 +164,10 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
     // back to the old flow.
     if (network.id === 'mainnet' && !v2) {
       return setError(
-        '主网只允许单笔原子发射：当前构建未启用 v2（NEXT_PUBLIC_LAUNCH_V2_NETWORKS 未包含 mainnet），已阻止发币，未扣钱。/ Mainnet requires the single-transaction launcher; this build does not enable it.',
+        tx(lang, 'Mainnet requires the single-transaction launcher; this build does not enable it (NEXT_PUBLIC_LAUNCH_V2_NETWORKS does not include mainnet). Launch was blocked and nothing was charged.', '主网只允许单笔原子发射：当前构建未启用 v2（NEXT_PUBLIC_LAUNCH_V2_NETWORKS 未包含 mainnet），已阻止发币，未扣钱。'),
       );
     }
-    if (guard !== 'ok') return setError(`链上地址未通过校验（${guard}），已停止签名 / address verification required: ${guardDetail}`);
+    if (guard !== 'ok') return setError(tf(lang, 'On-chain address verification failed ({guard}); signing stopped: {detail}', { guard, detail: guardDetail }, `链上地址未通过校验（${guard}），已停止签名 / address verification required: ${guardDetail}`));
     if (launchClosed) return setError(`${closedMessage} — ${closedDetail}`);
     const utf8Len = (s: string) => new TextEncoder().encode(s).length;
     if (!form.name.trim() || !form.symbol.trim()) return setError(t.alertName);
@@ -307,12 +300,12 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           leaseOwnerRef.current = '';
           setResumeMint('');
           setError(
-            `这个 mint 已占用、链上未完成注册（mint：${probe.mint}，曲线池：${probe.pool}）。已作废旧 mint，直接重新点「发起代币」会用新 mint 重来。原因：${msg}`,
+            tf(lang, 'This mint is already occupied but not registered on-chain (mint: {mint}, curve pool: {pool}). The old mint was discarded; clicking “Launch Token” again will use a fresh mint. Reason: {msg}', { mint: probe.mint, pool: probe.pool ?? '—', msg }, `这个 mint 已占用、链上未完成注册（mint：${probe.mint}，曲线池：${probe.pool}）。已作废旧 mint，直接重新点「发起代币」会用新 mint 重来。原因：${msg}`),
           );
           return;
         }
       }
-      setError(`${t.alertFail}: ${msg}${lease ? '（可在本页重试，将沿用同一 mint 续跑）' : ''}`);
+      setError(`${t.alertFail}: ${msg}${lease ? tx(lang, ' (you can retry on this page; the same mint will be reused)', '（可在本页重试，将沿用同一 mint 续跑）') : ''}`);
     } finally {
       setStage(null);
       setBusy(false);
@@ -355,7 +348,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
               {form.symbol.trim() || 'SYMBOL'}
             </span>
             <span className={form.name.trim() ? 'text-black/40' : 'text-black/25'}>
-              {form.name.trim() || (lang === 'en' ? 'Name' : '名称')}
+              {form.name.trim() || tx(lang, 'Name', '名称')}
             </span>
           </div>
         </div>
@@ -528,7 +521,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
             )}
             {reconciled && (
               <div className="mt-2 text-amber-700">
-                界面报了错，但链上 token_config 已登记：发射其实成功，无需重发。
+                {tx(lang, 'The UI reported an error, but token_config is registered on-chain: the launch actually succeeded and does not need to be resent.', '界面报了错，但链上 token_config 已登记：发射其实成功，无需重发。')}
               </div>
             )}
           </div>
@@ -540,9 +533,7 @@ export default function LaunchContent({ lang }: { lang: Lang }) {
           className="w-full rounded bg-purple-600 py-3 font-bold text-white transition hover:bg-purple-700 disabled:bg-black/20"
         >
           {issuancePending
-            ? lang === 'en'
-              ? 'Checking issuance status…'
-              : '正在检查发行状态…'
+            ? tx(lang, 'Checking issuance status…', '正在检查发行状态…')
             : launchClosed
               ? closedMessage
               : busy

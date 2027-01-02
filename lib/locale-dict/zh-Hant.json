@@ -1,0 +1,380 @@
+{
+  "nav": {
+    "home": "Home",
+    "core": "Core",
+    "whitepaper": "Whitepaper",
+    "audit": "Audit",
+    "explore": "Explore",
+    "help": "Help",
+    "launch": "啟動代幣",
+    "launchShort": "Launch",
+    "menu": "Menu",
+    "connect": "連接錢包",
+    "langZh": "中文",
+    "langEn": "English",
+    "soon": "soon",
+    "auditTip": "審計報告正在進行中—尚未提供",
+    "exploreTip": "令牌瀏覽器正在開發中 - 尚未可用"
+  },
+  "footer": {
+    "tagline": "Vaul・Solana 公平發行代幣標準",
+    "docs": "Documentation",
+    "x": "X（推特）",
+    "telegram": "Telegram",
+    "contractRepo": "合約來源(GitHub)",
+    "siteRepo": "網站來源(GitHub)",
+    "dev": "開發者：Vaul團隊",
+    "contact": "聯絡方式：@rocake118 (Telegram)",
+    "risk": "⚠️ 加密貨幣具有高風險。迪爾。不是投資建議。",
+    "brandDesc": "Vaul — Solana 啟動標準，具有不可變的經濟性和永久鎖定的 LP。",
+    "colProtocol": "Protocol",
+    "colEcosystem": "Ecosystem",
+    "colTools": "Tools",
+    "overview": "Overview",
+    "securityReview": "安全審查",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "copyright": "© 2026 瓦爾",
+    "buildLabel": "source"
+  },
+  "home": {
+    "badge": "MAINNET·同步鏈上數據",
+    "badgeLive": "MAINNET·鏈上運行",
+    "title1": "合約中硬編碼的規則",
+    "title2": "Solana-原生啟動板",
+    "titleGrad": "一鍵啟動您的代幣",
+    "subtitle": "Solana 啟動標準，其中費用路由、自動銷毀、持有者費用共享和 LP 鎖定是編譯時常量 - 不是 Telegram 中的承諾。",
+    "chips": [
+      "可驗證原始碼的構建",
+      "無薄荷·無冷凍",
+      "LP鎖定PDA"
+    ],
+    "ctaLaunch": "啟動代幣",
+    "ctaWhitepaper": "閱讀白皮書",
+    "statusLabel": "發行狀況",
+    "statusVerified": "鏈上驗證",
+    "statusSyncing": "同步字段",
+    "stProgram": "節目編號",
+    "stFairMint": "VAUL薄荷",
+    "stSupply": "總供應量",
+    "stBurned": "Burned",
+    "stTotalDividends": "股利總額",
+    "stLp": "有限合夥人狀態",
+    "stLpLocked": "鎖定·永久",
+    "stLpPending": "等待池",
+    "liveFrom": "居住自",
+    "motherPool": "母幣曲線",
+    "details": "Details",
+    "trustLabel": "建構並集成",
+    "howEyebrow": "它是如何運作的",
+    "howTitle": "四步走，零自由裁量權",
+    "howSub": "下面的每一步都是程式指令，而不是操作員動作。",
+    "steps": [
+      {
+        "t": "Create",
+        "d": "一鍵固定電源、曲線和池。在同一原子交易中創建和首次購買土地。"
+      },
+      {
+        "t": "費用分割",
+        "d": "稅收透過代碼 40/30/20/10 進行銷毀、持有者費用份額、流動性和營運。"
+      },
+      {
+        "t": "回購並銷毀",
+        "d": "Timed burns at a fixed ratio keep deflation predictable and provable on chain."
+      },
+      {
+        "t": "費用分成",
+        "d": "一棵 Merkle 樹是由資產建構的；持有者直接在本網站領取SOL。"
+      }
+    ],
+    "tokEyebrow": "Tokenomics",
+    "tokTitle": "費用路由細目",
+    "tokMotherTag": "母幣·VAUL",
+    "tokCenter": "40/30/20/10",
+    "tokCenterSub": "費用路由",
+    "tokLegend": [
+      {
+        "t": "回購及銷毀",
+        "d": "合約自動回購並銷毀",
+        "p": "40%"
+      },
+      {
+        "t": "持有人的費用份額",
+        "d": "Merkle 索賠，按持股支付",
+        "p": "30%"
+      },
+      {
+        "t": "Liquidity",
+        "d": "注入流動性池並永久鎖定",
+        "p": "20%"
+      },
+      {
+        "t": "Operations",
+        "d": "2-of-3 多重簽名 (Squads v4)，可旋轉",
+        "p": "10%"
+      }
+    ],
+    "tokNoteMother": "啟動後比率無法更改——沒有鏈上設定器。",
+    "tokSubTag": "子代幣·每次發布",
+    "tokSubCenter": "85/10/5",
+    "tokSubCenterSub": "費用分割",
+    "tokLegendSub": [
+      {
+        "t": "Creator",
+        "d": "啟動時選擇：創建者錢包/VAUL流動性金庫/您自己的計劃帳戶",
+        "p": "85%"
+      },
+      {
+        "t": "回購及銷毀",
+        "d": "合約回購並銷毀VAUL",
+        "p": "10%"
+      },
+      {
+        "t": "Liquidity",
+        "d": "注入VAUL流動性池並永久鎖定",
+        "p": "5%"
+      }
+    ],
+    "tokNoteSub": "85 / 10 / 5 分割在啟動後無法更改 - 沒有鏈上設定器。",
+    "advEyebrow": "核心優勢",
+    "advTitle": "合約的作用是什麼",
+    "cards": [
+      {
+        "t": "費用回收",
+        "d": "徵收的稅款會自動分配給流動性、持有人費用份額和營運。不存在手動提款路徑。",
+        "m": "請參閱拆分錶"
+      },
+      {
+        "t": "自動燒錄",
+        "d": "Timed burns at a fixed ratio, executed by the program. Supply shrinks on a schedule you can predict.",
+        "m": "看燒傷歷史"
+      },
+      {
+        "t": "持有人的費用份額",
+        "d": "Merkle 索賠表是根據 VAUL 持有量產生的 - 持有者在此索賠 SOL。",
+        "m": "檢查我的索賠"
+      },
+      {
+        "t": "LP永久鎖定",
+        "d": "Liquidity from the initial pool and every later top-up is locked in a program PDA. There is no unlock instruction, no migrate instruction, no reprice entry. The single most common rug vector is removed by construction.",
+        "m": "查看鎖證明"
+      }
+    ],
+    "secEyebrow": "Security",
+    "secTitle1": "可驗證，",
+    "secTitle2": "包括我們還沒完成的部分",
+    "secKpi": [
+      {
+        "v": "全部透過",
+        "l": "鏈上唯讀"
+      },
+      {
+        "v": "Match",
+        "l": "建構=鏈上"
+      },
+      {
+        "v": "39",
+        "l": "Instructions"
+      }
+    ],
+    "secHashLabel": "程式哈希（主網發布）",
+    "secNoAudit": "尚未經過第三方審核。這是一次內部審查加上主網唯讀驗證記錄，而不是 OtterSec / Neodyme 層審核——我們將其標記為此類，而不是暗示其他情況。",
+    "secReview": "閱讀完整評論",
+    "secSource": "合約來源",
+    "secBoundary": "權限邊界",
+    "secBoundaryLead": "經濟參數是一成不變的。只有三個表面移動，每個表面都有管理員簽名：",
+    "secBoundaryItems": [
+      "三個可輪換地址（營運/回購業者/股利簽名人）",
+      "白名單註冊和切換",
+      "全域暫停開關"
+    ],
+    "secBoundaryWho": [
+      "admin",
+      "admin",
+      "admin"
+    ],
+    "treEyebrow": "Treasury",
+    "treTitle": "公共餘額、公共流量",
+    "treDividend": "股利金庫",
+    "treOps": "操作金庫",
+    "treOpsTag": "10% 分享",
+    "treOpsWallet": "操作接收者（2-of-3多重簽章·Squads v4）",
+    "treThreshold": "股息門檻",
+    "treShare": "兩個金庫的",
+    "treTba": "待定·部署後發布",
+    "treCopy": "copy",
+    "treView": "Solscan",
+    "treHidden": "流動性沒有單獨的保險庫：在畢業時自動注入並永久鎖定",
+    "expEyebrow": "Explore",
+    "expTitle": "在瓦爾推出",
+    "expAll": "所有代幣",
+    "expEmpty": "建立池時，下一次啟動將出現在此處",
+    "expCurve": "Curve",
+    "expMigrated": "Migrated",
+    "faqEyebrow": "FAQ",
+    "faqTitle": "令人不舒服的問題",
+    "faqs": [
+      {
+        "q": "這個有經過第三方審核嗎？",
+        "a": "不會。發佈時沒有第三方審核：這是內部審核加上本地回歸和只讀主網驗證。審計頁面列出了每項檢查及其邊界，而不是將其偽裝成審計。"
+      },
+      {
+        "q": "團隊能否拉動流動性？",
+        "a": "不會。 LP 是程式擁有的PDA，沒有解鎖指令，也沒有遷移指令。"
+      },
+      {
+        "q": "我什麼時候才能真正獲得股息？",
+        "a": "一旦股息權威機構在鏈上發布 Merkle 根，每一輪就會開始。您在此提交證明以進行索賠；扣除租金後，持有非常小的股份可能不經濟——我們披露了這一權衡。"
+      },
+      {
+        "q": "團隊還能改變什麼？",
+        "a": "兩個觸發閾值、三個接收位址和一次性引腳。比率和保管庫目的地不能更改。"
+      }
+    ],
+    "risk": "加密資產具有高風險。本網站上的任何內容均不構成投資建議。迪爾。",
+    "ctaTitle1": "發送一個令牌",
+    "ctaTitle2": "不能崎嶇不平。",
+    "ctaSub": "每次啟動都是相同的程序，相同的常數。在部署之前閱讀規範。",
+    "copy": "copy"
+  },
+  "launch": {
+    "title": "啟動代幣",
+    "sub": "Deploy a Solana token with fixed fees, an 85 / 10 / 5 split and auto-liquidity",
+    "notice": "This launch really creates a Token-2022 token: 6 decimals, 1 billion supply, fixed fees (1.5% on the curve, 0.5% in the post-migration pool, both settled in SOL at fill time — wallet-to-wallet transfers are free). Fees, migration threshold and supply split are fixed by the protocol template and cannot be edited here. You choose the name/symbol/URI and the 85% exit, which is written once in the launch transaction and can never change afterwards. Launching also costs a flat 0.01 SOL fee (into the operations vault); account rent and network fees are paid by your wallet. Pool creation and the first buy run atomically in one transaction.",
+    "fName": "代幣名稱",
+    "phName": "例如瓦爾代幣",
+    "fSymbol": "代幣符號",
+    "phSymbol": "例如VAUL",
+    "fPreview": "顯示預覽（股票和詳細資料頁面：粗體符號在前，灰色名稱在後）",
+    "fSupply": "總供應量（固定，不可編輯）",
+    "fDecimals": "小數（固定）",
+    "fDev": "首次購買（可選，SOL）",
+    "phDev": "留空=不買",
+    "devHint": "池創建和第一次購買以原子方式在同一交易中運行：購買僅在創建池時執行，任何失敗都會回滾整個交易，並且不能在一個交易中插入任何內容，因此開盤價不能被夾在中間。無金額上限 — SOL 直接進入曲線，代幣進入您的錢包。",
+    "alertDevBuy": "首次購買金額無效",
+    "poolAddr": "結合曲線池",
+    "buySig": "創建+首次購買簽名",
+    "poolSkipped": "未配置 DBC 合作夥伴配置 - 跳過池建立和首次購買（僅令牌）。",
+    "fImage": "令牌圖像",
+    "uploadPick": "點擊或放置要上傳的圖像",
+    "uploadHint": "PNG / JPG - 自動壓縮為 512x512，最大 100KB",
+    "uploadChange": "更改圖像",
+    "uploadRemove": "Remove",
+    "fDesc": "Description",
+    "fWeb": "網站（可選）",
+    "fX": "X / 推特（可選）",
+    "fTg": "Telegram（可選）",
+    "taxTitle": "交易費用：曲線上1.5%，遷移後0.5% — 不可編輯",
+    "taxLine": "The curve charges 1.5%, the DAMM v2 pool charges 0.5% after graduation — both on the SOL side only, split 85 / 10 / 5 automatically: 85% to the exit chosen at launch, 10% to buy back and burn VAUL, 5% into the VAUL liquidity vault (once the vault clears the 5 SOL tier, one 5 SOL top-up fires). Plain wallet transfers, OTC deals and CEX deposits cost nothing.",
+    "fDir": "納稅目的地（85%航段的接收者）",
+    "dirCreator": "創建者錢包（預設）",
+    "dirVault": "VAUL 流動性金庫（用於公益專案）",
+    "dirProgram": "Creator program account (third exit, fixed at launch)",
+    "dirHint": "選擇VAUL流動性金庫會將85%部分發送到協議金庫而不是創建者錢包，從而加深整體流動性。",
+    "dirProgramHint": "第三個出口：將85%腿路由到您指定的程序持有帳戶（例如自建的股息/銷毀合約），以便啟動的代幣獲得其自身的價值。不需要管理員預先註冊，也不需要AllowedExit白名單。退出被寫入啟動事務中－沒有啟動後綁定，沒有設定器，沒有回退。該鏈在啟動時檢查四個條件：目標不屬於系統程式（普通錢包被拒絕），不是可執行程式帳戶，不是該協議自己的 PDA 之一，並且是免租金的。一旦資金進入，該程序的邏輯就會控制它們，並且平台不會在之後安排它們。",
+    "dirProgramConfirm": "一旦啟動就不可撤銷：85%腿永遠流向該計劃帳戶——平台和創建者都無法重定向它。錯誤的地址會使啟動交易失敗並回滾所有內容，因此您永遠不會得到看似已路由但會向您付款的代幣。勾選之前逐個字元驗證地址。",
+    "fRouteAddr": "程式擁有的目標位址（dest）",
+    "walletNotice": "With a first buy, Phantom may show the red \"This dApp may be malicious\" block: the first buy and pool creation are one atomic bundle, so nobody can front-run the open. The first buy adds 6 instructions and 3 accounts (about 187 bytes) to the same transaction and makes it larger, so Phantom may show the red block — offering only \"Close\" and \"Continue anyway (unsafe)\", with no transaction details. vaul.one is not flagged as malicious. After checking that the address and amount in the wallet are correct, click \"Continue anyway (unsafe)\" to launch normally: it is one transaction, it cannot charge twice, and the 0.01 SOL platform fee is taken once. You can cancel too: closing the dialog cancels the launch and nothing is charged. With no first buy (amount 0), the red block does not appear.",
+    "slowHint": "還在等錢包。如果沒有出現簽名提示，或者它已經關閉，則不會簽署任何內容 - 只需再次按「啟動令牌」即可。不收取任何資金，並重複使用鑄幣預留。",
+    "btnConnect": "先連接錢包",
+    "btnCheck": "驗證配置",
+    "btnLaunch": "啟動代幣",
+    "btnBusy": "正在啟動…",
+    "launched": "啟動成功－代幣地址：",
+    "alertFail": "啟動失敗",
+    "resumeHint": "在此標籤中發現未完成的啟動；同一個薄荷糖將被重複使用：",
+    "alertNoProgram": "該程式尚未部署在 {net} 上 — 切換到已部署的網絡",
+    "stepPrepare": "正在準備…",
+    "stepUpload": "正在上傳圖像和元數據...",
+    "stepMint": "步驟1：確認錢包中的代幣創建交易（可能包含元資料）",
+    "stepRegister": "",
+    "stepPool": "在此交易中確認整個啟動：礦池 + 首次購買 + 創建者轉讓 + 協議註冊 + 0.01 SOL 費用 - 一筆原子交易，一個簽名",
+    "stepSingle": "確認單次啟動交易：礦池+首購+創作者轉讓+註冊，一勞永逸",
+    "alertNameBytes": "令牌名稱限制為 32 UTF-8 位元組（約 10 CJK 字元）",
+    "alertSymbolBytes": "令牌符號限制為 10 UTF-8 位元組",
+    "stepHint": "如果沒有出現彈出窗口，請檢查您的錢包應用程式。關閉彈出視窗即取消－不收取任何費用。",
+    "errTitle": "啟動未通過",
+    "errHint": "如果您已經批准了較早的簽名，則該交易可能是鏈上的 - 在重新提交之前在瀏覽器中檢查鑄幣廠。",
+    "netLine": "網路：{net}",
+    "alertConnect": "請先連接您的錢包",
+    "alertName": "請輸入代幣名稱和符號",
+    "alertImage": "請上傳令牌圖像",
+    "alertRouteEmpty": "第三個出口需要程式擁有的目標位址",
+    "alertRouteBad": "程式擁有的目標位址無效",
+    "alertImageType": "僅圖片檔案（PNG / JPG）",
+    "alertImageSize": "無法將影像壓縮到 100KB - 嘗試另一個",
+    "alertLinkBad": "{field} 不是有效的 URL —「{value}」。使用帶有網域的完整連結（例如 https://x.com/yourname), 或將其留空。",
+    "alertDone": "配置已驗證。鏈上發布仍在開發中——實際上還沒有創建代幣。"
+  },
+  "help": {
+    "title": "幫助中心",
+    "lead": "這裡收集了有關VAUL協議、代幣參數和錢包連接的常見問題。",
+    "faqs": [
+      {
+        "q": "當我點擊“連接錢包”時沒有任何反應 - 我該怎麼辦？",
+        "a": "此對話方塊僅列出瀏覽器中實際安裝的錢包擴充功能。如果清單為空，請安裝Solana錢包，例如Phantom、OKX Web3或Backpack，然後重新整理頁面並重試。"
+      },
+      {
+        "q": "新代幣是如何推出的？我需要先購買嗎？",
+        "a": "Through an on-chain bonding curve first: the issuer never funds the pool upfront, and there is no presale, allowlist, cap or insider price, nor any early-buy channel. Total supply is fixed at 1,000,000,000 — no minting more, no adjustment.\n\nVAUL is the platform token. To cover audit, frontend hosting and early development, 5% of the 1B is reserved for the developer: fully locked for the first 180 days, then 10% of total released every 30 days across 10 periods, finishing in month 16. The total splits 70/25/5 into curve, migration and reserve (700M curve, 250M migration pool, 50M reserve). Child tokens launched by the platform also total 1B with zero reserve, splitting 74%/26% (740M curve / 260M migration pool)."
+      },
+      {
+        "q": "交易費用如何收取和分配？",
+        "a": "Both fee regimes settle on the SOL side at the moment of the trade; wallet-to-wallet transfers are free (no transfer tax).\n\nChild tokens: curve stage 1.5%, of which 20% (0.3%) goes to Meteora/DBC and 80% (1.2%) is protocol revenue split 85/10/5. After migration to the DAMM pool: 0.5%, of which 20% (0.1%) goes to Meteora and 80% (0.4%) is protocol revenue, again split 85/10/5.\n\nVAUL: curve stage 1.5%, of which 20% (0.3%) goes to Meteora/DBC and 80% (1.2%) is protocol revenue split 4:3:2:1. After migration: 0.5%, of which 20% (0.1%) goes to Meteora and 80% (0.4%) is protocol revenue, again split 4/3/2/1.\n\nThat is 1.5% one-way (3% round trip) on the curve and 0.5% one-way (1% round trip) after migration, plus normal slippage."
+      },
+      {
+        "q": "發行代幣需要多少錢，創作者能賺多少錢？",
+        "a": "Launching costs a flat 0.01 SOL: inside create_child_token the contract moves 0.01 SOL from the launcher wallet straight into the operations vault, and a failed launch rolls the whole transaction back without charging it. On top of that you pay account rent (mint, DBC pool, two token accounts, token_config registration — roughly 0.005 SOL in total) and network fees; rent stays locked in your accounts and is not taken by the platform. So a bit over 0.02 SOL in the wallet is enough to launch; an optional first buy at launch is charged on top at whatever amount you choose.\n\nCreator earnings are below (in SOL, default channel, 85% settled to the creator wallet). \"Net inflow\" is buys minus sells; \"est. volume\" converts it at 50% churn (sells ÷ buys) — volume runs larger than net inflow because the same SOL gets traded more than once, and fees are charged on volume.\n\n| Stage | Net inflow | Est. volume (50% churn) | Fees | Meteora | Protocol | Creator | Cumulative |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Curve (to migration) | 100 | 305 | 4.57 | 0.91 | 3.65 | 3.11 | 3.11 |\n| After migration | 1,000 | 3,015 | 15.08 | 3.02 | 12.06 | 10.25 | 22.68 |\n| After migration | 5,000 | 15,075 | 75.38 | 15.08 | 60.30 | 51.26 | 73.94 |\n| After migration | 10,000 | 30,151 | 150.75 | 30.15 | 120.60 | 102.51 | 176.45 |\n| After migration | 50,000 | 150,754 | 753.77 | 150.75 | 603.02 | 512.56 | 689.01 |\n\nConversion: volume = net inflow ÷ [(1 − fee rate) × (1 − churn)] × (1 + churn), with a 1.5% curve fee and 0.5% after migration, both charged on the SOL side at trade time. The 100 SOL on the curve row is the migration threshold: at zero churn that is 101.5 SOL of volume and 1.04 SOL to the creator; at 20% / 35% / 80% churn the creator holds 1.55 / 2.15 / 9.32 SOL at graduation. Higher churn means more volume and more payout for the same net inflow, but a slower graduation. On the post-migration rows, \"net inflow\" means net buying in the pool (buys minus sells) and is used only for this conversion, not as pool funding."
+      },
+      {
+        "q": "費用什麼時候出售？",
+        "a": "It never has to be sold. The fee settles in SOL the instant a trade fills, so what lands in the treasury is already SOL; dividends and operations are plain SOL transfers, while burn and liquidity top-up use SOL to BUY VAUL inside the pool (buy-only, never sell). The protocol never sells any token for SOL, so there is no dump point to front-run and no TWAP-style order splitting."
+      },
+      {
+        "q": "子代幣的85/10/5費用份額去了哪裡？",
+        "a": "對於透過該協議啟動的子代幣，費用以 SOL 即時結算，並分成 85/10/5。 85%（創作者份額）在啟動時在兩個選項之間選擇，即不可變且不可撤銷：創作者錢包（預設）或 VAUL 流動性金庫（公益項目），以加深 VAUL 範圍內的流動性。第三種出口——程式擁有的帳戶（例如自建的分紅/銷毀合約），以便子程式獲得自己的價值——可以在啟動後立即透過創建者自己的簽名進行綁定，同樣不可逆轉；如果綁定失敗，85% 會退回到創建者的錢包中。對於此退出，平台僅驗證目標是程式擁有的帳戶（由程式擁有，無私鑰，合約控制）；普通錢包會被拒絕，一旦資金進入，程式的邏輯就會控制它們，而無需進一步的平台調度。 10% 回購並銷毀VAUL；5% 進入 VAUL 流動性金庫。兒童費用永遠不會進入營運金庫； 10% 和 5% 的接收者是協議全局配置，在所有子進程中都是統一的，並且發行者不能更改。"
+      },
+      {
+        "q": "VAUL的4/3/2/1費用份額去了哪裡？",
+        "a": "VAUL&apos;s trading fee settles in SOL in real time and splits 40% / 30% / 20% / 10%, all entering protocol vaults before execution: 40% burns VAUL, reducing circulating supply so every holder benefits pro-rata; 30% dividends, returned pro-rata to eligible VAUL holding addresses based on a holdings snapshot; 20% liquidity top-up, deepening VAUL liquidity and price support; 10% operations, covering ongoing development, audit and operations costs."
+      },
+      {
+        "q": "How are VAUL&apos;s burn, dividends and liquidity top-up implemented?",
+        "a": "Burn: the contract buys VAUL back at market price in the DAMM pool and burns only the amount bought in that call, triggered only by the buyback operator recorded in config.ops (the dedicated keeper hot key; capped at 5 SOL per call, fill no worse than 90% of the pool quote, and the keeper only fires once the vault clears the 5 SOL tier — the contract itself accepts any amount from 1 lamport up to 5 SOL, always buy-and-burn), so outsiders cannot pick the timing; circulating supply is visible on-chain in real time and the site shows total supply and burn figures live.\n\nDividends: once the dividend vault reaches its threshold, the dividend signing authority posts a Merkle root of the holdings snapshot on-chain to open a round (capped at 20–200 SOL per round; the tree is built level by level, one proof per holder, and every proof is folded back to the root before the round opens — any failure refuses the round, so there is no two-holder limit); holders claim on the site themselves, shares computed by snapshot ratio, no staking required; unclaimed shares stay in the vault and roll into the next round — never voided, never claimable twice. Any address whose share for a round is below 0.01 SOL is left out of that round&apos;s table and the dust stays in the vault for later rounds (it is not credited to anyone).\n\nLiquidity top-up: once the liquidity vault reaches its threshold, only the executor recorded in config.ops (the keeper hot key) can sign add_liquidity_vault once the vault clears the 5 SOL step, and the call accepts exactly 5 SOL — not one lamport more or less. The SOL side must be fully used and the VAUL side must pair at least 90% of what this call bought, or the whole transaction reverts; the keeper re-checks the residue afterwards and fails above one tenth, and its expected output comes from cp-amm’s official quote including base and dynamic fees. Half the SOL buys VAUL, half stays SOL, forming a VAUL+SOL pair injected into DAMM, then permanent-lock is called so that liquidity can never be withdrawn; fees earned by the locked position are claimed back into the liquidity vault to recycle. There is no cumulative VAUL top-up cap and no post-cap sweep; qualifying top-ups continue under the same rules and are permanently locked."
+      },
+      {
+        "q": "合約權限有哪些？安全嗎？我可以放心購買嗎？",
+        "a": "No minting, no freeze, no transfer tax. Fee rates, split ratios, auto-burn, auto liquidity top-up, permanent LP lock, the 5% reserve and its vesting curve are compile-time constants with no on-chain modification entry; the mutable surface is seven parameter-less admin setters (set_ops_owner / set_dividend_authority / set_ops / set_paused / set_curve_active / set_damm_active / set_exit_active) plus a two-step admin handover, all admin-signed; none of them can change a fee rate, a ratio, an amount or a vault destination. Three rotatable addresses (operations / buyback operator / dividend signer) can only be changed by the admin.\n\nThe operations receiving address is a 2-of-3 multisig (Squads v4): spending needs 2 of the 3 signers. If the multisig is not ready at launch a single key holds the slot first and is rotated over through set_ops_owner signed by the admin (rotation always takes the admin signature). Anyone may push the vault balance to that address — the destination is pinned in on-chain config, so the caller cannot redirect it. The 5% developer allocation beneficiary is written once at initialization and can never be changed.\n\nAfter mainnet deployment we first run on-chain source verification: recompiling from the published source in a pinned build environment and matching byte-for-byte, so Solscan shows the green \"Verified\" badge — there is no \"one code open-sourced, another on-chain\". Once the badge appears and initialization plus regression are complete, the upgrade authority is moved to a 2-of-3 multisig (Squads v4) after a stable grey period with a single key; renouncing it (setting it to none) is a separate later step, and until that actually happens this site keeps disclosing it as \"upgrade authority not revoked\" rather than claiming it is gone.\n\nNo third-party audit is performed for this launch (stated plainly, not dressed up as audited); auditing is a separate post-launch track, and the full report and auditor name will be published here once it is."
+      },
+      {
+        "q": "如何辨識平台推出的代幣？",
+        "a": "Every child token launched by the platform carries the VAUL suffix in its contract address (it ends in …VAUL). That means: supply fixed at 1,000,000,000 with no minting; clean permissions (mint and freeze authority revoked at launch, no withdraw backdoor and no mint entry; the only admin switch is a global set_paused emergency stop, which halts trades and claims but cannot change a fee rate or move a single vault); fee rates locked as compile-time constants with no on-chain modification entry; and LP locked permanently, so the pool can never be pulled.\n\nSee a contract address ending in …VAUL and match it against the address listed in the site’s Token Explorer, and you have confirmed a platform launch."
+      },
+      {
+        "q": "代幣何時推出？",
+        "a": "This site runs on Solana mainnet. The mainnet program has been upgraded to the Vaul release and child-token issuance is open; the new mother coin has not launched yet — timing will be announced officially. The mainnet program ID is fairMPLfy3SzF2zXoM326YFg4K4dku3b79Nq44JJd7f, and the program SHA-256 is a34e2056225c0a8527b7129c2744dd450d2788977274a2403f6256029633bb04 (1,183,576 B, 39 instructions).\n\nEvery buy/sell, curve progress, burn and dividend figure on this site is read live from mainnet."
+      }
+    ],
+    "contactTitle": "還有疑問嗎？",
+    "contactDesc": "透過 X (Twitter) 或 Telegram 聯絡我們。完整的參數和風險揭露都在白皮書中。"
+  },
+  "note": {
+    "audit": {
+      "title": "審計報告",
+      "status": "等待第三方審核 · Bug 賞金開放",
+      "lead": "尚未委託第三方審核；完整的報告和審計師姓名將在此發布。在此之前，鏈上資料和原始碼是驗證的唯一依據。",
+      "detail": "今天你可以自己驗證三件事：每個代幣的鑄幣權限和凍結權限在發佈時被撤銷並在鏈上可見；該協議沒有鑄幣或撤回後門——緊急暫停是有時間限制的，不能改變經濟——所有39指令的權限邊界在源代碼和審計頁面；曲線池加上鎖定的LP是由程序池加上任何調用的，因此它們無法重定向它們。漏洞賞金已開放－透過@rocake118 (Telegram)報告安全問題，確認後以嚴重程度支付。"
+    },
+    "explore": {
+      "title": "代幣瀏覽器",
+      "desc": "按曲線進度和交易量瀏覽協議上推出的每個代幣——所有數據都直接從鏈上讀取。",
+      "lead": "這裡列出了透過VAUL協議推出的代幣；有些孩子已經按照自己的曲線進行交易。",
+      "detail": "每個清單都會顯示合約地址、稅收結構、銷毀進度和股息數據，所有這些都直接從鏈上讀取。"
+    },
+    "account": {
+      "title": "我的帳戶",
+      "lead": "連接您的錢包以查看持倉、股息和發行情況。",
+      "detail": "餘額、已領取的股息、待定股息和交易歷史記錄——全部從主網即時讀取。"
+    }
+  }
+}
